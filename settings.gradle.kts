@@ -22,11 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-<<<<<<< HEAD
 rootProject.name = "groupe 3 sporteo"
 include(":app")
-=======
-rootProject.name = "sporteo"
-include(":app")
- 
->>>>>>> ad3cffdb8edf5b6afe705d234a401d7a2df32df3

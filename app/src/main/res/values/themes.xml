@@ -1,16 +1,4 @@
-<<<<<<< HEAD
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-
-    <style name="Theme.Groupe3Sporteo" parent="android:Theme.Material.Light.NoActionBar" />
-=======
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Sporteo" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-    </style>
-
-    <style name="Theme.Sporteo" parent="Base.Theme.Sporteo" />
->>>>>>> ad3cffdb8edf5b6afe705d234a401d7a2df32df3
+    <style name="Theme.Groupe3Sporteo" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>
