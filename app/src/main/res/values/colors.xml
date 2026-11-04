@@ -7,4 +7,11 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Charte graphique Sporteo (Documentation_Sporteo.pdf, §5) -->
+    <color name="sporteo_navy">#FF0D2742</color>      <!-- texte principal -->
+    <color name="sporteo_bleu">#FF1E6FD9</color>      <!-- marque, liens -->
+    <color name="sporteo_turquoise">#FF11C2C2</color> <!-- accent -->
+    <color name="sporteo_orange">#FFFF6B2C</color>    <!-- actions, alertes, boutons -->
+    <color name="sporteo_fond">#FFF7F9FC</color>      <!-- fonds -->
 </resources>

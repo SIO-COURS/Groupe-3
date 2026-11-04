@@ -48,6 +48,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)
+    implementation(libs.constraintlayout)
+    // Connexion directe à MySQL (la 5.1 est la dernière version du driver compatible Android)
+    implementation(libs.mysql.connector)
+    // Vérification des mots de passe hachés en bcrypt ($2y$) dans UTILISATEUR
+    implementation(libs.bcrypt)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
