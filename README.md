@@ -41,7 +41,7 @@ La règle d'or du client Sporteo : **ce que voit le client et ce que voit le ven
 la même histoire**. Si un client achète le dernier article, le vendeur le voit tout de suite ; si un vendeur
 ajoute du stock, le client le voit à la prochaine ouverture de la fiche. Plus jamais de survente.
 
-Le dossier `Contexte/` (non versionné) contient les documents du client : contexte, consignes, cahier des
+Le dossier `Contexte/` contient les documents du client : contexte, consignes, cahier des
 charges, charte graphique, logo, maquettes des indicateurs.
 
 ---
