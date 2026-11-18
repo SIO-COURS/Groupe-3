@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -25,6 +26,8 @@ public class BarresView extends View {
     private final Paint texte = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final float dp;
+    private final Typeface normal;   // Poppins Regular
+    private final Typeface gras;     // Poppins SemiBold
     private boolean double_ = false;
     private boolean premierEnAvant = true;
     private DoubleFunction<String> format = v -> String.valueOf((long) v);
@@ -33,6 +36,9 @@ public class BarresView extends View {
         super(context, attrs);
         dp = getResources().getDisplayMetrics().density;
         texte.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity);
+        normal = Palette.police(context, false);
+        gras = Palette.police(context, true);
+        texte.setTypeface(normal);   // aussi pour mesurer la largeur des libellés
     }
 
     /**
@@ -78,7 +84,7 @@ public class BarresView extends View {
             float epaisseur = 18 * dp;
 
             texte.setColor(Palette.GRIS_TEXTE);
-            texte.setFakeBoldText(false);
+            texte.setTypeface(normal);
             String libelle = couper(p.libelle, zoneLibelle - 8 * dp);
             canvas.drawText(libelle, zoneLibelle - 8 * dp - texte.measureText(libelle), haut + epaisseur - 5 * dp, texte);
 
@@ -88,7 +94,7 @@ public class BarresView extends View {
             canvas.drawRoundRect(rect, 4 * dp, 4 * dp, peinture);
 
             texte.setColor(Palette.NAVY);
-            texte.setFakeBoldText(true);
+            texte.setTypeface(gras);
             canvas.drawText(format.apply(p.valeur), rect.right + 6 * dp, haut + epaisseur - 5 * dp, texte);
 
             if (double_) {
@@ -97,7 +103,7 @@ public class BarresView extends View {
                 peinture.setColor(Palette.TURQUOISE);
                 rect.set(zoneLibelle, h2, zoneLibelle + Math.max(largeur2, 2 * dp), h2 + 10 * dp);
                 canvas.drawRoundRect(rect, 3 * dp, 3 * dp, peinture);
-                texte.setFakeBoldText(false);
+                texte.setTypeface(normal);
                 texte.setColor(Palette.GRIS_TEXTE);
                 canvas.drawText(format.apply(p.valeur2), rect.right + 6 * dp, h2 + 9 * dp, texte);
             }

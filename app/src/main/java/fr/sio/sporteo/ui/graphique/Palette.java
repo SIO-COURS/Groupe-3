@@ -1,6 +1,13 @@
 package fr.sio.sporteo.ui.graphique;
 
+import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.Typeface;
+
+import androidx.core.content.res.ResourcesCompat;
+
+import com.example.groupe3sporteo.R;
 
 /**
  * Couleurs des graphiques, reprises de la charte et de la maquette du tableau de bord (Annexe 4).
@@ -22,6 +29,24 @@ public final class Palette {
     };
 
     private Palette() {
+    }
+
+    /**
+     * La police Poppins pour le texte des graphiques. Ces graphiques sont dessinés « à la main »
+     * (Canvas), ils ne profitent donc pas du thème : il faut leur donner la police nous-mêmes.
+     *
+     * @param gras true = Poppins SemiBold (chiffres mis en avant), false = Poppins Regular
+     */
+    public static Typeface police(Context contexte, boolean gras) {
+        try {
+            Typeface police = ResourcesCompat.getFont(contexte, gras ? R.font.poppins_semibold : R.font.poppins_regular);
+            if (police != null) {
+                return police;
+            }
+        } catch (Resources.NotFoundException e) {
+            // Police introuvable (ex. aperçu d'Android Studio) : on garde celle d'Android.
+        }
+        return gras ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
     }
 
     /** La couleur de la n-ième part (univers, magasin…), en boucle s'il y en a plus de 7. */

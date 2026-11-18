@@ -67,6 +67,9 @@
         <item name="backgroundTint">@color/selecteur_bouton</item>
         <item name="android:textColor">@color/white</item>
         <item name="cornerRadius">12dp</item>
+        <!-- Texte des boutons en Poppins Medium (graisse 500), comme les libellés de la charte -->
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="fontFamily">@font/poppins_medium</item>
     </style>
 
     <!-- Bouton secondaire (contour bleu) : actions moins importantes que le bouton orange -->
@@ -74,11 +77,17 @@
         <item name="android:textColor">@color/sporteo_bleu</item>
         <item name="strokeColor">@color/sporteo_bleu</item>
         <item name="cornerRadius">12dp</item>
+        <!-- Texte des boutons en Poppins Medium (graisse 500), comme les libellés de la charte -->
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="fontFamily">@font/poppins_medium</item>
     </style>
 
     <!-- Bouton discret (texte seul), ex. « Mot de passe oublié ? » -->
     <style name="Sporteo.Bouton.Lien" parent="Widget.Material3.Button.TextButton">
         <item name="android:textColor">@color/sporteo_bleu</item>
+        <!-- Texte des boutons en Poppins Medium (graisse 500), comme les libellés de la charte -->
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="fontFamily">@font/poppins_medium</item>
     </style>
 
     <!-- Barre de titre des écrans secondaires (fond clair, comme le demande la charte pour le logo) -->

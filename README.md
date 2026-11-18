@@ -176,9 +176,11 @@ charges, charte graphique, logo, maquettes des indicateurs.
 | **Turquoise** `#11C2C2` | accents, marge dans les graphiques |
 | **Orange** `#FF6B2C` | actions (boutons), prix, alertes de stock |
 | **Fond clair** `#F7F9FC`, gris `#E3E9F2` / `#5A6B80` | fonds, séparateurs, textes secondaires |
+| **Police Poppins** (Annexe 1) | partout : textes, boutons (Medium), titres (Bold), graphiques du tableau de bord ; les 5 graisses de la charte sont dans `res/font` (licence libre OFL, `docs/polices/`) |
 | **Ton** | proche, clair, honnête : « Connecte-toi pour garder tes envies », « Tes articles t'attendent au magasin » |
 
-Toutes les couleurs sont dans `app/src/main/res/values/colors.xml`, tous les styles dans `styles.xml`.
+Toutes les couleurs sont dans `app/src/main/res/values/colors.xml`, tous les styles dans `styles.xml`,
+la police dans `res/font/poppins.xml` et `values/typographie.xml`.
 
 ---
 
@@ -390,6 +392,5 @@ Après une démo, `docker compose down -v` puis `docker compose up -d` remet la 
 | Paiement | simulé (hors périmètre du cahier des charges) | prestataire de paiement réel |
 | Email du code « mot de passe oublié » | affiché à l'écran (envoi simulé) | envoi par un serveur de mail |
 | Photos produits | motif « lignes de vitesse » (la colonne `IMAGE_PRODUIT` est vide) | ajouter les photos et les charger |
-| Police Poppins | police système Android (Poppins n'est pas encore dans le projet) | ajouter les fichiers Poppins dans `res/font` |
 | Connexion directe à MySQL | choix du cours, adapté au réseau local | API serveur pour un usage sur Internet |
 | Version ordinateur | hors périmètre | site web de l'enseigne (encadré séparément) |

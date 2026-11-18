@@ -22,5 +22,23 @@
         <item name="colorOutline">@color/sporteo_gris_texte</item>
         <!-- Pas de voile bleuté sur les cartes et barres en relief : fonds blancs, comme la charte -->
         <item name="elevationOverlayEnabled">false</item>
+        <!-- Police Poppins partout (charte, Annexe 1) : res/font/poppins.xml + res/values/typographie.xml -->
+        <item name="android:fontFamily">@font/poppins</item>
+        <item name="fontFamily">@font/poppins</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Sporteo.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Sporteo.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Sporteo.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Sporteo.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Sporteo.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Sporteo.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Sporteo.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Sporteo.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Sporteo.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Sporteo.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Sporteo.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Sporteo.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Sporteo.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Sporteo.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Sporteo.LabelSmall</item>
     </style>
 </resources>

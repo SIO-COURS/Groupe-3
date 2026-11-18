@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -24,12 +25,16 @@ public class AnneauView extends View {
     private final Paint texte = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF cadre = new RectF();
     private final float dp;
+    private final Typeface normal;   // Poppins Regular
+    private final Typeface gras;     // Poppins SemiBold
 
     public AnneauView(Context context, AttributeSet attrs) {
         super(context, attrs);
         dp = getResources().getDisplayMetrics().density;
         peinture.setStyle(Paint.Style.STROKE);
         texte.setTextAlign(Paint.Align.CENTER);
+        normal = Palette.police(context, false);
+        gras = Palette.police(context, true);
     }
 
     public void afficher(List<Point> nouvelles) {
@@ -69,11 +74,11 @@ public class AnneauView extends View {
         }
         texte.setColor(Palette.GRIS_TEXTE);
         texte.setTextSize(11 * getResources().getDisplayMetrics().scaledDensity);
+        texte.setTypeface(normal);
         canvas.drawText("CA total", getWidth() / 2f, getHeight() / 2f - 6 * dp, texte);
         texte.setColor(Palette.NAVY);
-        texte.setFakeBoldText(true);
+        texte.setTypeface(gras);
         texte.setTextSize(15 * getResources().getDisplayMetrics().scaledDensity);
         canvas.drawText(Format.montantRond(total), getWidth() / 2f, getHeight() / 2f + 14 * dp, texte);
-        texte.setFakeBoldText(false);
     }
 }

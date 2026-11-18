@@ -38,6 +38,7 @@ public class CourbeView extends View {
         grille.setStrokeWidth(dp);
         texte.setColor(Palette.GRIS_TEXTE);
         texte.setTextSize(10 * getResources().getDisplayMetrics().scaledDensity);
+        texte.setTypeface(Palette.police(context, false));   // Poppins, comme le reste de l'appli
     }
 
     public void afficher(List<Point> nouveaux) {
