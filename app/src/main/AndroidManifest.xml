@@ -4,6 +4,8 @@
 
     <!-- Nécessaire pour joindre la base MySQL (JDBC) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+ : le PC (10.0.2.2 ou IP du Wi-Fi) est sur le réseau local, accès soumis à autorisation -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <application
         android:allowBackup="true"
@@ -14,15 +16,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Groupe3Sporteo">
+
         <activity
             android:name="fr.sio.sporteo.MainActivity"
+            android:exported="false" />
+
+        <!-- Premier écran affiché au lancement de l'app -->
+        <activity
+            android:name="fr.sio.sporteo.auth.Connexion"
             android:exported="true"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.Groupe3Sporteo"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
