@@ -7,6 +7,7 @@ L'application lit directement une base **MySQL** en **JDBC** (pilote MySQL Conne
 
 ## Fonctionnalités (sprint en cours)
 
+- Connexion (email + mot de passe bcrypt, table `UTILISATEUR`) : premier écran, ouvre le catalogue.
 - Catalogue : univers → catégories → produits, lus en base.
 - Menu dynamique : une pastille par univers (chargée depuis la table `UNIVERS`) pour sauter d'un univers à l'autre.
 - Barre de navigation en bas de l'écran : Catalogue, Recherche, Favoris, Compte. Favoris et Compte arriveront aux prochains sprints.
@@ -21,13 +22,17 @@ Sporteo/
 ├── app/src/main/java/fr/sio/sporteo/
 │   ├── data/            BaseDeDonnees (connexion), CatalogueDao (requêtes SQL), Requete (thread réseau)
 │   ├── model/           Produit, Rubrique, Variante, DispoMagasin, FiltreProduit
+│   ├── auth/Connexion.java  écran de connexion (premier écran)
 │   ├── CatalogueActivity.java, FicheProduitActivity.java
 │   └── ProduitAdapter.java, RubriqueAdapter.java, Diagnostic.java
 ├── app/src/main/res/
 │   ├── layout/          écrans et lignes de liste
 │   ├── menu/            menu_navigation.xml (barre du bas)
 │   └── values/          colors.xml (charte), styles.xml (apparence), themes.xml
-├── sql/sporteo_catalogue.sql   structure + données du catalogue
+├── app/Script bdd/
+│   ├── sporteo_mlr1.sql                 base complète (MLR de l'équipe) + jeu de test
+│   ├── jeu_test_mission1.sql            comptes complémentaires
+│   └── catalogue_enrichi_et_admin.sql   produits en plus + compte admin root/root
 ├── docker-compose.yml          MySQL 8.4 + phpMyAdmin (alternative à WAMP)
 ├── .env.example                modèle des identifiants (à copier en .env)
 └── README.md
@@ -58,22 +63,28 @@ Gradle lit `.env` et place les valeurs dans `BuildConfig`, que `BaseDeDonnees.ja
 #### Option A : WAMP (MySQL 8.4)
 
 1. Dans `my.ini` de WAMP, section `[mysqld]`, ajouter `mysql_native_password=ON`, puis redémarrer MySQL.
-2. phpMyAdmin → Importer `sql/sporteo_catalogue.sql`.
-3. phpMyAdmin → SQL, une seule fois (remplacer `MOT_DE_PASSE` par la valeur du `.env`) :
+2. phpMyAdmin → Importer, **dans cet ordre**, les fichiers de `app/Script bdd/` :
+   1. `sporteo_mlr1.sql` (recrée toute la base `sporteo` et le compte `sporteo_app`)
+   2. `jeu_test_mission1.sql`
+   3. `catalogue_enrichi_et_admin.sql`
+3. Si le mot de passe de `sporteo_app` dans `.env` n'est pas celui du script, phpMyAdmin → SQL :
    ```sql
-   CREATE USER IF NOT EXISTS 'sporteo_app'@'%' IDENTIFIED WITH mysql_native_password BY 'MOT_DE_PASSE';
    ALTER USER 'sporteo_app'@'%' IDENTIFIED WITH mysql_native_password BY 'MOT_DE_PASSE';
-   GRANT SELECT ON sporteo.* TO 'sporteo_app'@'%';
-   FLUSH PRIVILEGES;
    ```
 
 #### Option B : Docker Desktop
 
 Prérequis : [Docker Desktop pour Windows](https://www.docker.com/products/docker-desktop/) (moteur WSL 2). Il contient la commande `docker` et `docker compose`.
+Installation (PowerShell), puis redémarrer le PC et lancer Docker Desktop une première fois :
+
+```powershell
+winget install -e --id Docker.DockerDesktop
+```
+
 Arrêter le MySQL de WAMP s'il tourne sur le même port.
 
 ```powershell
-docker compose up -d        # crée MySQL + phpMyAdmin et importe le SQL au premier lancement
+docker compose up -d        # crée MySQL + phpMyAdmin et importe les 3 scripts au premier lancement
 docker compose ps           # vérifier que sporteo-mysql est "healthy"
 docker compose down         # arrêter
 docker compose down -v      # tout effacer pour réimporter le SQL
@@ -100,19 +111,30 @@ Vrai téléphone : soit en USB avec la même commande, soit en Wi-Fi en mettant 
 1. Démarrer WAMP (icône verte) ou `docker compose up -d`.
 2. Allumer l'émulateur, faire le `adb reverse`.
 3. Android Studio : Run (configuration `app`).
+4. Se connecter (voir les comptes ci-dessous) : le catalogue s'ouvre.
+
+### Comptes de test
+
+| Identifiant | Mot de passe | Rôle |
+|---|---|---|
+| `root` | `root` | DIRECTION (compte admin, développement uniquement) |
+| `claire.martin@sporteo.test` | `password` | DIRECTION |
+| `paul.durand@sporteo.test` | `password` | RESPONSABLE |
+| `sophie.bernard@sporteo.test` | `password` | VENDEUR |
+| `emma.leroy@example.com` | `password` | CLIENT |
 
 ## Tests de validation (démo de review)
 
 | Action | Résultat attendu |
 |---|---|
-| Univers Running | 3 produits : Chaussures Road Pro, Chaussures Run Light, Short Running Flex |
+| Univers Running | 3 produits : Chaussures Road Pro, Chaussures Run Light, T-shirt Respirant |
 | Recherche « chaussures » | 3 produits |
 | « Coupe-vent Running 2024 » | n'apparaît nulle part (produit inactif) |
-| Chaussures Road Pro, 42, Noir | « Lyon : 4 en stock · Paris : 8 en stock » |
-| Chaussures Run Light, 42, Bleu | « Lyon : rupture · Paris : rupture », bouton panier grisé |
+| Chaussures Road Pro, 42, Noir | « Sporteo Lyon Part-Dieu : 4 en stock · Sporteo Paris Centre : 8 en stock » |
+| Chaussures Run Light, 42, Bleu | « … Lyon Part-Dieu : rupture · … Paris Centre : rupture », bouton panier grisé |
 | Modifier `STOCK` dans phpMyAdmin puis rouvrir la fiche | la nouvelle valeur s'affiche |
 
-Les lignes `[DEMO]` du script SQL portent ces cas : ne pas les modifier.
+Ces cas viennent du jeu de test de `sporteo_mlr1.sql` (produits 1 à 10) : ne pas les modifier.
 
 ## Travail en groupe (Git)
 

@@ -2,7 +2,7 @@
 # Les valeurs viennent du fichier .env (copie de .env.example).
 #   Démarrer :  docker compose up -d
 #   Arrêter  :  docker compose down
-#   Repartir de zéro (réimporte sql/sporteo_catalogue.sql) :  docker compose down -v
+#   Repartir de zéro (réimporte les scripts de app/Script bdd) :  docker compose down -v
 # Le MySQL de WAMP doit être arrêté s'il utilise le même port (DB_PORT).
 
 services:
@@ -26,8 +26,10 @@ services:
       - "${DB_PORT}:3306"
     volumes:
       - donnees_mysql:/var/lib/mysql
-      # Importé automatiquement au premier démarrage (volume vide)
-      - ./sql/sporteo_catalogue.sql:/docker-entrypoint-initdb.d/01_catalogue.sql:ro
+      # Importés automatiquement au premier démarrage (volume vide), dans l'ordre du nom
+      - "./app/Script bdd/sporteo_mlr1.sql:/docker-entrypoint-initdb.d/01_sporteo_mlr1.sql:ro"
+      - "./app/Script bdd/jeu_test_mission1.sql:/docker-entrypoint-initdb.d/02_jeu_test_mission1.sql:ro"
+      - "./app/Script bdd/catalogue_enrichi_et_admin.sql:/docker-entrypoint-initdb.d/03_catalogue_enrichi_et_admin.sql:ro"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s

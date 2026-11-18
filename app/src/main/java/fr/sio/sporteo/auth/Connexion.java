@@ -1,5 +1,6 @@
 package fr.sio.sporteo.auth;
 
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +24,7 @@ import java.sql.SQLException;
 import java.util.Locale;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
+import fr.sio.sporteo.CatalogueActivity;
 import fr.sio.sporteo.data.BaseDeDonnees;
 
 /** Écran de connexion des clients et des employés (EF-C-01, EF-V-01). */
@@ -104,7 +106,9 @@ public class Connexion extends AppCompatActivity {
                         }
                         Toast.makeText(this, "Bienvenue " + prenom + " (" + role + ")",
                                 Toast.LENGTH_LONG).show();
-                        // Étape suivante : garder l'utilisateur dans Session et ouvrir son espace
+                        // Connexion réussie : on ouvre le catalogue et on ferme l'écran de connexion
+                        startActivity(new Intent(this, CatalogueActivity.class));
+                        finish();
                     });
                 }
             } catch (SQLException e) {

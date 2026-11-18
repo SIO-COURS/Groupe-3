@@ -44,8 +44,8 @@ public final class CatalogueDao {
     /** Liste des produits ACTIFS correspondant au filtre (catégorie, recherche, marque, prix, dispo). */
     public static List<Produit> listerProduits(FiltreProduit filtre) throws SQLException {
         StringBuilder sql = new StringBuilder(
-                "SELECT p.ID_PRODUIT, p.NOM_PRODUIT, m.NOM_MARQUE, p.PRIX_PRODUIT "
-                + "FROM PRODUIT p JOIN MARQUE m ON m.ID_MARQUE = p.ID_MARQUE "
+                "SELECT p.ID_PRODUIT, p.NOM_PRODUIT, m.NOM_MARQUE, p.PRIX_VENTE_PRODUIT "
+                + "FROM PRODUIT p LEFT JOIN MARQUE m ON m.ID_MARQUE = p.ID_MARQUE "
                 + "WHERE p.ACTIF_PRODUIT = 1");
         List<Object> params = new ArrayList<>();
 
@@ -62,12 +62,12 @@ public final class CatalogueDao {
             params.add(filtre.idMarque);
         }
         if (filtre.prixMax != null) {
-            sql.append(" AND p.PRIX_PRODUIT <= ?");
+            sql.append(" AND p.PRIX_VENTE_PRODUIT <= ?");
             params.add(filtre.prixMax);
         }
         if (filtre.disponibleSeulement) {
             sql.append(" AND EXISTS (SELECT 1 FROM VARIANT v JOIN STOCK s ON s.ID_VARIANT = v.ID_VARIANT"
-                    + " WHERE v.ID_PRODUIT = p.ID_PRODUIT AND s.QUANTITE_STOCK > 0)");
+                    + " WHERE v.ID_PRODUIT = p.ID_PRODUIT AND s.QUANTITE > 0)");
         }
         sql.append(" ORDER BY p.NOM_PRODUIT");
 
@@ -84,8 +84,8 @@ public final class CatalogueDao {
 
     /** Un produit complet (avec description), ou null s'il n'existe pas ou n'est plus actif. */
     public static Produit getProduit(int idProduit) throws SQLException {
-        String sql = "SELECT p.ID_PRODUIT, p.NOM_PRODUIT, m.NOM_MARQUE, p.PRIX_PRODUIT, p.DESCRIPTION_PRODUIT "
-                + "FROM PRODUIT p JOIN MARQUE m ON m.ID_MARQUE = p.ID_MARQUE "
+        String sql = "SELECT p.ID_PRODUIT, p.NOM_PRODUIT, m.NOM_MARQUE, p.PRIX_VENTE_PRODUIT, p.DESC_PRODUIT "
+                + "FROM PRODUIT p LEFT JOIN MARQUE m ON m.ID_MARQUE = p.ID_MARQUE "
                 + "WHERE p.ID_PRODUIT = ? AND p.ACTIF_PRODUIT = 1";
         try (Connection c = BaseDeDonnees.getConnexion();
              PreparedStatement ps = preparer(c, sql, Arrays.<Object>asList(idProduit));
@@ -102,7 +102,7 @@ public final class CatalogueDao {
 
     /** Seules les combinaisons taille/couleur qui existent dans VARIANT. */
     public static List<Variante> listerVariantes(int idProduit) throws SQLException {
-        String sql = "SELECT ID_VARIANT, TAILLE_VARIANT, COULEUR_VARIANT FROM VARIANT "
+        String sql = "SELECT ID_VARIANT, TAILLE, COULEUR FROM VARIANT "
                 + "WHERE ID_PRODUIT = ? ORDER BY ID_VARIANT";
         List<Variante> variantes = new ArrayList<>();
         try (Connection c = BaseDeDonnees.getConnexion();
@@ -119,7 +119,7 @@ public final class CatalogueDao {
      * Stock de la variante dans CHAQUE magasin. LEFT JOIN : sans ligne dans STOCK, la quantité vaut 0.
      */
     public static List<DispoMagasin> listerDispo(int idVariante) throws SQLException {
-        String sql = "SELECT m.NOM_MAGASIN, COALESCE(s.QUANTITE_STOCK, 0) "
+        String sql = "SELECT m.NOM_MAGASIN, COALESCE(s.QUANTITE, 0) "
                 + "FROM MAGASIN m LEFT JOIN STOCK s "
                 + "ON s.ID_MAGASIN = m.ID_MAGASIN AND s.ID_VARIANT = ? "
                 + "ORDER BY m.NOM_MAGASIN";
