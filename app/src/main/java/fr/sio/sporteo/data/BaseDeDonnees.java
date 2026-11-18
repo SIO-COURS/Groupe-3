@@ -9,16 +9,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Point d'accès unique à la base MySQL "sporteo" (WAMP).
+ * Point d'accès unique à la base MySQL "sporteo" (Docker ou WAMP).
  *
  * Android interdit le réseau sur le thread principal (NetworkOnMainThreadException) :
  * toute requête passe par EXECUTEUR, puis le résultat revient à l'écran avec runOnUiThread(...).
  */
 public final class BaseDeDonnees {
 
-    // Valeurs lues dans le fichier .env à la racine (voir .env.example), injectées par Gradle.
-    // Émulateur + tunnel adb : 127.0.0.1. Sur un vrai téléphone : l'adresse IP du PC sur le Wi-Fi.
-    private static final String HOTE = BuildConfig.DB_HOTE;
+    // Valeurs lues dans le fichier .env à la racine, injectées par Gradle dans BuildConfig.
+    // Docker + émulateur : 10.0.2.2. WAMP + tunnel adb : 127.0.0.1. Vrai téléphone : IP du PC.
+    // Les tests automatiques (lancés sur le PC, pas dans l'émulateur) remplacent l'hôte par
+    // 127.0.0.1 grâce à la propriété « sporteo.db.hote » (voir app/build.gradle.kts).
+    private static final String HOTE = System.getProperty("sporteo.db.hote", BuildConfig.DB_HOTE);
     private static final int PORT = BuildConfig.DB_PORT;
     private static final String BASE = BuildConfig.DB_BASE;
 
@@ -43,5 +45,29 @@ public final class BaseDeDonnees {
             throw new SQLException("Driver MySQL introuvable", e);
         }
         return DriverManager.getConnection(URL, UTILISATEUR, MOT_DE_PASSE);
+    }
+
+    /** Un travail SQL qui reçoit une connexion déjà ouverte. */
+    public interface TravailSql<T> {
+        T executer(Connection connexion) throws SQLException;
+    }
+
+    /**
+     * Exécute plusieurs requêtes « tout ou rien » (transaction) :
+     * si une seule échoue, AUCUNE n'est enregistrée (rollback). Sinon tout est validé (commit).
+     * Exemple : une vente retire le stock ET crée la commande ; on ne veut jamais l'un sans l'autre.
+     */
+    public static <T> T enTransaction(TravailSql<T> travail) throws SQLException {
+        try (Connection c = getConnexion()) {
+            c.setAutoCommit(false);
+            try {
+                T resultat = travail.executer(c);
+                c.commit();
+                return resultat;
+            } catch (SQLException | RuntimeException e) {
+                c.rollback();
+                throw e;
+            }
+        }
     }
 }

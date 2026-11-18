@@ -1,0 +1,68 @@
+package fr.sio.sporteo.metier;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import fr.sio.sporteo.model.LigneStock;
+
+/**
+ * Vérifie l'affichage des prix et des évolutions, et les règles de calcul du stock.
+ */
+public class FormatEtStockTest {
+
+    @Test
+    public void lesPrixSontAffichesALaFrancaise() {
+        assertEquals("129,90 €", Format.prix(129.9));
+        assertEquals("1 024,50 €", Format.prix(1024.5));     // espace entre les milliers
+        assertEquals("24 900 €", Format.montantRond(24900));
+    }
+
+    @Test
+    public void lEvolutionEstCompareeALaPeriodePrecedente() {
+        assertEquals("+12 %", Format.evolution(100, 112));
+        assertEquals("-25 %", Format.evolution(200, 150));
+        assertEquals("=", Format.evolution(0, 0));            // rien avant, rien maintenant
+        assertEquals("nouveau", Format.evolution(0, 50));     // rien avant : pas de pourcentage possible
+    }
+
+    @Test
+    public void lesEtoilesArrondissentLaNote() {
+        assertEquals("★★★★☆", Format.etoiles(4));
+        assertEquals("★★★★★", Format.etoiles(4.6));
+    }
+
+    @Test
+    public void lInventaireEnregistreLaDifference() {
+        // La base croit en avoir 5, le vendeur en compte 3 : 2 articles manquent.
+        assertEquals(-2, RegleStock.mouvementInventaire(3, 5));
+        // On en compte plus que prévu : mouvement positif.
+        assertEquals(4, RegleStock.mouvementInventaire(10, 6));
+    }
+
+    @Test
+    public void unStockNePeutPasDevenirNegatif() {
+        assertTrue(RegleStock.rendraitNegatif(2, -3));
+        assertFalse(RegleStock.rendraitNegatif(2, -2));      // on peut tomber pile à 0
+    }
+
+    @Test
+    public void tensionEtRuptureSuiventLeSeuil() {
+        LigneStock rupture = new LigneStock(1, 5, 2, "Chaussures Run Light", "42", "Bleu", 0, 3);
+        LigneStock tension = new LigneStock(1, 3, 1, "Chaussures Road Pro", "43", "Blanc", 2, 3);
+        LigneStock ok = new LigneStock(1, 1, 1, "Chaussures Road Pro", "42", "Noir", 8, 3);
+        assertTrue(rupture.enRupture());
+        assertTrue("la rupture est aussi une tension", rupture.enTension());
+        assertTrue(tension.enTension());
+        assertFalse(tension.enRupture());
+        assertFalse(ok.enTension());
+    }
+
+    @Test
+    public void leTauxDeRuptureEstUnPourcentage() {
+        assertEquals(10.0, RegleStock.tauxRupture(1, 10), 0.001);
+        assertEquals(0.0, RegleStock.tauxRupture(0, 0), 0.001);   // pas de stock : pas de division par zéro
+    }
+}

@@ -31,18 +31,44 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name="fr.sio.sporteo.auth.InscriptionActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="fr.sio.sporteo.auth.MotDePasseOublieActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
-        <!-- Ouvert après une connexion réussie -->
+        <!-- Espace client -->
         <activity
             android:name="fr.sio.sporteo.CatalogueActivity"
             android:exported="false"
             android:label="Catalogue" />
-
         <activity
             android:name="fr.sio.sporteo.FicheProduitActivity"
             android:exported="false"
             android:label="Fiche produit"
             android:parentActivityName="fr.sio.sporteo.CatalogueActivity" />
+        <activity android:name="fr.sio.sporteo.client.CompteActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.client.ProfilActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="fr.sio.sporteo.client.PanierActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.client.MesCommandesActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.client.FavorisActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.commande.CommandeDetailActivity" android:exported="false" />
+
+        <!-- Espace vendeur -->
+        <activity android:name="fr.sio.sporteo.vendeur.EspaceVendeurActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.vendeur.StockActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.vendeur.AjustementStockActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="fr.sio.sporteo.vendeur.VenteActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.vendeur.CommandesMagasinActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.vendeur.ClientsActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.vendeur.FicheClientActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.vendeur.GestionCatalogueActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.vendeur.EditionProduitActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pilotage (responsable, direction) -->
+        <activity android:name="fr.sio.sporteo.direction.TableauDeBordActivity" android:exported="false" />
     </application>
 
 </manifest>

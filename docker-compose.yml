@@ -22,6 +22,8 @@ services:
       MYSQL_USER: ${DB_UTILISATEUR}
       MYSQL_PASSWORD: ${DB_MOT_DE_PASSE}
       TZ: Europe/Paris
+      # « oui » = importer aussi app/Script bdd/catalogue_enrichi.sql (35 produits de plus)
+      DONNEES_ENRICHIES: ${DONNEES_ENRICHIES:-non}
     ports:
       - "${DB_PORT}:3306"
     volumes:

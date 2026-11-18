@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avant-plan de l'icône : les « lignes de vitesse » de la charte (Annexe 3), avec la marge
+     de sécurité demandée par Android (le système découpe l'icône en rond, carré, goutte…). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/lignes_vitesse"
+    android:inset="26%" />

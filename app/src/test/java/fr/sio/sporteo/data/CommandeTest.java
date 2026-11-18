@@ -1,0 +1,120 @@
+package fr.sio.sporteo.data;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import org.junit.Test;
+
+import java.sql.SQLException;
+import java.util.Collections;
+
+import fr.sio.sporteo.model.LignePanier;
+import fr.sio.sporteo.model.StatutCommande;
+
+/**
+ * Commandes et ventes : le stock baisse, la commande est créée, et surtout on ne vend JAMAIS
+ * un article qui n'existe plus (« zéro survente », ENF-01).
+ */
+public class CommandeTest extends BaseDeTest {
+
+    /** Une ligne de vente : 1 ou plusieurs articles d'une variante. */
+    private static LignePanier article(int idVariante, int quantite) {
+        return new LignePanier(idVariante, 0, "article de test", "-", "-", 0, quantite);
+    }
+
+    private static int nombreDeCommandes() throws SQLException {
+        return Sql.premier("SELECT COUNT(*) FROM COMMANDE", rs -> rs.getInt(1));
+    }
+
+    @Test
+    public void laCommandeEnLigneRetireLeStockEtVideLePanier() throws Exception {
+        enTransactionAnnulee(c -> {
+            // Emma met 2 Road Pro 42 Noir dans son panier, puis paie avec retrait à Paris.
+            Sql.executer(c, "DELETE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ?", EMMA);
+            Sql.executer(c, "INSERT INTO LIGNE_PANIER (ID_UTILISATEUR, ID_VARIANT, QUANTITE) VALUES (?, ?, 2)",
+                    EMMA, ROAD_PRO_42_NOIR);
+            int avant = stock(c, PARIS, ROAD_PRO_42_NOIR);
+            int idCommande = CommandeDao.passerCommandeClient(c, EMMA, PARIS);
+
+            assertEquals("le stock baisse de 2", avant - 2, stock(c, PARIS, ROAD_PRO_42_NOIR));
+            assertEquals("le panier est vidé", 0, compter(c, "SELECT COUNT(*) FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ?", EMMA));
+            assertEquals("la commande est payée", "PAYEE", Sql.premier(c,
+                    "SELECT STATUT FROM COMMANDE WHERE ID_COMMANDE = ?", rs -> rs.getString(1), idCommande));
+            // Le prix enregistré est celui de la base (129,90 €), pas celui affiché à l'écran.
+            assertEquals(12990, compter(c, "SELECT ROUND(PRIX_UNITAIRE * 100) FROM LIGNE_COMMANDE WHERE ID_COMMANDE = ?",
+                    idCommande));
+            assertEquals("une ligne d'historique « VENTE »", 1, compter(c,
+                    "SELECT COUNT(*) FROM MOUVEMENT_STOCK WHERE TYPE_MOUVEMENT = 'VENTE' AND COMMENTAIRE LIKE ?",
+                    "Commande n°" + idCommande + " %"));
+        });
+    }
+
+    @Test
+    public void onNeVendPasUnArticleEnRupture() throws Exception {
+        // Run Light 42 Bleu est à 0 à Paris : la vente doit être refusée ET rien ne doit être enregistré.
+        int commandesAvant = nombreDeCommandes();
+        try {
+            CommandeDao.creerVenteMagasin(SOPHIE, PARIS, null, Collections.singletonList(article(RUN_LIGHT_42_BLEU, 1)),
+                    CommandeDao.PAIEMENT_CB, true);
+            fail("La vente aurait dû être refusée");
+        } catch (StockInsuffisantException attendu) {
+            // c'est le comportement voulu
+        }
+        assertEquals("aucune commande créée (tout a été annulé)", commandesAvant, nombreDeCommandes());
+    }
+
+    @Test
+    public void siUnSeulArticleManqueToutLaVenteEstAnnulee() throws Exception {
+        // 1 Road Pro (en stock) + 1 Run Light 42 Bleu (rupture) : la vente entière est refusée,
+        // et le stock du Road Pro n'a pas bougé (tout ou rien).
+        int roadProAvant = StockDao.getLigne(PARIS, ROAD_PRO_42_NOIR).quantite;
+        try {
+            CommandeDao.creerVenteMagasin(SOPHIE, PARIS, EMMA, java.util.Arrays.asList(
+                    article(ROAD_PRO_42_NOIR, 1), article(RUN_LIGHT_42_BLEU, 1)), CommandeDao.PAIEMENT_ESPECES, true);
+            fail("La vente aurait dû être refusée");
+        } catch (StockInsuffisantException attendu) {
+            // attendu
+        }
+        assertEquals(roadProAvant, StockDao.getLigne(PARIS, ROAD_PRO_42_NOIR).quantite);
+    }
+
+    @Test
+    public void laVenteEnMagasinEstRemiseToutDeSuite() throws Exception {
+        enTransactionAnnulee(c -> {
+            int id = CommandeDao.creerVenteMagasin(c, SOPHIE, PARIS, null,
+                    Collections.singletonList(article(ROAD_PRO_42_NOIR, 1)), CommandeDao.PAIEMENT_ESPECES, true);
+            assertEquals("TERMINEE", Sql.premier(c, "SELECT STATUT FROM COMMANDE WHERE ID_COMMANDE = ?",
+                    rs -> rs.getString(1), id));
+            assertEquals(SOPHIE, compter(c, "SELECT ID_VENDEUR FROM COMMANDE WHERE ID_COMMANDE = ?", id));
+        });
+    }
+
+    @Test
+    public void lAnnulationRemetLesArticlesEnStock() throws Exception {
+        enTransactionAnnulee(c -> {
+            int avant = stock(c, PARIS, ROAD_PRO_42_NOIR);
+            int id = CommandeDao.creerVenteMagasin(c, SOPHIE, PARIS, EMMA,
+                    Collections.singletonList(article(ROAD_PRO_42_NOIR, 2)), CommandeDao.PAIEMENT_CB, false);
+            assertEquals(avant - 2, stock(c, PARIS, ROAD_PRO_42_NOIR));
+            CommandeDao.changerStatut(c, id, StatutCommande.ANNULEE, SOPHIE, null);
+            assertEquals("les 2 articles sont revenus en rayon", avant, stock(c, PARIS, ROAD_PRO_42_NOIR));
+        });
+    }
+
+    @Test
+    public void onNePeutPasSauterUneEtape() throws Exception {
+        enTransactionAnnulee(c -> {
+            int id = CommandeDao.creerVenteMagasin(c, SOPHIE, PARIS, EMMA,
+                    Collections.singletonList(article(ROAD_PRO_42_NOIR, 1)), CommandeDao.PAIEMENT_CB, false);  // PAYEE
+            try {
+                CommandeDao.changerStatut(c, id, StatutCommande.TERMINEE, SOPHIE, null);
+                fail("PAYEE -> TERMINEE saute l'étape « préparée »");
+            } catch (SQLException attendu) {
+                assertTrue(attendu.getMessage().startsWith("Impossible de passer"));
+            }
+            CommandeDao.changerStatut(c, id, StatutCommande.PREPAREE, SOPHIE, null);
+            CommandeDao.changerStatut(c, id, StatutCommande.TERMINEE, SOPHIE, null);
+        });
+    }
+}

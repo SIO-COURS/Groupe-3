@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/racine"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sporteo_fond"
+    android:orientation="vertical">
+
+    <include layout="@layout/inclure_barre" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                style="@style/Sporteo.Texte.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:text="1. Recevoir un code" />
+
+            <TextView
+                style="@style/Sporteo.Texte.Secondaire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Saisis l'email de ton compte : on t'envoie un code à 6 chiffres valable 24 h (envoi simulé dans cette version)." />
+
+            <EditText
+                android:id="@+id/champ_email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="emailAddress"
+                android:hint="Email"
+                android:inputType="textEmailAddress" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bouton_code"
+                style="@style/Sporteo.Bouton.Secondaire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Recevoir un code" />
+
+            <TextView
+                style="@style/Sporteo.Texte.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2. Choisir un nouveau mot de passe" />
+
+            <EditText
+                android:id="@+id/champ_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Code reçu (6 chiffres)"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="6" />
+
+            <EditText
+                android:id="@+id/champ_mot_de_passe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="newPassword"
+                android:hint="Nouveau mot de passe (8 caractères, lettres et chiffres)"
+                android:inputType="textPassword" />
+
+            <EditText
+                android:id="@+id/champ_confirmation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="newPassword"
+                android:hint="Confirme le mot de passe"
+                android:inputType="textPassword" />
+
+            <TextView
+                android:id="@+id/texte_erreur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/sporteo_orange"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bouton_valider"
+                style="@style/Sporteo.Bouton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:text="Changer mon mot de passe" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

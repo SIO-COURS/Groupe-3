@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Barre de navigation du bas (BottomNavigationView, Material Components de Google) -->
+<!-- Barre de navigation du bas de l'espace client (BottomNavigationView, Material Components de Google) -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_catalogue"
         android:icon="@drawable/ic_home"
         android:title="Catalogue" />
     <item
-        android:id="@+id/nav_recherche"
-        android:icon="@drawable/ic_search"
-        android:title="Recherche" />
-    <item
         android:id="@+id/nav_favoris"
         android:icon="@drawable/ic_favorite"
-        android:title="Favoris" />
+        android:title="Envies" />
+    <item
+        android:id="@+id/nav_panier"
+        android:icon="@drawable/ic_panier"
+        android:title="Panier" />
     <item
         android:id="@+id/nav_compte"
         android:icon="@drawable/ic_account_box"

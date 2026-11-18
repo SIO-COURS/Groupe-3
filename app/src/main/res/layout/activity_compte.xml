@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onglet « Compte » : contenu différent pour un visiteur, un client ou un employé (voir CompteActivity). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/racine"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sporteo_fond"
+    android:orientation="vertical">
+
+    <include layout="@layout/inclure_barre" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <ImageView
+                android:layout_width="180dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:adjustViewBounds="true"
+                android:contentDescription="Logo Sporteo"
+                android:src="@drawable/logo_sporteo" />
+
+            <TextView
+                android:id="@+id/texte_bonjour"
+                style="@style/Sporteo.Texte.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/texte_details"
+                style="@style/Sporteo.Texte.Secondaire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center" />
+
+            <!-- Visiteur -->
+            <LinearLayout
+                android:id="@+id/zone_visiteur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bouton_se_connecter"
+                    style="@style/Sporteo.Bouton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="Se connecter" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bouton_creer_compte"
+                    style="@style/Sporteo.Bouton.Secondaire"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Créer un compte" />
+            </LinearLayout>
+
+            <!-- Client connecté -->
+            <LinearLayout
+                android:id="@+id/zone_client"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bouton_commandes"
+                    style="@style/Sporteo.Bouton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="Mes commandes" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bouton_favoris"
+                    style="@style/Sporteo.Bouton.Secondaire"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Mes envies (favoris)" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bouton_profil"
+                    style="@style/Sporteo.Bouton.Secondaire"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Mon profil et mes données" />
+            </LinearLayout>
+
+            <!-- Employé connecté -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bouton_espace_vendeur"
+                style="@style/Sporteo.Bouton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp"
+                android:text="Aller à l'espace vendeur" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bouton_deconnexion"
+                style="@style/Sporteo.Bouton.Lien"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Se déconnecter" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

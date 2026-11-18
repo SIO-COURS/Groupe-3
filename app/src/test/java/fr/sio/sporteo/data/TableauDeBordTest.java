@@ -1,0 +1,96 @@
+package fr.sio.sporteo.data;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+
+import fr.sio.sporteo.model.Indicateurs;
+import fr.sio.sporteo.model.Periode;
+import fr.sio.sporteo.model.Point;
+
+/**
+ * Tableau de bord : les chiffres doivent être COHÉRENTS entre eux. Par exemple la somme des
+ * parts de l'anneau « par univers » doit redonner exactement le chiffre d'affaires total.
+ */
+public class TableauDeBordTest extends BaseDeTest {
+
+    private static final double CENTIME = 0.01;
+
+    private static Calendar maintenant() {
+        return Calendar.getInstance(TimeZone.getTimeZone("Europe/Paris"), Locale.FRANCE);
+    }
+
+    private static double somme(List<Point> points) {
+        double s = 0;
+        for (Point p : points) {
+            s += p.valeur;
+        }
+        return s;
+    }
+
+    @Test
+    public void lHistoriqueDonneDesVentesCetteAnnee() throws Exception {
+        Indicateurs annee = TableauDeBordDao.indicateurs(Periode.ANNEE.intervalle(maintenant()), null);
+        assertTrue("il doit y avoir des ventes cette année (historique_ventes.sql)", annee.chiffreAffaires > 0);
+        assertTrue(annee.nbCommandes > 0);
+    }
+
+    @Test
+    public void lePanierMoyenEstLeCADiviseParLesCommandes() throws Exception {
+        Indicateurs ind = TableauDeBordDao.indicateurs(Periode.ANNEE.intervalle(maintenant()), null);
+        assertEquals(ind.chiffreAffaires / ind.nbCommandes, ind.panierMoyen(), CENTIME);
+        assertTrue("la marge est plus petite que le CA", ind.marge < ind.chiffreAffaires);
+    }
+
+    @Test
+    public void lesPartsParUniversRedonnentLeCATotal() throws Exception {
+        for (Periode p : Periode.values()) {
+            Periode.Intervalle i = p.intervalle(maintenant());
+            double ca = TableauDeBordDao.indicateurs(i, null).chiffreAffaires;
+            assertEquals("période " + p, ca, somme(TableauDeBordDao.parUnivers(i, null)), CENTIME);
+        }
+    }
+
+    @Test
+    public void laCourbeRedonneLeCATotal() throws Exception {
+        for (Periode p : Periode.values()) {
+            double ca = TableauDeBordDao.indicateurs(p.intervalle(maintenant()), null).chiffreAffaires;
+            List<Point> courbe = TableauDeBordDao.evolution(p, maintenant(), null);
+            assertEquals("période " + p, ca, somme(courbe), CENTIME);
+            assertEquals("une valeur par tranche, même vide", p.tranches(maintenant()).size(), courbe.size());
+        }
+    }
+
+    @Test
+    public void lesMagasinsAdditionnesFontLeTotal() throws Exception {
+        Periode.Intervalle annee = Periode.ANNEE.intervalle(maintenant());
+        double total = TableauDeBordDao.indicateurs(annee, null).chiffreAffaires;
+        double paris = TableauDeBordDao.indicateurs(annee, PARIS).chiffreAffaires;
+        double lyon = TableauDeBordDao.indicateurs(annee, LYON).chiffreAffaires;
+        assertEquals(total, paris + lyon, CENTIME);
+        assertEquals(total, somme(TableauDeBordDao.parMagasin(annee)), CENTIME);
+    }
+
+    @Test
+    public void leTauxDeRuptureCorrespondAuStock() throws Exception {
+        // Jeu de test : 1 rupture sur 17 lignes à Paris, 1 sur 10 à Lyon.
+        Periode.Intervalle mois = Periode.MOIS.intervalle(maintenant());
+        assertEquals(100.0 / 17, TableauDeBordDao.indicateurs(mois, PARIS).tauxRupture, CENTIME);
+        assertEquals(100.0 * 2 / 27, TableauDeBordDao.indicateurs(mois, null).tauxRupture, CENTIME);
+    }
+
+    @Test
+    public void lesMeilleuresVentesSontDansLOrdre() throws Exception {
+        List<Point> top = TableauDeBordDao.meilleuresVentes(Periode.ANNEE.intervalle(maintenant()), null, 6);
+        assertTrue(top.size() <= 6);
+        for (int i = 1; i < top.size(); i++) {
+            assertTrue("classement décroissant", top.get(i - 1).valeur >= top.get(i).valeur);
+        }
+    }
+}

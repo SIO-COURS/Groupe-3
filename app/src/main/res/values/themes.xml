@@ -11,5 +11,16 @@
         <item name="android:colorBackground">@color/sporteo_fond</item>
         <item name="colorOnBackground">@color/sporteo_navy</item>
         <item name="colorOnSurface">@color/sporteo_navy</item>
+        <!-- Couleurs « secondaires » de Material, sinon violettes par défaut : on les cale sur la charte -->
+        <item name="colorPrimaryContainer">@color/sporteo_gris_ligne</item>
+        <item name="colorOnPrimaryContainer">@color/sporteo_navy</item>
+        <item name="colorSecondaryContainer">@color/white</item>
+        <item name="colorOnSecondaryContainer">@color/sporteo_navy</item>
+        <item name="colorPrimaryInverse">@color/sporteo_turquoise</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorOutline">@color/sporteo_gris_texte</item>
+        <!-- Pas de voile bleuté sur les cartes et barres en relief : fonds blancs, comme la charte -->
+        <item name="elevationOverlayEnabled">false</item>
     </style>
 </resources>

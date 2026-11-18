@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/racine"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,6 +12,34 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
+
+        <!-- Visuel du produit : pas encore de photo en base (IMAGE_PRODUIT vide), on affiche le motif
+             « lignes de vitesse » de la charte (Annexe 3) avec le bouton « envie » par-dessus. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="170dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/fond_visuel">
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="110dp"
+                android:layout_gravity="center"
+                android:adjustViewBounds="true"
+                android:contentDescription="Motif Sporteo"
+                android:src="@drawable/lignes_vitesse" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bouton_favori"
+                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="8dp"
+                android:contentDescription="Ajouter à mes envies"
+                app:icon="@drawable/ic_favorite"
+                app:iconTint="@color/sporteo_gris_texte" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/texte_nom"
@@ -85,5 +114,33 @@
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
             android:text="Ajouter au panier" />
+
+        <!-- Avis clients (EF-C-13) -->
+        <TextView
+            style="@style/Sporteo.Texte.Section"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Avis clients" />
+
+        <TextView
+            android:id="@+id/texte_note"
+            style="@style/Sporteo.Texte.Normal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:id="@+id/zone_avis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bouton_avis"
+            style="@style/Sporteo.Bouton.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Donner mon avis"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

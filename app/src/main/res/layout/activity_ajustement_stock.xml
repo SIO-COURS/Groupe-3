@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/racine"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sporteo_fond"
+    android:orientation="vertical">
+
+    <include layout="@layout/inclure_barre" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Sporteo.Bloc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/texte_nom"
+                        style="@style/Sporteo.Texte.Nom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        android:id="@+id/texte_variante"
+                        style="@style/Sporteo.Texte.Secondaire"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        android:id="@+id/texte_quantite"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/sporteo_navy"
+                        android:textSize="34sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/texte_seuil"
+                            style="@style/Sporteo.Texte.Secondaire"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/bouton_seuil"
+                            style="@style/Sporteo.Bouton.Lien"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Modifier le seuil"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/Sporteo.Texte.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mettre le stock à jour" />
+
+            <RadioGroup
+                android:id="@+id/choix_type"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <RadioButton
+                    android:id="@+id/type_reassort"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Réassort : une livraison est arrivée (+)" />
+
+                <RadioButton
+                    android:id="@+id/type_inventaire"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Inventaire : j'ai compté les articles en rayon" />
+
+                <RadioButton
+                    android:id="@+id/type_ajustement"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Correction : casse, vol, erreur (+ ou -)" />
+            </RadioGroup>
+
+            <EditText
+                android:id="@+id/champ_valeur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="numberSigned" />
+
+            <EditText
+                android:id="@+id/champ_commentaire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Commentaire (obligatoire pour une correction)"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences"
+                android:maxLength="255" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bouton_valider"
+                style="@style/Sporteo.Bouton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:text="Valider" />
+
+            <TextView
+                style="@style/Sporteo.Texte.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Historique des mouvements" />
+
+            <LinearLayout
+                android:id="@+id/zone_historique"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

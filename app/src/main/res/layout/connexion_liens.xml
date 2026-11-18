@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Liens ajoutés SOUS l'écran de connexion (connexion.xml n'est pas modifié) :
+     mot de passe oublié, création de compte et accès visiteur (EF-C-01, EF-T-01). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:orientation="vertical">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/bouton_mdp_oublie"
+        style="@style/Sporteo.Bouton.Lien"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:text="Mot de passe oublié ?" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/bouton_creer_compte"
+        style="@style/Sporteo.Bouton.Secondaire"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Créer un compte" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/bouton_visiteur"
+        style="@style/Sporteo.Bouton.Lien"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Continuer sans compte (voir le catalogue)" />
+
+    <ImageView
+        android:layout_width="160dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="32dp"
+        android:adjustViewBounds="true"
+        android:alpha="0.9"
+        android:contentDescription="Logo Sporteo"
+        android:src="@drawable/logo_sporteo" />
+</LinearLayout>

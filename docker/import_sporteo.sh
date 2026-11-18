@@ -1,8 +1,16 @@
 #!/bin/bash
-# Import des scripts SQL de app/Script bdd, dans l'ordre, en UTF-8.
-# (Sans --default-character-set, les accents sont cassés : RandonnÃ©e.)
+# Import des scripts SQL de app/Script bdd, dans l'ordre, en UTF-8 (sinon les accents sont cassés).
+# Lancé automatiquement par MySQL au PREMIER démarrage du conteneur (volume vide).
 set -e
-for f in /sql-sporteo/sporteo_mlr1.sql /sql-sporteo/jeu_test_mission1.sql /sql-sporteo/catalogue_enrichi_et_admin.sql; do
-  echo "Import de $f"
-  mysql --protocol=socket -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 < "$f"
-done
+importer() {
+  echo "Import de $1"
+  mysql --protocol=socket -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 < "/sql-sporteo/$1"
+}
+importer sporteo_mlr1.sql          # structure + jeu de test de l'équipe
+importer jeu_test_mission1.sql     # comptes complémentaires (Mission 1)
+importer compte_admin.sql          # compte admin root / root
+importer historique_ventes.sql     # 1 an de ventes pour les tableaux de bord (ne touche pas au stock)
+# Facultatif : 35 produits de plus. Fausse les chiffres de la démo Mission 3 -> désactivé par défaut.
+if [ "${DONNEES_ENRICHIES:-non}" = "oui" ]; then
+  importer catalogue_enrichi.sql
+fi

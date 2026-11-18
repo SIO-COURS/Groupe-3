@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs de la charte graphique Sporteo (Contexte > Annexe 1 - sporteo_charte_graphique.pdf).
+     Toujours utiliser ces noms dans les écrans, jamais un code couleur écrit à la main. -->
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Charte graphique Sporteo (Documentation_Sporteo.pdf, §5) -->
-    <color name="sporteo_navy">#FF0D2742</color>      <!-- texte principal -->
-    <color name="sporteo_bleu">#FF1E6FD9</color>      <!-- marque, liens -->
-    <color name="sporteo_turquoise">#FF11C2C2</color> <!-- accent -->
-    <color name="sporteo_orange">#FFFF6B2C</color>    <!-- actions, alertes, boutons -->
-    <color name="sporteo_fond">#FFF7F9FC</color>      <!-- fonds -->
+    <color name="sporteo_navy">#FF0D2742</color>      <!-- texte principal, base -->
+    <color name="sporteo_bleu">#FF1E6FD9</color>      <!-- couleur de marque, liens -->
+    <color name="sporteo_turquoise">#FF11C2C2</color> <!-- accent frais -->
+    <color name="sporteo_orange">#FFFF6B2C</color>    <!-- action, alertes, boutons -->
+    <color name="sporteo_fond">#FFF7F9FC</color>      <!-- fond clair -->
+    <color name="sporteo_gris_ligne">#FFE3E9F2</color><!-- séparateurs, bordures -->
+    <color name="sporteo_gris_texte">#FF5A6B80</color><!-- texte secondaire -->
+
+    <!-- Hors charte, repris de la maquette du tableau de bord (Annexe 4) : évolution positive -->
+    <color name="sporteo_vert">#FF12B76A</color>
+    <!-- Fond très clair des badges orange (produit en tension) -->
+    <color name="sporteo_orange_pale">#FFFFEDE5</color>
 </resources>

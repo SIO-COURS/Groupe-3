@@ -4,8 +4,9 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// Identifiants de la base lus dans le fichier .env à la racine du projet (jamais commité).
-// Sans .env (clone tout neuf), on prend .env.example pour que le projet compile quand même.
+// Identifiants de la base lus dans le fichier .env à la racine du projet (jamais commité, voir README § 7.1).
+// Sans .env (clone tout neuf), le projet compile quand même avec les valeurs par défaut ci-dessous,
+// mais la connexion à la base échouera tant que le .env n'est pas créé.
 val env = Properties().apply {
     val fichier = rootProject.file(".env").takeIf { it.exists() } ?: rootProject.file(".env.example")
     if (fichier.exists()) fichier.inputStream().use { load(it) }
@@ -48,6 +49,14 @@ android {
     }
     buildFeatures {
         buildConfig = true
+    }
+    testOptions {
+        unitTests {
+            // Les tests tournent sur le PC (pas dans l'émulateur) : la base Docker/WAMP y est sur 127.0.0.1.
+            all { test -> test.systemProperty("sporteo.db.hote", envOu("DB_HOTE_TESTS", "127.0.0.1")) }
+            // Les quelques appels Android (Log…) renvoient une valeur neutre au lieu de planter.
+            isReturnDefaultValues = true
+        }
     }
 }
 

@@ -69,6 +69,66 @@
         <item name="cornerRadius">12dp</item>
     </style>
 
+    <!-- Bouton secondaire (contour bleu) : actions moins importantes que le bouton orange -->
+    <style name="Sporteo.Bouton.Secondaire" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/sporteo_bleu</item>
+        <item name="strokeColor">@color/sporteo_bleu</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- Bouton discret (texte seul), ex. « Mot de passe oublié ? » -->
+    <style name="Sporteo.Bouton.Lien" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/sporteo_bleu</item>
+    </style>
+
+    <!-- Barre de titre des écrans secondaires (fond clair, comme le demande la charte pour le logo) -->
+    <style name="Sporteo.BarreTitre" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/white</item>
+        <item name="titleTextColor">@color/sporteo_navy</item>
+        <item name="android:elevation">2dp</item>
+    </style>
+
+    <!-- Texte secondaire (gris de la charte), ex. « 42 · Noir » -->
+    <style name="Sporteo.Texte.Secondaire">
+        <item name="android:textColor">@color/sporteo_gris_texte</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Titre d'un bloc à l'intérieur d'un écran -->
+    <style name="Sporteo.Texte.Section">
+        <item name="android:textColor">@color/sporteo_navy</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <!-- Gros chiffre d'un indicateur du tableau de bord -->
+    <style name="Sporteo.Texte.Chiffre">
+        <item name="android:textColor">@color/sporteo_navy</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Pastille arrondie (« Rupture », « Payée »…), couleur posée par le code -->
+    <style name="Sporteo.Pastille">
+        <item name="android:background">@drawable/fond_pastille</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Carte d'un bloc de contenu (fiche, formulaire, graphique) -->
+    <style name="Sporteo.Bloc" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="contentPadding">16dp</item>
+    </style>
+
     <!-- Barre de navigation du bas -->
     <style name="Sporteo.NavigationBas" parent="Widget.Material3.BottomNavigationView">
         <item name="android:background">@color/white</item>
