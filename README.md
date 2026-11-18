@@ -52,7 +52,7 @@ Gradle lit `.env` et place les valeurs dans `BuildConfig`, que `BaseDeDonnees.ja
 
 | Clé | Rôle |
 |---|---|
-| `DB_HOTE` | `127.0.0.1` avec l'émulateur + tunnel adb, IP du PC pour un vrai téléphone en Wi-Fi |
+| `DB_HOTE` | `10.0.2.2` avec Docker, `127.0.0.1` + tunnel adb avec WAMP, IP du PC pour un vrai téléphone en Wi-Fi |
 | `DB_PORT` | `3306` |
 | `DB_BASE` | `sporteo` |
 | `DB_UTILISATEUR` / `DB_MOT_DE_PASSE` | compte applicatif `sporteo_app` |
@@ -95,21 +95,29 @@ Le compte `sporteo_app` est créé automatiquement en `mysql_native_password` av
 
 > L'émulateur Android ne tourne pas dans Docker : il reste lancé par Android Studio. Docker ne sert qu'à la base.
 
-### 3. Relier l'émulateur à la base (tunnel adb)
+### 3. Relier l'émulateur à la base
 
-Le pare-feu Windows bloque `10.0.2.2:3306` depuis l'émulateur. On passe donc par adb (émulateur allumé) :
+Dans l'émulateur, le PC s'appelle `10.0.2.2` (`127.0.0.1` désigne le téléphone lui-même).
+
+| Base | `DB_HOTE` dans `.env` | Tunnel adb |
+|---|---|---|
+| **Docker** | `10.0.2.2` | inutile |
+| **WAMP** | `127.0.0.1` | obligatoire (le pare-feu Windows bloque `10.0.2.2:3306` vers le MySQL de WAMP) |
+
+Tunnel pour WAMP (émulateur allumé, à refaire après chaque redémarrage de l'émulateur ou du PC) :
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:3306 tcp:3306
 ```
 
-À refaire après chaque redémarrage de l'émulateur ou du PC. Erreur `failed to connect to /127.0.0.1 (port 3306)` = tunnel manquant.
-Vrai téléphone : soit en USB avec la même commande, soit en Wi-Fi en mettant l'IP du PC dans `DB_HOTE`.
+Après un changement de `DB_HOTE` : Sync Gradle puis Run.
+Erreur `failed to connect to /127.0.0.1 (port 3306)` = tunnel manquant. `Communications link failure` = base arrêtée ou mauvais `DB_HOTE`.
+Vrai téléphone en Wi-Fi : mettre l'IP du PC dans `DB_HOTE`.
 
 ### 4. Lancer
 
-1. Démarrer WAMP (icône verte) ou `docker compose up -d`.
-2. Allumer l'émulateur, faire le `adb reverse`.
+1. Démarrer Docker Desktop (les conteneurs repartent seuls) ou WAMP (icône verte), jamais les deux : ils veulent le même port 3306.
+2. Allumer l'émulateur (+ `adb reverse` seulement avec WAMP).
 3. Android Studio : Run (configuration `app`).
 4. Se connecter (voir les comptes ci-dessous) : le catalogue s'ouvre.
 
