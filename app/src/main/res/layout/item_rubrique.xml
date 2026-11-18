@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Sporteo.Carte"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true">
+
+    <TextView
+        android:id="@+id/texte_nom"
+        style="@style/Sporteo.Texte.Nom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableEnd="@drawable/ic_chevron"
+        android:drawableTint="@color/sporteo_bleu"
+        android:gravity="center_vertical"
+        android:padding="18dp" />
+</com.google.android.material.card.MaterialCardView>

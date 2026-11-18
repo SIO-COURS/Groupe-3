@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/racine"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sporteo_fond"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Sporteo.BarreHaut"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name" />
+
+    <!-- Menu dynamique : une pastille par univers, lue en base (UNIVERS) -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/pastilles_univers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            app:selectionRequired="false"
+            app:singleLine="true"
+            app:singleSelection="true" />
+    </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/titre"
+        style="@style/Sporteo.Titre"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- Recherche sur le nom du produit (EF-C-03) -->
+    <EditText
+        android:id="@+id/champ_recherche"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="8dp"
+        android:drawableTint="@color/sporteo_bleu"
+        android:hint="Rechercher un produit"
+        android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1" />
+
+    <!-- Filtres (bonus EF-C-04) : visibles seulement quand la liste affiche des produits -->
+    <LinearLayout
+        android:id="@+id/zone_filtres"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <Spinner
+            android:id="@+id/choix_marque"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <EditText
+            android:id="@+id/champ_prix_max"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Prix maximum (€)"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal"
+            android:maxLines="1" />
+
+        <CheckBox
+            android:id="@+id/case_dispo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Disponible uniquement" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bouton_filtrer"
+            style="@style/Sporteo.Bouton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Appliquer les filtres" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/message"
+        style="@style/Sporteo.Texte.Normal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/liste"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/navigation_bas"
+        style="@style/Sporteo.NavigationBas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_navigation" />
+</LinearLayout>

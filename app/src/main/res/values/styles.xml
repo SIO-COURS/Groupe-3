@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Styles Sporteo : un seul endroit pour l'apparence des écrans (charte : colors.xml) -->
+<resources>
+
+    <!-- Parents des styles « Sporteo.xxx » (Android déduit le parent du nom avec le point) -->
+    <style name="Sporteo" />
+    <style name="Sporteo.Texte" />
+
+    <!-- Bandeau du haut -->
+    <style name="Sporteo.BarreHaut">
+        <item name="android:background">@color/sporteo_navy</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Titre de section (« Univers », « Running › Chaussures »…) -->
+    <style name="Sporteo.Titre">
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textColor">@color/sporteo_navy</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Carte d'une ligne de liste -->
+    <style name="Sporteo.Carte" parent="Widget.Material3.CardView.Elevated">
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="cardCornerRadius">14dp</item>
+        <item name="cardElevation">2dp</item>
+        <item name="cardBackgroundColor">@color/white</item>
+    </style>
+
+    <style name="Sporteo.Texte.Nom">
+        <item name="android:textColor">@color/sporteo_navy</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Sporteo.Texte.Marque">
+        <item name="android:textColor">@color/sporteo_bleu</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Sporteo.Texte.Prix">
+        <item name="android:textColor">@color/sporteo_orange</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Sporteo.Texte.Normal">
+        <item name="android:textColor">@color/sporteo_navy</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Bouton d'action principal (orange) -->
+    <style name="Sporteo.Bouton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/selecteur_bouton</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- Barre de navigation du bas -->
+    <style name="Sporteo.NavigationBas" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/white</item>
+        <item name="itemIconTint">@color/selecteur_navigation</item>
+        <item name="itemTextColor">@color/selecteur_navigation</item>
+        <item name="itemActiveIndicatorStyle">@style/Sporteo.NavigationBas.Indicateur</item>
+    </style>
+
+    <style name="Sporteo.NavigationBas.Indicateur" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/sporteo_fond</item>
+    </style>
+</resources>

@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
 }
+
+// Identifiants de la base lus dans le fichier .env à la racine du projet (jamais commité).
+// Sans .env (clone tout neuf), on prend .env.example pour que le projet compile quand même.
+val env = Properties().apply {
+    val fichier = rootProject.file(".env").takeIf { it.exists() } ?: rootProject.file(".env.example")
+    if (fichier.exists()) fichier.inputStream().use { load(it) }
+}
+fun envOu(cle: String, defaut: String) = env.getProperty(cle, defaut).trim().removeSurrounding("\"")
 
 android {
     namespace = "com.example.groupe3sporteo"
@@ -17,13 +26,19 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "DB_HOTE", "\"${envOu("DB_HOTE", "127.0.0.1")}\"")
+        buildConfigField("int", "DB_PORT", envOu("DB_PORT", "3306"))
+        buildConfigField("String", "DB_BASE", "\"${envOu("DB_BASE", "sporteo")}\"")
+        buildConfigField("String", "DB_UTILISATEUR", "\"${envOu("DB_UTILISATEUR", "sporteo_app")}\"")
+        buildConfigField("String", "DB_MOT_DE_PASSE", "\"${envOu("DB_MOT_DE_PASSE", "")}\"")
     }
 
     buildTypes {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                packageScope = setOf("androidx.**")
             }
         }
     }
@@ -32,20 +47,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
-        compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.constraintlayout)
@@ -54,10 +60,6 @@ dependencies {
     // Vérification des mots de passe hachés en bcrypt ($2y$) dans UTILISATEUR
     implementation(libs.bcrypt)
     testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
 }
