@@ -4,6 +4,8 @@
 
     <!-- Nécessaire pour joindre la base MySQL (JDBC) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+ : le PC (10.0.2.2 ou IP du Wi-Fi) est sur le réseau local, accès soumis à autorisation -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <application
         android:allowBackup="true"
@@ -14,31 +16,33 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Groupe3Sporteo">
-        <!-- Écran de démarrage provisoire : le catalogue (Mission 2).
-             Quand l'accueil sera prêt, remettre l'intent-filter sur MainActivity. -->
+
         <activity
-            android:name="fr.sio.sporteo.CatalogueActivity"
+            android:name="fr.sio.sporteo.MainActivity"
+            android:exported="false" />
+
+        <!-- Premier écran affiché au lancement de l'app -->
+        <activity
+            android:name="fr.sio.sporteo.auth.Connexion"
             android:exported="true"
-            android:label="Catalogue">
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Ouvert après une connexion réussie -->
+        <activity
+            android:name="fr.sio.sporteo.CatalogueActivity"
+            android:exported="false"
+            android:label="Catalogue" />
 
         <activity
             android:name="fr.sio.sporteo.FicheProduitActivity"
             android:exported="false"
             android:label="Fiche produit"
             android:parentActivityName="fr.sio.sporteo.CatalogueActivity" />
-
-        <activity
-            android:name="fr.sio.sporteo.MainActivity"
-            android:exported="false"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.Groupe3Sporteo"
-            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
