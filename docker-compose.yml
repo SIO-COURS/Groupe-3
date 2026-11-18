@@ -26,10 +26,9 @@ services:
       - "${DB_PORT}:3306"
     volumes:
       - donnees_mysql:/var/lib/mysql
-      # Importés automatiquement au premier démarrage (volume vide), dans l'ordre du nom
-      - "./app/Script bdd/sporteo_mlr1.sql:/docker-entrypoint-initdb.d/01_sporteo_mlr1.sql:ro"
-      - "./app/Script bdd/jeu_test_mission1.sql:/docker-entrypoint-initdb.d/02_jeu_test_mission1.sql:ro"
-      - "./app/Script bdd/catalogue_enrichi_et_admin.sql:/docker-entrypoint-initdb.d/03_catalogue_enrichi_et_admin.sql:ro"
+      # Scripts SQL de l'équipe, importés au premier démarrage (volume vide) par import_sporteo.sh
+      - "./app/Script bdd:/sql-sporteo:ro"
+      - ./docker/import_sporteo.sh:/docker-entrypoint-initdb.d/import_sporteo.sh:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
