@@ -12,6 +12,7 @@ import android.widget.ListView;
 import androidx.appcompat.app.AlertDialog;
 
 import com.example.groupe3sporteo.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,9 +49,9 @@ public final class DialogueRecherche<T> {
         EditText champ = vue.findViewById(R.id.champ_recherche);
         ListView liste = vue.findViewById(R.id.liste_resultats);
         champ.setHint(indice);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(ecran, android.R.layout.simple_list_item_1, new ArrayList<>());
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(ecran, R.layout.choix_resultat, new ArrayList<>());
         liste.setAdapter(adapter);
-        AlertDialog dialogue = new AlertDialog.Builder(ecran).setTitle(titre).setView(vue)
+        AlertDialog dialogue = new MaterialAlertDialogBuilder(ecran).setTitle(titre).setView(vue)
                 .setNegativeButton("Fermer", null).create();
         liste.setOnItemClickListener((p, v, position, id) -> {
             dialogue.dismiss();

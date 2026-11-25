@@ -70,12 +70,15 @@ public final class CommandeDao {
     }
 
     public static List<LigneCommande> listerLignes(int idCommande) throws SQLException {
-        return Sql.lister("SELECT l.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, l.QUANTITE, l.PRIX_UNITAIRE"
+        return Sql.lister("SELECT l.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, l.QUANTITE,"
+                        + " l.PRIX_UNITAIRE, un.NOM_UNIVERS, ca.NOM_CATEGORIE"
                         + " FROM LIGNE_COMMANDE l JOIN VARIANT v ON v.ID_VARIANT = l.ID_VARIANT"
                         + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
+                        + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = p.ID_CATEGORIE"
+                        + " JOIN UNIVERS un ON un.ID_UNIVERS = ca.ID_UNIVERS"
                         + " WHERE l.ID_COMMANDE = ? ORDER BY p.NOM_PRODUIT",
                 rs -> new LigneCommande(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4),
-                        rs.getString(5), rs.getInt(6), rs.getDouble(7)), idCommande);
+                        rs.getString(5), rs.getInt(6), rs.getDouble(7), rs.getString(8), rs.getString(9)), idCommande);
     }
 
     // ------------------------------------------------------------------ commande en ligne (client)
@@ -97,7 +100,7 @@ public final class CommandeDao {
         int idCommande = Sql.inserer(c, "INSERT INTO COMMANDE (ID_CLIENT, ID_VENDEUR, ID_MAGASIN, STATUT, MODE_PAIEMENT)"
                 + " VALUES (?, NULL, ?, 'PAYEE', ?)", idClient, idMagasin, PAIEMENT_CB);
         for (LignePanier ligne : panier) {
-            vendre(c, idCommande, idMagasin, ligne, null, "Commande n°" + idCommande + " (en ligne)");
+            vendre(c, idCommande, idMagasin, ligne, null, "Commande n°" + idCommande + " en ligne");
         }
         Sql.executer(c, "DELETE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ?", idClient);
         return idCommande;
@@ -147,7 +150,7 @@ public final class CommandeDao {
             throw new SQLException("Quantité invalide pour « " + article.nomProduit + " »");
         }
         StockDao.retirerOuRefuser(c, idMagasin, article.idVariante, article.quantite,
-                article.nomProduit + " (" + article.taille + ", " + article.couleur + ")");
+                article.nomProduit + " · " + article.taille + " · " + article.couleur);
         // Prix relus en base (et non pris à l'écran) : le client paie le prix réel du moment.
         int lignes = Sql.executer(c, "INSERT INTO LIGNE_COMMANDE (ID_COMMANDE, ID_VARIANT, QUANTITE, PRIX_UNITAIRE,"
                         + " PRIX_ACHAT_UNITAIRE) SELECT ?, v.ID_VARIANT, ?, p.PRIX_VENTE_PRODUIT, p.PRIX_ACHAT_PRODUIT"

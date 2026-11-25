@@ -3,6 +3,8 @@ package fr.sio.sporteo.vendeur;
 import android.content.Intent;
 import android.os.Bundle;
 
+import com.example.groupe3sporteo.R;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +28,7 @@ public class GestionCatalogueActivity extends EcranListe {
         installerListe("Gérer le catalogue", ligne -> startActivity(new Intent(this, EditionProduitActivity.class)
                 .putExtra(EditionProduitActivity.EXTRA_ID_PRODUIT, ((ProduitGestion) ligne.donnee).id)));
         activerRecherche("Rechercher un produit", this::chercher);
-        afficherBoutonBas("+ Nouveau produit", v -> startActivity(new Intent(this, EditionProduitActivity.class)));
+        afficherBoutonBas("Nouveau produit", R.drawable.ic_plus, v -> startActivity(new Intent(this, EditionProduitActivity.class)));
     }
 
     @Override
@@ -51,9 +53,10 @@ public class GestionCatalogueActivity extends EcranListe {
                 lignes.add(new LigneAffichee(p.nom, p.categorie + (p.marque == null ? "" : " · " + p.marque)
                         + "\nAchat " + Format.prix(p.prixAchat) + " · marge " + Format.prix(marge),
                         Format.prix(p.prixVente), p.actif ? null : "Retiré de la vente",
-                        p.actif ? LigneAffichee.Pastille.AUCUNE : LigneAffichee.Pastille.GRIS, p));
+                        p.actif ? LigneAffichee.Pastille.AUCUNE : LigneAffichee.Pastille.GRIS, p)
+                        .avecVisuel(p.categorie, p.categorie));   // « Running › Chaussures » contient les deux
             }
-            afficherLignes(lignes, "Aucun produit.");
+            afficherLignes(lignes, R.drawable.ic_rayons, "Aucun produit.");
         });
     }
 }

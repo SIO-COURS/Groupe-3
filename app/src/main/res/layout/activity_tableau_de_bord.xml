@@ -17,15 +17,17 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipToPadding="false"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <!-- Bandeau navy « Tableau de bord · Vue direction · Ce mois-ci » -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/fond_bandeau"
-                android:padding="18dp">
+                android:clipToOutline="true"
+                android:padding="22dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -35,10 +37,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tableau de bord"
-                        android:textColor="@color/white"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
+                        style="@style/Sporteo.Texte.EnteteTitre"
+                        android:text="Tableau de bord" />
 
                     <TextView
                         android:id="@+id/texte_contexte"
@@ -49,7 +49,7 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="56dp"
+                    android:layout_width="84dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end|center_vertical"
                     android:adjustViewBounds="true"
@@ -58,19 +58,28 @@
             </FrameLayout>
 
             <!-- Période (EF-D-08) -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/choix_periode"
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:selectionRequired="true"
-                app:singleSelection="true" />
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/choix_periode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
 
             <!-- Magasin (EF-D-08) : direction seulement -->
             <Spinner
                 android:id="@+id/choix_magasin"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="6dp"
                 android:visibility="gone" />
 
             <TextView
@@ -86,6 +95,10 @@
                 android:id="@+id/zone_kpi"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="-5dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="-5dp"
+                android:clipChildren="false"
                 android:orientation="vertical" />
 
             <com.google.android.material.card.MaterialCardView
@@ -202,7 +215,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
-                        android:text="Meilleures ventes (unités)" />
+                        android:text="Meilleures ventes en unités" />
 
                     <fr.sio.sporteo.ui.graphique.BarresView
                         android:id="@+id/graphique_top"
@@ -277,7 +290,7 @@
                 style="@style/Sporteo.Texte.Secondaire"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="CA = ventes payées, préparées ou remises (hors commandes en attente ou annulées). Évolution comparée à la période précédente."
+                android:text="CA = ventes payées, préparées ou remises. Évolution comparée à la période précédente."
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>

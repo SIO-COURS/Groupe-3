@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Une étape d'une commande : rond coché ou vide, et un trait vers l'étape suivante -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="28dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/image_etape"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="@null" />
+
+        <View
+            android:id="@+id/trait_etape"
+            android:layout_width="3dp"
+            android:layout_height="18dp"
+            android:background="@color/sporteo_gris_ligne" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/texte_etape"
+        style="@style/Sporteo.Texte.Normal"
+        android:layout_width="0dp"
+        android:layout_height="26dp"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:includeFontPadding="false"
+        android:textSize="14sp" />
+</LinearLayout>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/racine"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,44 +9,68 @@
 
     <include layout="@layout/inclure_barre" />
 
-    <TextView
-        android:id="@+id/message"
-        style="@style/Sporteo.Texte.Normal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:visibility="gone" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/liste"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/liste"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp" />
+
+        <include layout="@layout/inclure_etat" />
+    </FrameLayout>
 
     <!-- Récapitulatif : le client sait ce qu'il paie et où il retire ses articles -->
     <LinearLayout
-        android:id="@+id/zone_paiement"
+        android:id="@+id/pied"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:elevation="8dp"
+        android:background="@drawable/fond_pied"
+        android:elevation="14dp"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="20dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="14dp"
+        android:visibility="gone">
 
         <TextView
             style="@style/Sporteo.Texte.Secondaire"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
             android:text="Magasin de retrait" />
 
         <Spinner
             android:id="@+id/choix_magasin"
             android:layout_width="match_parent"
-            android:layout_height="48dp" />
+            android:layout_height="52dp" />
+
+        <!-- Pourquoi on ne peut pas encore payer -->
+        <TextView
+            android:id="@+id/texte_blocage"
+            style="@style/Sporteo.Texte.Normal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/fond_alerte"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical"
+            android:padding="12dp"
+            android:textSize="13sp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_alerte"
+            app:drawableTint="@color/sporteo_orange" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -60,15 +85,17 @@
                 style="@style/Sporteo.Texte.Prix"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="22sp" />
+                android:textSize="24sp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/bouton_payer"
             style="@style/Sporteo.Bouton"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Payer par carte (simulation)" />
+            android:text="Payer par carte"
+            app:icon="@drawable/ic_carte"
+            app:iconGravity="textStart" />
     </LinearLayout>
 </LinearLayout>

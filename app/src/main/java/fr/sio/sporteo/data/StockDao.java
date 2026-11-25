@@ -102,7 +102,7 @@ public final class StockDao {
         switch (type) {
             case REASSORT:
                 if (valeur <= 0) {
-                    throw new SQLException("Indiquez le nombre d'articles reçus (plus de 0)");
+                    throw new SQLException("Indiquez le nombre d'articles reçus");
                 }
                 mouvement = valeur;
                 ajouterRelatif(c, idMagasin, idVariante, mouvement);
@@ -127,7 +127,7 @@ public final class StockDao {
                     throw new SQLException("Indiquez une variation différente de 0");
                 }
                 if (note == null) {
-                    throw new SQLException("Le commentaire est obligatoire pour un ajustement (casse, vol, erreur…)");
+                    throw new SQLException("Le commentaire est obligatoire pour une correction : casse, vol, erreur…");
                 }
                 mouvement = valeur;
                 if (valeur > 0) {

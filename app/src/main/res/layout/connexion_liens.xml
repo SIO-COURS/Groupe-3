@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Liens ajoutés SOUS l'écran de connexion (connexion.xml n'est pas modifié) :
-     mot de passe oublié, création de compte et accès visiteur (EF-C-01, EF-T-01). -->
+<!-- Liens ajoutés SOUS l'écran de connexion (connexion.xml n'est pas modifié) : mot de passe oublié,
+     création de compte, accès visiteur et entrée de l'espace vendeur (EF-C-01, EF-T-01, EF-V-01). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
+    android:layout_marginTop="4dp"
     android:orientation="vertical">
 
     <com.google.android.material.button.MaterialButton
@@ -20,7 +21,7 @@
         style="@style/Sporteo.Bouton.Secondaire"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:text="Créer un compte" />
 
     <com.google.android.material.button.MaterialButton
@@ -28,16 +29,44 @@
         style="@style/Sporteo.Bouton.Lien"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Continuer sans compte (voir le catalogue)" />
+        android:layout_marginTop="4dp"
+        android:text="Continuer sans compte" />
 
-    <ImageView
-        android:layout_width="160dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="32dp"
-        android:adjustViewBounds="true"
-        android:alpha="0.9"
-        android:contentDescription="Logo Sporteo"
-        android:src="@drawable/logo_sporteo" />
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"
+            android:background="@color/sporteo_gris_ligne" />
+
+        <TextView
+            style="@style/Sporteo.Texte.Secondaire"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:text="Tu travailles chez Sporteo ?" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"
+            android:background="@color/sporteo_gris_ligne" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/bouton_vendeur"
+        style="@style/Sporteo.Bouton.Navy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Se connecter en tant que vendeur"
+        app:icon="@drawable/ic_badge"
+        app:iconGravity="textStart" />
 </LinearLayout>

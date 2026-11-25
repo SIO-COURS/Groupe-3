@@ -51,15 +51,31 @@ charges, charte graphique, logo, maquettes des indicateurs.
 ### Parcours client
 
 1. **Connexion** ou **« Continuer sans compte »** (un visiteur peut tout parcourir).
-2. **Catalogue** : les 7 univers (pastilles en haut ou liste), puis les catégories, puis les produits.
-3. **Recherche** par nom et **filtres** : marque, prix maximum, taille, couleur, « disponible uniquement ».
+2. **Catalogue** : bannière, cartes des 7 univers, produits les mieux notés, puis les catégories et les produits.
+3. **Recherche** par nom et **filtres** (bouton à droite de la recherche) : marque, prix maximum, taille, couleur,
+   « disponible uniquement ».
 4. **Fiche produit** : prix, description, choix taille puis couleur (seules les combinaisons qui existent),
    **disponibilité par magasin relue en base**, avis clients, bouton ♡ « envie ».
 5. **Panier** : quantités modifiables, choix du magasin de retrait, disponibilité de chaque article dans ce magasin.
+   **Un article en rupture de stock ne peut pas y entrer** (voir ci-dessous).
 6. **Paiement simulé** par carte, puis **suivi** : Payée → Préparée → Remise au client.
 7. **Mon compte** : mes commandes, mes envies, mon profil, changer de mot de passe, **supprimer mon compte** (RGPD).
 
+#### Rupture de stock : ce que voit le client
+
+| Où | Ce qui s'affiche |
+|---|---|
+| Catalogue, envies | carte grisée avec la pastille **« Rupture de stock »** ; « Plus que 3 » quand il en reste peu |
+| Fiche produit | tailles et couleurs épuisées **barrées**, encadré orange, bouton **« Rupture de stock » bloqué** |
+| Panier | le bouton **+** s'arrête au stock disponible ; un article épuisé depuis est signalé et **bloque le paiement** |
+
+La règle est aussi contrôlée **en base** (`PanierDao.ajouter`) : même si le stock tombe à 0 pendant que le client
+regarde la fiche, l'ajout est refusé.
+
 ### Parcours vendeur (vendeur, responsable, direction)
+
+Depuis l'écran de connexion : **« Se connecter en tant que vendeur »**, puis email, mot de passe et **code vendeur**
+(un champ que seuls les employés ont). Le formulaire client refuse les comptes vendeur, et inversement.
 
 | Écran | Ce qu'on y fait |
 |---|---|
@@ -93,7 +109,7 @@ charges, charte graphique, logo, maquettes des indicateurs.
 
 | Réf. | Exigence | État | Où |
 |---|---|---|---|
-| EF-T-01 | Deux espaces distincts selon le profil | ✅ | `auth/Connexion` envoie le client au catalogue, l'employé à l'espace vendeur |
+| EF-T-01 | Deux espaces distincts selon le profil | ✅ | `auth/Connexion` (clients) et `auth/ConnexionVendeurActivity` (employés) |
 | EF-T-02 | Cohérence des données dans les deux sens | ✅ | une seule base, stock relu à chaque ouverture, aucune copie locale |
 | EF-T-03 | Création de compte et authentification | ✅ | `auth/InscriptionActivity`, `data/CompteDao` |
 | EF-T-04 | Rôles et droits d'accès | ✅ | `model/Role`, contrôle `exiger(...)` à l'ouverture de chaque écran |
@@ -111,7 +127,7 @@ charges, charte graphique, logo, maquettes des indicateurs.
 | EF-C-05 | Fiche produit détaillée (avec avis) | ✅ |
 | EF-C-06 | Disponibilité en temps réel, par magasin | ✅ |
 | EF-C-07 | Choisir une variante avant l'achat | ✅ |
-| EF-C-08 | Panier | ✅ |
+| EF-C-08 | Panier (articles en rupture refusés) | ✅ |
 | EF-C-09 | Passer commande et payer (paiement simulé) | ✅ |
 | EF-C-10 | Suivre le statut d'une commande | ✅ |
 | EF-C-11 | Historique d'achats | ✅ |
@@ -123,7 +139,7 @@ charges, charte graphique, logo, maquettes des indicateurs.
 
 | Réf. | Exigence | État |
 |---|---|---|
-| EF-V-01 | Authentification employé avec rôle | ✅ |
+| EF-V-01 | Authentification employé avec rôle et code vendeur | ✅ |
 | EF-V-02 | Stock en temps réel | ✅ |
 | EF-V-03 | Ajuster le stock : réassort, inventaire, correction | ✅ |
 | EF-V-04 | Alertes de seuil et de rupture | ✅ |
@@ -153,13 +169,13 @@ charges, charte graphique, logo, maquettes des indicateurs.
 |---|---|---|
 | ENF-01 | Fiabilité, zéro survente | retrait du stock par `UPDATE … WHERE QUANTITE >= n` dans une **transaction** : si un seul article manque, toute la vente est annulée |
 | ENF-02 | Ergonomie | 4 onglets côté client, tuiles côté vendeur, messages clairs (« Stock insuffisant », « Connecte-toi d'abord ») |
-| ENF-03 | Sécurité | mots de passe hachés **bcrypt**, requêtes préparées (pas d'injection SQL), droits vérifiés à chaque écran, compte MySQL applicatif sans droits d'administration |
+| ENF-03 | Sécurité | mots de passe hachés **bcrypt**, **code vendeur** exigé pour l'espace vendeur, requêtes préparées (pas d'injection SQL), droits vérifiés à chaque écran, compte MySQL applicatif sans droits d'administration |
 | ENF-04 | RGPD | consentement obligatoire et daté, suppression du compte par le client, commandes anonymisées, aucune donnée gardée sur le téléphone |
 | ENF-05 | Performance | requêtes en arrière-plan, écran jamais bloqué, réponses obsolètes ignorées |
 | ENF-06 | Robustesse | erreurs interceptées et expliquées, base injoignable signalée sans planter |
 | ENF-07 | Maintenabilité | code découpé (données / règles / écrans), commenté en français |
 | ENF-08 | Évolutivité | une classe d'accès aux données par domaine, mises en page réutilisables |
-| ENF-09 | Lisibilité | couleurs et tailles de la charte, styles centralisés dans `styles.xml` |
+| ENF-09 | Lisibilité | couleurs et tailles de la charte, styles centralisés dans `styles.xml`, vérifiée sur petit écran et avec une grande police |
 
 ---
 
@@ -169,14 +185,15 @@ charges, charte graphique, logo, maquettes des indicateurs.
 
 | Élément | Application dans l'appli |
 |---|---|
-| **Logo** (Annexe 2) | en-tête du catalogue, écran Compte, bas de l'écran de connexion, toujours sur fond clair |
-| **Lignes de vitesse** (Annexe 3) | icône de l'application, visuel des fiches produit, en-tête navy de l'espace vendeur et du tableau de bord |
+| **Logo** (Annexe 2) | écran de connexion et en-tête du catalogue, toujours sur fond clair |
+| **Lignes de vitesse** (Annexe 3) | icône de l'application, filigrane des fiches produit, bannière d'accueil et en-têtes navy (compte, espace vendeur, tableau de bord) |
 | **Navy** `#0D2742` | textes principaux, en-têtes de l'espace vendeur |
-| **Bleu** `#1E6FD9` | couleur de marque, liens, boutons secondaires |
+| **Bleu** `#1E6FD9` | couleur de marque, liens, boutons secondaires, choix sélectionné |
 | **Turquoise** `#11C2C2` | accents, marge dans les graphiques |
 | **Orange** `#FF6B2C` | actions (boutons), prix, alertes de stock |
 | **Fond clair** `#F7F9FC`, gris `#E3E9F2` / `#5A6B80` | fonds, séparateurs, textes secondaires |
-| **Police Poppins** (Annexe 1) | partout : textes, boutons (Medium), titres (Bold), graphiques du tableau de bord ; les 5 graisses de la charte sont dans `res/font` (licence libre OFL, `docs/polices/`) |
+| **Illustrations** | une icône par rayon et un dégradé par univers (`ui/Visuel.java`), car la base n'a pas de photos ; icônes Material de Google (licence Apache 2.0), basket dessinée pour Sporteo |
+| **Police Poppins** (Annexe 1) | partout : textes, boutons et titres (SemiBold, Bold), graphiques du tableau de bord ; les 5 graisses de la charte sont dans `res/font` (licence libre OFL, `docs/polices/`) |
 | **Ton** | proche, clair, honnête : « Connecte-toi pour garder tes envies », « Tes articles t'attendent au magasin » |
 
 Toutes les couleurs sont dans `app/src/main/res/values/colors.xml`, tous les styles dans `styles.xml`,
@@ -204,7 +221,7 @@ Toute requête part **en arrière-plan** (Android interdit le réseau sur l'écr
 
 ```
 app/src/main/java/fr/sio/sporteo/
-├── auth/        Connexion, inscription, mot de passe oublié
+├── auth/        Connexion client, connexion vendeur, inscription, mot de passe oublié
 ├── client/      Compte, profil, panier, commandes, envies
 ├── vendeur/     Espace vendeur, stock, ajustement, vente, commandes, clients, gestion du catalogue
 ├── direction/   Tableau de bord
@@ -212,7 +229,7 @@ app/src/main/java/fr/sio/sporteo/
 ├── data/        Toutes les requêtes SQL, un fichier par domaine (CatalogueDao, StockDao, CommandeDao…)
 ├── metier/      Session, contrôles de saisie, formats (prix, dates), règles de stock
 ├── model/       Objets métier : Produit, Commande, StatutCommande, Role, Periode…
-├── ui/          Écran de base, listes réutilisables, graphiques (courbe, anneau, barres)
+├── ui/          Écran de base, listes réutilisables, illustrations, graphiques (courbe, anneau, barres)
 ├── CatalogueActivity.java, FicheProduitActivity.java   (Mission 2)
 app/src/main/res/          mises en page, couleurs, styles, logos
 app/Script bdd/            scripts SQL (voir § 6)
@@ -228,6 +245,7 @@ outils/generer_historique.py   génère l'historique de ventes des tableaux de b
   annulations : stock, commande et historique sont toujours d'accord.
 - **Mises à jour relatives** (`QUANTITE = QUANTITE + 5`) : deux vendeurs qui modifient en même temps ne
   s'écrasent pas.
+- **Panier contrôlé en base** (`RegleStock.refusPanier`) : jamais plus que le stock du magasin le mieux fourni.
 - **Prix relus en base au moment de la vente** (prix de vente et prix d'achat, pour une marge exacte).
 - **Un produit vendu n'est jamais supprimé** : il est retiré de la vente (`ACTIF_PRODUIT = 0`).
 
@@ -242,20 +260,29 @@ Scripts dans `app/Script bdd/`, à importer **dans cet ordre** :
 | 1 | `sporteo_mlr1.sql` | structure complète (MLR de l'équipe, 17 tables) + jeu de test ; crée le compte MySQL `sporteo_app` |
 | 2 | `jeu_test_mission1.sql` | comptes complémentaires (codes de mot de passe oublié valide et expiré) |
 | 3 | `compte_admin.sql` | compte administrateur **root / root** (rôle direction) |
-| 4 | `historique_ventes.sql` | ~1 an de ventes pour les tableaux de bord (dates relatives au jour de l'import), 5 clients de plus ; **ne touche pas au stock** |
-| 5 *(facultatif)* | `catalogue_enrichi.sql` | 35 produits de plus avec leur stock ; **fausse les chiffres de la démo Mission 3**, à ne pas importer pour une review |
+| 4 | `code_vendeur.sql` | colonne `EMPLOYE.CODE_VENDEUR` et code de chaque employé (à lancer avec le compte `root` de MySQL) |
+| 5 | `historique_ventes.sql` | ~1 an de ventes pour les tableaux de bord (dates relatives au jour de l'import), 5 clients de plus ; **ne touche pas au stock** |
+| 6 *(facultatif)* | `catalogue_enrichi.sql` | 35 produits de plus avec leur stock ; **fausse les chiffres de la démo Mission 3**, à ne pas importer pour une review |
+
+Base déjà créée avant l'arrivée du code vendeur : pas besoin de tout effacer, il suffit de lancer le script 4.
+
+```powershell
+docker exec sporteo-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < /sql-sporteo/code_vendeur.sql'
+```
 
 ### Comptes de test
 
-| Identifiant | Mot de passe | Rôle | Magasin |
-|---|---|---|---|
-| `root` | `root` | direction (admin) | tous, au choix |
-| `claire.martin@sporteo.test` | `password` | direction | tous, au choix |
-| `paul.durand@sporteo.test` | `password` | responsable | Paris |
-| `nina.garcia@sporteo.test` | `password` | responsable | Lyon |
-| `sophie.bernard@sporteo.test` | `password` | vendeuse | Paris |
-| `lucas.petit@sporteo.test` | `password` | vendeur | Lyon |
-| `emma.leroy@example.com` | `password` | cliente | – |
+| Identifiant | Mot de passe | Code vendeur | Rôle | Magasin |
+|---|---|---|---|---|
+| `emma.leroy@example.com` | `password` | – | cliente | – |
+| `sophie.bernard@sporteo.test` | `password` | `VD4827` | vendeuse | Paris |
+| `lucas.petit@sporteo.test` | `password` | `VD3916` | vendeur | Lyon |
+| `paul.durand@sporteo.test` | `password` | `RM2604` | responsable | Paris |
+| `nina.garcia@sporteo.test` | `password` | `RM7158` | responsable | Lyon |
+| `claire.martin@sporteo.test` | `password` | `DR1093` | direction | tous, au choix |
+| `root` | `root` | `DR9001` | direction (admin) | tous, au choix |
+
+Client : bouton **« Se connecter »**. Tous les autres : bouton **« Se connecter en tant que vendeur »**.
 
 Codes de mot de passe oublié du jeu de test : `lea.simon@example.com` → **222222** (valable), `hugo.moreau@example.com` → **111111** (expiré).
 
@@ -307,7 +334,7 @@ docker compose down -v     # tout effacer pour repartir de la base de démo
 phpMyAdmin : http://localhost:8081 (utilisateur `root`, mot de passe `MYSQL_ROOT_PASSWORD` du `.env`).
 
 **WAMP** (MySQL 8.4) : ajouter `mysql_native_password=ON` dans `my.ini` (section `[mysqld]`), redémarrer MySQL,
-importer les scripts 1 à 4 dans phpMyAdmin, mettre `DB_HOTE=127.0.0.1` dans `.env`.
+importer les scripts 1 à 5 dans phpMyAdmin, mettre `DB_HOTE=127.0.0.1` dans `.env`.
 
 ### 7.3 Relier l'émulateur à la base
 
@@ -332,7 +359,7 @@ Tunnel (WAMP seulement, à refaire à chaque redémarrage de l'émulateur) :
 
 ## 8. Tests
 
-### 8.1 Tests automatiques (60 tests)
+### 8.1 Tests automatiques (71 tests)
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
@@ -344,12 +371,13 @@ Ils sont écrits pour être compris sans être développeur : chaque test porte 
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | `metier/ValidationTest` | emails, mots de passe, codes postaux, prix, quantités |
-| `metier/FormatEtStockTest` | affichage des prix et évolutions, inventaire, tension / rupture |
+| `metier/FormatEtStockTest` | affichage des prix et évolutions, inventaire, tension / rupture, règle du panier |
 | `model/ReglesMetierTest` | droits de chaque rôle, étapes d'une commande, périodes du tableau de bord |
 | `data/CatalogueDemoTest` | **démo Mission 2** : 7 univers, Running = 3 produits, « chaussures » = 3, produit retiré invisible, Road Pro 42 Noir (Lyon 4 / Paris 8), Run Light 42 Bleu en rupture, filtres |
 | `data/StockDemoTest` | **démo Mission 3** : Paris 17 lignes dont 5 en tension, Lyon 10 lignes dont 1 rupture, réassort +5, inventaire, « Stock insuffisant » |
 | `data/CommandeTest` | commande en ligne, vente en magasin, **zéro survente**, tout ou rien, annulation qui remet en stock, étapes de statut |
-| `data/CompteTest` | connexion root/root, rôles, magasins, bcrypt, inscription, codes valable / expiré |
+| `data/PanierTest` | **rupture refusée dans le panier**, limite du stock, bouton + limité, tailles épuisées |
+| `data/CompteTest` | connexion root/root, **code vendeur** (bon, faux, d'un collègue, client refusé), rôles, magasins, bcrypt, inscription, codes valable / expiré |
 | `data/TableauDeBordTest` | cohérence des chiffres : panier moyen, somme des univers = CA, somme des magasins = CA, courbe, taux de rupture |
 
 Les tests qui parlent à la base sont **ignorés** (et non en échec) si la base n'est pas lancée, et ceux qui
@@ -363,7 +391,10 @@ modifient des données le font dans une transaction **annulée à la fin** : la 
 | Recherche « chaussures » | 3 produits |
 | « Coupe-vent Running 2024 » | introuvable (produit retiré) |
 | Road Pro, 42, Noir | « Sporteo Lyon Part-Dieu : 4 en stock · Sporteo Paris Centre : 8 en stock » |
-| Run Light, 42, Bleu | rupture dans les deux magasins, bouton panier grisé |
+| Run Light, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
+| Raquette Pure Drive, 4 fois « Ajouter au panier » | le 4e ajout est refusé : 3 au maximum |
+| Sophie sur « Se connecter » | refusé : passer par « Se connecter en tant que vendeur » |
+| Sophie, code `VD0000` puis `VD4827` | refusé, puis accès à l'espace vendeur |
 | Sophie : Stock | 17 lignes dont 5 en tension |
 | Sophie : réassort +5 sur Run Light 42 Bleu | la rupture disparaît, la fiche client affiche 5 à Paris |
 | Retirer plus que le stock | « Stock insuffisant », stock inchangé |
@@ -391,6 +422,6 @@ Après une démo, `docker compose down -v` puis `docker compose up -d` remet la 
 |---|---|---|
 | Paiement | simulé (hors périmètre du cahier des charges) | prestataire de paiement réel |
 | Email du code « mot de passe oublié » | affiché à l'écran (envoi simulé) | envoi par un serveur de mail |
-| Photos produits | motif « lignes de vitesse » (la colonne `IMAGE_PRODUIT` est vide) | ajouter les photos et les charger |
+| Photos produits | illustration par rayon (la colonne `IMAGE_PRODUIT` est vide) | ajouter les photos et les charger |
 | Connexion directe à MySQL | choix du cours, adapté au réseau local | API serveur pour un usage sur Internet |
 | Version ordinateur | hors périmètre | site web de l'enseigne (encadré séparément) |

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grande carte colorée d'un univers, sur l'accueil du catalogue -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Sporteo.Carte"
+    android:layout_width="match_parent"
+    android:layout_height="124dp"
+    android:layout_margin="6dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <FrameLayout
+        android:id="@+id/fond_visuel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- La même icône en très grand et transparente, en décor -->
+        <ImageView
+            android:id="@+id/image_decor"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_gravity="end|bottom"
+            android:layout_marginEnd="-26dp"
+            android:layout_marginBottom="-22dp"
+            android:alpha="0.22"
+            android:contentDescription="@null" />
+
+        <ImageView
+            android:id="@+id/image_visuel"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_margin="14dp"
+            android:background="@drawable/fond_icone"
+            android:backgroundTint="@color/sporteo_blanc_voile"
+            android:contentDescription="@null"
+            android:padding="9dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/texte_nom"
+                style="@style/Sporteo.Texte.Nom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/white" />
+
+            <TextView
+                android:id="@+id/texte_nombre"
+                style="@style/Sporteo.Texte.Secondaire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </FrameLayout>
+</com.google.android.material.card.MaterialCardView>

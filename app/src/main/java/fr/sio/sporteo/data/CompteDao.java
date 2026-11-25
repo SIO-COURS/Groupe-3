@@ -21,6 +21,9 @@ public final class CompteDao {
     /** Coût du hachage bcrypt : 10 = environ 0,1 s par calcul, assez lent pour décourager les pirates. */
     private static final int COUT_BCRYPT = 10;
 
+    /** Numéro d'erreur MySQL « colonne inconnue ». */
+    private static final int COLONNE_INCONNUE = 1054;
+
     private static final String SELECT_UTILISATEUR =
             "SELECT u.ID_UTILISATEUR, r.LIBELLE_ROLE, u.EMAIL_UTILISATEUR, u.NOM_UTILISATEUR,"
             + " u.PRENOM_UTILISATEUR, u.ADRESSE_UTILISATEUR, u.CODEPOSTAL_UTILISATEUR, e.ID_MAGASIN,"
@@ -64,6 +67,32 @@ public final class CompteDao {
             return lire(rs);
         }, normaliserEmail(email));
         return u != null && verifier(motDePasse, empreinte[0]) ? u : null;
+    }
+
+    /**
+     * Espace vendeur (EF-V-01) : email, mot de passe ET code vendeur doivent être bons, sinon null.
+     * Le code est propre à chaque employé (EMPLOYE.CODE_VENDEUR) : un client n'en a pas.
+     */
+    public static Utilisateur connecterVendeur(String email, String motDePasse, String code) throws SQLException {
+        Utilisateur u = connecter(email, motDePasse);
+        if (u == null || !u.role.estEmploye()) {
+            return null;
+        }
+        try {
+            String attendu = Sql.premier("SELECT CODE_VENDEUR FROM EMPLOYE WHERE ID_UTILISATEUR = ?",
+                    rs -> rs.getString(1), u.id);
+            return attendu != null && attendu.equals(normaliserCode(code)) ? u : null;
+        } catch (SQLException e) {
+            if (e.getErrorCode() == COLONNE_INCONNUE) {
+                throw new SQLException("Base à mettre à jour : exécute app/Script bdd/code_vendeur.sql");
+            }
+            throw e;
+        }
+    }
+
+    /** « vd 4827 » ou « VD-4827 » -> « VD4827 ». */
+    public static String normaliserCode(String code) {
+        return code == null ? "" : code.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
     }
 
     /** Relit le compte (après une modification du profil). */

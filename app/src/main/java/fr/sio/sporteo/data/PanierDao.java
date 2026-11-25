@@ -1,5 +1,6 @@
 package fr.sio.sporteo.data;
 
+import fr.sio.sporteo.metier.RegleStock;
 import fr.sio.sporteo.model.LignePanier;
 
 import java.sql.Connection;
@@ -12,14 +13,20 @@ import java.util.Map;
  * Le panier d'un client connecté (EF-C-08), enregistré en base (table LIGNE_PANIER) :
  * il le retrouve même s'il change de téléphone.
  * Le panier ne réserve PAS le stock : la disponibilité est revérifiée au moment de payer.
+ * En revanche un article en rupture n'y entre jamais : la règle est contrôlée ici, en base,
+ * et pas seulement par le bouton grisé de l'écran.
  */
 public final class PanierDao {
 
     static final String SELECT_LIGNES =
-            "SELECT lp.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, p.PRIX_VENTE_PRODUIT, lp.QUANTITE"
+            "SELECT lp.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, p.PRIX_VENTE_PRODUIT, lp.QUANTITE,"
+            + " un.NOM_UNIVERS, ca.NOM_CATEGORIE,"
+            + " (SELECT COALESCE(MAX(s.QUANTITE), 0) FROM STOCK s WHERE s.ID_VARIANT = lp.ID_VARIANT)"
             + " FROM LIGNE_PANIER lp"
             + " JOIN VARIANT v ON v.ID_VARIANT = lp.ID_VARIANT"
             + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
+            + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = p.ID_CATEGORIE"
+            + " JOIN UNIVERS un ON un.ID_UNIVERS = ca.ID_UNIVERS"
             + " WHERE lp.ID_UTILISATEUR = ? ORDER BY p.NOM_PRODUIT, v.TAILLE";
 
     private PanierDao() {
@@ -27,7 +34,7 @@ public final class PanierDao {
 
     static LignePanier ligne(java.sql.ResultSet rs) throws SQLException {
         return new LignePanier(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4), rs.getString(5),
-                rs.getDouble(6), rs.getInt(7));
+                rs.getDouble(6), rs.getInt(7), rs.getString(8), rs.getString(9), rs.getInt(10));
     }
 
     public static List<LignePanier> lister(int idClient) throws SQLException {
@@ -38,27 +45,65 @@ public final class PanierDao {
         return Sql.lister(c, SELECT_LIGNES, PanierDao::ligne, idClient);
     }
 
-    /** Ajoute la variante ; si elle est déjà dans le panier, on additionne les quantités. */
+    /** Le plus grand stock de cette variante dans un seul magasin (0 = rupture partout). */
+    static int stockMaximum(Connection c, int idVariante) throws SQLException {
+        Integer max = Sql.premier(c, "SELECT COALESCE(MAX(QUANTITE), 0) FROM STOCK WHERE ID_VARIANT = ?",
+                rs -> rs.getInt(1), idVariante);
+        return max == null ? 0 : max;
+    }
+
+    private static int quantiteDansPanier(Connection c, int idClient, int idVariante) throws SQLException {
+        Integer n = Sql.premier(c, "SELECT QUANTITE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ? AND ID_VARIANT = ?"
+                + " FOR UPDATE", rs -> rs.getInt(1), idClient, idVariante);
+        return n == null ? 0 : n;
+    }
+
+    /**
+     * Ajoute la variante ; si elle est déjà dans le panier, on additionne les quantités.
+     * Refusé si l'article est en rupture partout, ou si aucun magasin n'en a assez.
+     */
     public static void ajouter(int idClient, int idVariante, int quantite) throws SQLException {
+        BaseDeDonnees.enTransaction(c -> {
+            ajouter(c, idClient, idVariante, quantite);
+            return null;
+        });
+    }
+
+    static void ajouter(Connection c, int idClient, int idVariante, int quantite) throws SQLException {
         if (quantite <= 0) {
             throw new SQLException("La quantité doit être positive");
         }
-        Sql.executer("INSERT INTO LIGNE_PANIER (ID_UTILISATEUR, ID_VARIANT, QUANTITE) VALUES (?, ?, ?)"
+        int voulu = quantiteDansPanier(c, idClient, idVariante) + quantite;
+        String refus = RegleStock.refusPanier(stockMaximum(c, idVariante), voulu);
+        if (refus != null) {
+            throw new StockInsuffisantException(refus);
+        }
+        Sql.executer(c, "INSERT INTO LIGNE_PANIER (ID_UTILISATEUR, ID_VARIANT, QUANTITE) VALUES (?, ?, ?)"
                 + " ON DUPLICATE KEY UPDATE QUANTITE = QUANTITE + VALUES(QUANTITE)", idClient, idVariante, quantite);
     }
 
-    /** Nouvelle quantité ; 0 ou moins = on retire la ligne. */
+    /** Nouvelle quantité ; 0 ou moins = on retire la ligne. Augmenter au-delà du stock est refusé. */
     public static void modifierQuantite(int idClient, int idVariante, int quantite) throws SQLException {
-        if (quantite <= 0) {
-            retirer(idClient, idVariante);
-        } else {
-            Sql.executer("UPDATE LIGNE_PANIER SET QUANTITE = ? WHERE ID_UTILISATEUR = ? AND ID_VARIANT = ?",
-                    quantite, idClient, idVariante);
-        }
+        BaseDeDonnees.enTransaction(c -> {
+            modifierQuantite(c, idClient, idVariante, quantite);
+            return null;
+        });
     }
 
-    public static void retirer(int idClient, int idVariante) throws SQLException {
-        Sql.executer("DELETE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ? AND ID_VARIANT = ?", idClient, idVariante);
+    static void modifierQuantite(Connection c, int idClient, int idVariante, int quantite) throws SQLException {
+        if (quantite <= 0) {
+            Sql.executer(c, "DELETE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ? AND ID_VARIANT = ?", idClient, idVariante);
+            return;
+        }
+        // Diminuer est toujours permis : le stock a pu baisser depuis que l'article est dans le panier.
+        if (quantite > quantiteDansPanier(c, idClient, idVariante)) {
+            String refus = RegleStock.refusPanier(stockMaximum(c, idVariante), quantite);
+            if (refus != null) {
+                throw new StockInsuffisantException(refus);
+            }
+        }
+        Sql.executer(c, "UPDATE LIGNE_PANIER SET QUANTITE = ? WHERE ID_UTILISATEUR = ? AND ID_VARIANT = ?",
+                quantite, idClient, idVariante);
     }
 
     /**

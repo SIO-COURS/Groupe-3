@@ -1,20 +1,30 @@
 package fr.sio.sporteo.ui;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
+import androidx.activity.ComponentActivity;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatEditText;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.groupe3sporteo.R;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
@@ -36,18 +46,44 @@ public abstract class EcranSporteo extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Diagnostic.installer(this);
+        bordABord(this);
     }
 
-    /** Affiche la mise en page, règle la barre de titre et le bouton retour. */
+    /** L'écran s'étend sous les barres du système, avec des icônes foncées (la charte est claire, même la nuit). */
+    public static void bordABord(ComponentActivity ecran) {
+        EdgeToEdge.enable(ecran, SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT));
+    }
+
+    /**
+     * Affiche la mise en page, règle la barre de titre et le bouton retour.
+     * La place des barres du système (heure, batterie, navigation) est laissée :
+     *  - en haut : par la vue « entete » (navy, icônes blanches) ou « haut » si elle existe, sinon par l'écran ;
+     *  - en bas : par la vue « pied » si elle existe, sinon par l'écran.
+     */
     protected void installerEcran(int layout, String titre) {
         setContentView(layout);
         View racine = findViewById(R.id.racine);
-        if (racine != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(racine, (v, insets) -> {
-                Insets barres = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-                v.setPadding(barres.left, barres.top, barres.right, barres.bottom);
-                return insets;
-            });
+        View entete = findViewById(R.id.entete);
+        View enHaut = entete != null ? entete : findViewById(R.id.haut);
+        View pied = findViewById(R.id.pied);
+        int margeHaut = enHaut == null ? 0 : enHaut.getPaddingTop();
+        int margeBas = pied == null ? 0 : pied.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(racine, (v, insets) -> {
+            Insets barres = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(barres.left, enHaut == null ? barres.top : 0, barres.right, pied == null ? barres.bottom : 0);
+            if (enHaut != null) {
+                enHaut.setPadding(enHaut.getPaddingLeft(), margeHaut + barres.top, enHaut.getPaddingRight(),
+                        enHaut.getPaddingBottom());
+            }
+            if (pied != null) {
+                pied.setPadding(pied.getPaddingLeft(), pied.getPaddingTop(), pied.getPaddingRight(),
+                        margeBas + barres.bottom);
+            }
+            return insets;
+        });
+        if (entete != null) {
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
         }
         MaterialToolbar barre = findViewById(R.id.barre);
         if (barre != null) {
@@ -149,7 +185,7 @@ public abstract class EcranSporteo extends AppCompatActivity {
         }
         String message = messageClair(erreur);
         if (message != null) {
-            new AlertDialog.Builder(this).setTitle("Attention").setMessage(message)
+            new MaterialAlertDialogBuilder(this).setTitle("Attention").setMessage(message)
                     .setPositiveButton("OK", null).show();
         } else {
             Diagnostic.afficher(this, "Erreur technique", Diagnostic.detail(erreur));
@@ -164,11 +200,43 @@ public abstract class EcranSporteo extends AppCompatActivity {
                 return sql.getMessage();                  // refus métier écrit par nous
             }
             if (sql.getSQLState() != null && sql.getSQLState().startsWith("08")) {
-                return "Impossible de joindre la base de données.\n\nVérifie que Docker Desktop (ou WAMP) "
+                return "Impossible de joindre la base de données.\n\nVérifie que Docker Desktop ou WAMP "
                         + "est lancé, puis réessaie.";
             }
         }
         return null;
+    }
+
+    /** Le contenu d'une liste déroulante, avec la police et les marges de l'appli. */
+    protected ArrayAdapter<String> adapterChoix(List<String> valeurs) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.choix_ligne, valeurs);
+        adapter.setDropDownViewResource(R.layout.choix_menu);
+        return adapter;
+    }
+
+    /** Un champ de saisie pour une fenêtre ; à placer avec dansUneFenetre(...). */
+    protected EditText champ(String indice, int typeSaisie, String valeur) {
+        EditText champ = new AppCompatEditText(this);   // AppCompat : prend le style de l'appli
+        champ.setHint(indice);
+        champ.setInputType(typeSaisie);
+        champ.setText(valeur);
+        champ.setSelectAllOnFocus(true);
+        return champ;
+    }
+
+    /** Range des champs l'un sous l'autre avec les marges d'une fenêtre. */
+    protected View dansUneFenetre(View... champs) {
+        float dp = getResources().getDisplayMetrics().density;
+        LinearLayout zone = new LinearLayout(this);
+        zone.setOrientation(LinearLayout.VERTICAL);
+        zone.setPadding((int) (24 * dp), (int) (4 * dp), (int) (24 * dp), 0);
+        for (View champ : champs) {
+            LinearLayout.LayoutParams taille = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            taille.topMargin = (int) (10 * dp);
+            zone.addView(champ, taille);
+        }
+        return zone;
     }
 
     protected void toast(String message) {
@@ -176,7 +244,7 @@ public abstract class EcranSporteo extends AppCompatActivity {
     }
 
     protected void confirmer(String titre, String message, String bouton, Runnable action) {
-        new AlertDialog.Builder(this).setTitle(titre).setMessage(message)
+        new MaterialAlertDialogBuilder(this).setTitle(titre).setMessage(message)
                 .setPositiveButton(bouton, (d, w) -> action.run())
                 .setNegativeButton("Annuler", null).show();
     }

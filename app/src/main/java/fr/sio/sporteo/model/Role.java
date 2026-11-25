@@ -17,6 +17,11 @@ public enum Role {
         return CLIENT;
     }
 
+    /** « Vendeur », « Responsable »… : le rôle tel qu'on l'affiche. */
+    public String libelle() {
+        return name().charAt(0) + name().substring(1).toLowerCase();
+    }
+
     /** Vendeur, responsable ou direction : accès à l'espace vendeur (EF-T-01). */
     public boolean estEmploye() {
         return this != CLIENT;

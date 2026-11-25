@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Accueil de l'espace vendeur : en-tête navy avec le logo, alerte stock, tuiles selon le rôle. -->
+<!-- Accueil de l'espace vendeur : en-tête navy, alerte stock, tuiles selon le rôle. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/racine"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -18,54 +19,75 @@
 
             <!-- En-tête navy (charte : fond navy + lignes de vitesse en filigrane) -->
             <FrameLayout
+                android:id="@+id/entete"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/sporteo_navy"
-                android:padding="20dp">
+                android:background="@drawable/fond_entete"
+                android:clipToOutline="true"
+                android:paddingStart="20dp"
+                android:paddingTop="18dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="28dp">
 
                 <ImageView
-                    android:layout_width="120dp"
+                    android:layout_width="160dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="-30dp"
                     android:adjustViewBounds="true"
-                    android:alpha="0.18"
+                    android:alpha="0.22"
                     android:contentDescription="@null"
                     android:src="@drawable/lignes_vitesse" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Sporteo · espace vendeur"
-                        android:textColor="@color/sporteo_turquoise"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/texte_bonjour"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/white"
-                        android:textSize="24sp"
-                        android:textStyle="bold" />
+                        <TextView
+                            style="@style/Sporteo.Texte.EnteteSurtitre"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Espace vendeur" />
 
-                    <TextView
-                        android:id="@+id/texte_role"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/sporteo_gris_ligne"
-                        android:textSize="14sp" />
+                        <TextView
+                            android:id="@+id/texte_bonjour"
+                            style="@style/Sporteo.Texte.EnteteTitre"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp" />
+
+                        <TextView
+                            android:id="@+id/texte_role"
+                            style="@style/Sporteo.Texte.EnteteDetail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/bouton_deconnexion"
+                        style="@style/Sporteo.BoutonRond"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="Se déconnecter"
+                        app:backgroundTint="@color/sporteo_blanc_voile"
+                        app:icon="@drawable/ic_deconnexion"
+                        app:iconTint="@color/white" />
                 </LinearLayout>
             </FrameLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -74,6 +96,7 @@
                     android:id="@+id/zone_magasin"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
                     android:orientation="vertical"
                     android:visibility="gone">
 
@@ -81,12 +104,13 @@
                         style="@style/Sporteo.Texte.Secondaire"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
                         android:text="Magasin consulté" />
 
                     <Spinner
                         android:id="@+id/choix_magasin"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp" />
+                        android:layout_height="52dp" />
                 </LinearLayout>
 
                 <!-- Alerte automatique avant la rupture (EF-V-04) -->
@@ -95,34 +119,68 @@
                     style="@style/Sporteo.Bloc"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:visibility="gone"
                     app:cardBackgroundColor="@color/sporteo_orange_pale"
-                    xmlns:app="http://schemas.android.com/apk/res-auto">
+                    app:cardElevation="0dp">
 
-                    <TextView
-                        android:id="@+id/texte_alerte"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/sporteo_orange"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/fond_icone"
+                            android:backgroundTint="@color/white"
+                            android:contentDescription="@null"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_alerte"
+                            app:tint="@color/sporteo_orange" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/texte_alerte"
+                                style="@style/Sporteo.Texte.Nom"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/texte_alerte_detail"
+                                style="@style/Sporteo.Texte.Secondaire"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_fleche"
+                            app:tint="@color/sporteo_orange" />
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
                     android:id="@+id/zone_tuiles"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="-6dp"
+                    android:layout_marginEnd="-6dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:orientation="vertical" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/bouton_deconnexion"
-                    style="@style/Sporteo.Bouton.Lien"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Se déconnecter" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

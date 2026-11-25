@@ -9,9 +9,16 @@ public class LigneCommande {
     public final String couleur;
     public final int quantite;
     public final double prixUnitaire;
+    public final String univers;
+    public final String categorie;
 
-    public LigneCommande(int idVariante, int idProduit, String nomProduit, String taille,
-                         String couleur, int quantite, double prixUnitaire) {
+    public LigneCommande(int idVariante, int idProduit, String nomProduit, String taille, String couleur,
+                         int quantite, double prixUnitaire) {
+        this(idVariante, idProduit, nomProduit, taille, couleur, quantite, prixUnitaire, "", "");
+    }
+
+    public LigneCommande(int idVariante, int idProduit, String nomProduit, String taille, String couleur,
+                         int quantite, double prixUnitaire, String univers, String categorie) {
         this.idVariante = idVariante;
         this.idProduit = idProduit;
         this.nomProduit = nomProduit;
@@ -19,6 +26,8 @@ public class LigneCommande {
         this.couleur = couleur;
         this.quantite = quantite;
         this.prixUnitaire = prixUnitaire;
+        this.univers = univers;
+        this.categorie = categorie;
     }
 
     public double total() {

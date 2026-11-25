@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Une ligne du panier : article, variante, quantité modifiable, total et disponibilité. -->
+<!-- Une ligne du panier : illustration, article, variante, quantité modifiable, total et disponibilité. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Sporteo.Carte"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -9,69 +10,105 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
-
-        <TextView
-            android:id="@+id/texte_nom"
-            style="@style/Sporteo.Texte.Nom"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <TextView
-            android:id="@+id/texte_variante"
-            style="@style/Sporteo.Texte.Secondaire"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <TextView
-            android:id="@+id/texte_dispo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textSize="13sp" />
+        android:padding="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/bouton_moins"
-                style="@style/Sporteo.Bouton.Secondaire"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="Retirer un article"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:padding="0dp"
-                android:text="−" />
+            <FrameLayout
+                android:id="@+id/fond_visuel"
+                android:layout_width="76dp"
+                android:layout_height="76dp">
 
-            <TextView
-                android:id="@+id/texte_quantite"
-                style="@style/Sporteo.Texte.Nom"
-                android:layout_width="40dp"
+                <ImageView
+                    android:id="@+id/image_visuel"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center" />
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/bouton_plus"
-                style="@style/Sporteo.Bouton.Secondaire"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="Ajouter un article"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:padding="0dp"
-                android:text="+" />
+                <TextView
+                    android:id="@+id/texte_nom"
+                    style="@style/Sporteo.Texte.Nom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/texte_variante"
+                    style="@style/Sporteo.Texte.Secondaire"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/texte_dispo"
+                    style="@style/Sporteo.Pastille"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/bouton_retirer"
-                style="@style/Sporteo.Bouton.Lien"
+                style="@style/Sporteo.BoutonRond"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_gravity="top"
+                android:contentDescription="Retirer du panier"
+                app:icon="@drawable/ic_supprimer"
+                app:iconTint="@color/sporteo_gris_texte" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Retirer" />
+                android:layout_height="44dp"
+                android:background="@drawable/fond_stepper"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="3dp"
+                android:paddingEnd="3dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bouton_moins"
+                    style="@style/Sporteo.BoutonRond.Pale"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:contentDescription="Retirer un article"
+                    app:icon="@drawable/ic_moins" />
+
+                <TextView
+                    android:id="@+id/texte_quantite"
+                    style="@style/Sporteo.Texte.Nom"
+                    android:layout_width="44dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bouton_plus"
+                    style="@style/Sporteo.BoutonRond.Pale"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:contentDescription="Ajouter un article"
+                    app:icon="@drawable/ic_plus" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/texte_total"
@@ -79,7 +116,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="end" />
+                android:gravity="end"
+                android:textSize="18sp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

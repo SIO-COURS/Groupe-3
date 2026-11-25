@@ -1,122 +1,253 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Styles Sporteo : un seul endroit pour l'apparence des écrans (charte : colors.xml) -->
-<resources>
+<!-- Styles Sporteo : un seul endroit pour l'apparence des écrans (couleurs de la charte : colors.xml) -->
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Parents des styles « Sporteo.xxx » (Android déduit le parent du nom avec le point) -->
     <style name="Sporteo" />
     <style name="Sporteo.Texte" />
 
-    <!-- Bandeau du haut -->
-    <style name="Sporteo.BarreHaut">
-        <item name="android:background">@color/sporteo_navy</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:paddingTop">14dp</item>
-        <item name="android:paddingBottom">14dp</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">20sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
+    <!-- ============================== Textes ============================== -->
 
-    <!-- Titre de section (« Univers », « Running › Chaussures »…) -->
+    <!-- Grand titre d'écran -->
     <style name="Sporteo.Titre">
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:paddingTop">12dp</item>
-        <item name="android:paddingBottom">4dp</item>
         <item name="android:textColor">@color/sporteo_navy</item>
-        <item name="android:textSize">20sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <!-- Carte d'une ligne de liste -->
-    <style name="Sporteo.Carte" parent="Widget.Material3.CardView.Elevated">
-        <item name="android:layout_marginStart">12dp</item>
-        <item name="android:layout_marginEnd">12dp</item>
-        <item name="android:layout_marginTop">6dp</item>
-        <item name="android:layout_marginBottom">6dp</item>
-        <item name="cardCornerRadius">14dp</item>
-        <item name="cardElevation">2dp</item>
-        <item name="cardBackgroundColor">@color/white</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Sporteo.Texte.Nom">
         <item name="android:textColor">@color/sporteo_navy</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
     </style>
 
     <style name="Sporteo.Texte.Marque">
         <item name="android:textColor">@color/sporteo_bleu</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
     </style>
 
     <style name="Sporteo.Texte.Prix">
         <item name="android:textColor">@color/sporteo_orange</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/poppins_bold</item>
+        <item name="fontFamily">@font/poppins_bold</item>
     </style>
 
     <style name="Sporteo.Texte.Normal">
         <item name="android:textColor">@color/sporteo_navy</item>
-        <item name="android:textSize">16sp</item>
-    </style>
-
-    <!-- Bouton d'action principal (orange) -->
-    <style name="Sporteo.Bouton" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/selecteur_bouton</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="cornerRadius">12dp</item>
-        <!-- Texte des boutons en Poppins Medium (graisse 500), comme les libellés de la charte -->
-        <item name="android:fontFamily">@font/poppins_medium</item>
-        <item name="fontFamily">@font/poppins_medium</item>
-    </style>
-
-    <!-- Bouton secondaire (contour bleu) : actions moins importantes que le bouton orange -->
-    <style name="Sporteo.Bouton.Secondaire" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:textColor">@color/sporteo_bleu</item>
-        <item name="strokeColor">@color/sporteo_bleu</item>
-        <item name="cornerRadius">12dp</item>
-        <!-- Texte des boutons en Poppins Medium (graisse 500), comme les libellés de la charte -->
-        <item name="android:fontFamily">@font/poppins_medium</item>
-        <item name="fontFamily">@font/poppins_medium</item>
-    </style>
-
-    <!-- Bouton discret (texte seul), ex. « Mot de passe oublié ? » -->
-    <style name="Sporteo.Bouton.Lien" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textColor">@color/sporteo_bleu</item>
-        <!-- Texte des boutons en Poppins Medium (graisse 500), comme les libellés de la charte -->
-        <item name="android:fontFamily">@font/poppins_medium</item>
-        <item name="fontFamily">@font/poppins_medium</item>
-    </style>
-
-    <!-- Barre de titre des écrans secondaires (fond clair, comme le demande la charte pour le logo) -->
-    <style name="Sporteo.BarreTitre" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/white</item>
-        <item name="titleTextColor">@color/sporteo_navy</item>
-        <item name="android:elevation">2dp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <!-- Texte secondaire (gris de la charte), ex. « 42 · Noir » -->
     <style name="Sporteo.Texte.Secondaire">
         <item name="android:textColor">@color/sporteo_gris_texte</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
     <!-- Titre d'un bloc à l'intérieur d'un écran -->
     <style name="Sporteo.Texte.Section">
         <item name="android:textColor">@color/sporteo_navy</item>
         <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:layout_marginTop">20dp</item>
-        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
     </style>
 
-    <!-- Gros chiffre d'un indicateur du tableau de bord -->
+    <!-- Gros chiffre d'un indicateur -->
     <style name="Sporteo.Texte.Chiffre">
         <item name="android:textColor">@color/sporteo_navy</item>
         <item name="android:textSize">24sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/poppins_bold</item>
+        <item name="fontFamily">@font/poppins_bold</item>
+    </style>
+
+    <!-- Textes posés sur un en-tête foncé -->
+    <style name="Sporteo.Texte.EnteteSurtitre">
+        <item name="android:textColor">@color/sporteo_turquoise</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
+    </style>
+
+    <style name="Sporteo.Texte.EnteteTitre">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:fontFamily">@font/poppins_bold</item>
+        <item name="fontFamily">@font/poppins_bold</item>
+        <item name="android:lineSpacingMultiplier">0.95</item>
+    </style>
+
+    <style name="Sporteo.Texte.EnteteDetail">
+        <item name="android:textColor">@color/sporteo_gris_ligne</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- ============================== Boutons ============================== -->
+
+    <!-- Bouton d'action principal (orange) -->
+    <style name="Sporteo.Bouton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/selecteur_bouton</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="iconTint">@color/white</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <!-- Texte des boutons en Poppins SemiBold (graisse 600) -->
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
+    </style>
+
+    <!-- Bouton secondaire (contour bleu) : actions moins importantes que le bouton orange -->
+    <style name="Sporteo.Bouton.Secondaire" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/sporteo_bleu</item>
+        <item name="iconTint">@color/sporteo_bleu</item>
+        <item name="strokeColor">@color/sporteo_bleu</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
+    </style>
+
+    <!-- Bouton navy : porte d'entrée de l'espace vendeur -->
+    <style name="Sporteo.Bouton.Navy">
+        <item name="backgroundTint">@color/selecteur_bouton_navy</item>
+    </style>
+
+    <!-- Bouton discret (texte seul), ex. « Mot de passe oublié ? » -->
+    <style name="Sporteo.Bouton.Lien" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/sporteo_bleu</item>
+        <item name="iconTint">@color/sporteo_bleu</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="fontFamily">@font/poppins_medium</item>
+    </style>
+
+    <!-- Petit bouton rond (retour, cœur, + et − du panier) -->
+    <style name="Sporteo.BoutonRond" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="backgroundTint">@color/white</item>
+        <item name="iconTint">@color/sporteo_navy</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+    </style>
+
+    <style name="Sporteo.BoutonRond.Pale">
+        <item name="backgroundTint">@color/selecteur_bouton_rond</item>
+        <item name="iconTint">@color/selecteur_icone_bouton_rond</item>
+    </style>
+
+    <!-- ============================== Champs de saisie ============================== -->
+
+    <!-- Champ simple (écran de connexion, fenêtres) : fond blanc, coins arrondis, contour bleu quand on écrit -->
+    <style name="Sporteo.Champ" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/fond_champ</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:textColor">@color/sporteo_navy</item>
+        <item name="android:textColorHint">@color/sporteo_gris_texte</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Barre de recherche -->
+    <style name="Sporteo.Recherche" parent="Sporteo.Champ">
+        <item name="android:background">@drawable/fond_recherche</item>
+        <item name="android:drawableStart">@drawable/ic_chercher</item>
+        <item name="android:drawableTint" tools:targetApi="m">@color/sporteo_bleu</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:imeOptions">actionSearch</item>
+        <item name="android:inputType">text</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Champ avec étiquette qui reste visible une fois rempli -->
+    <style name="Sporteo.ChampTexte" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/white</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeColor">@color/selecteur_contour_champ</item>
+        <item name="hintTextColor">@color/sporteo_bleu</item>
+        <item name="android:textColorHint">@color/sporteo_gris_texte</item>
+        <item name="startIconTint">@color/sporteo_bleu</item>
+        <item name="endIconTint">@color/sporteo_gris_texte</item>
+        <item name="suffixTextColor">@color/sporteo_gris_texte</item>
+        <item name="android:layout_marginTop">10dp</item>
+    </style>
+
+    <!-- Liste déroulante -->
+    <style name="Sporteo.ListeDeroulante" parent="Widget.AppCompat.Spinner">
+        <item name="android:background">@drawable/fond_liste_deroulante</item>
+        <item name="android:popupBackground">@drawable/fond_menu</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">40dp</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+
+    <!-- Pastille de choix : univers, taille, couleur, période -->
+    <style name="Sporteo.Puce" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/selecteur_pastille</item>
+        <item name="chipStrokeColor">@color/selecteur_contour_pastille</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/selecteur_texte_pastille</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="chipCornerRadius">20dp</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">8dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- ============================== Cartes et pastilles ============================== -->
+
+    <!-- Carte d'une ligne de liste : coins arrondis et ombre navy très douce -->
+    <style name="Sporteo.Carte" parent="Widget.Material3.CardView.Elevated">
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">3dp</item>
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="android:outlineAmbientShadowColor" tools:targetApi="p">@color/sporteo_ombre</item>
+        <item name="android:outlineSpotShadowColor" tools:targetApi="p">@color/sporteo_ombre</item>
+    </style>
+
+    <!-- Carte d'un bloc de contenu (fiche, formulaire, graphique) -->
+    <style name="Sporteo.Bloc" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">3dp</item>
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="contentPadding">16dp</item>
+        <item name="android:outlineAmbientShadowColor" tools:targetApi="p">@color/sporteo_ombre</item>
+        <item name="android:outlineSpotShadowColor" tools:targetApi="p">@color/sporteo_ombre</item>
     </style>
 
     <!-- Pastille arrondie (« Rupture », « Payée »…), couleur posée par le code -->
@@ -124,29 +255,128 @@
         <item name="android:background">@drawable/fond_pastille</item>
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
-        <item name="android:paddingTop">3dp</item>
-        <item name="android:paddingBottom">3dp</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
     </style>
 
-    <!-- Carte d'un bloc de contenu (fiche, formulaire, graphique) -->
-    <style name="Sporteo.Bloc" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">16dp</item>
-        <item name="cardElevation">1dp</item>
-        <item name="cardBackgroundColor">@color/white</item>
-        <item name="contentPadding">16dp</item>
+    <!-- Icône dans un carré arrondi de couleur claire -->
+    <style name="Sporteo.Icone">
+        <item name="android:layout_width">46dp</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:background">@drawable/fond_icone</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <!-- Ligne de menu (compte) : icône, texte, flèche -->
+    <style name="Sporteo.LigneMenu">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">68dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+
+    <!-- ============================== Barres ============================== -->
+
+    <!-- Barre de titre des écrans secondaires (fond clair, comme le demande la charte pour le logo) -->
+    <style name="Sporteo.BarreTitre" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextColor">@color/sporteo_navy</item>
+        <item name="titleTextAppearance">@style/Sporteo.BarreTitre.Texte</item>
+        <item name="contentInsetStartWithNavigation">56dp</item>
+    </style>
+
+    <style name="Sporteo.BarreTitre.Texte" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
     </style>
 
     <!-- Barre de navigation du bas -->
     <style name="Sporteo.NavigationBas" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:background">@color/white</item>
+        <item name="android:background">@drawable/fond_pied</item>
+        <item name="backgroundTint">@color/white</item>
         <item name="itemIconTint">@color/selecteur_navigation</item>
         <item name="itemTextColor">@color/selecteur_navigation</item>
         <item name="itemActiveIndicatorStyle">@style/Sporteo.NavigationBas.Indicateur</item>
+        <item name="itemTextAppearanceActiveBoldEnabled">true</item>
+        <item name="elevation">12dp</item>
     </style>
 
     <style name="Sporteo.NavigationBas.Indicateur" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/sporteo_fond</item>
+        <item name="android:color">@color/sporteo_bleu_pale</item>
+    </style>
+
+    <!-- ============================== Fenêtres et messages ============================== -->
+
+    <style name="Sporteo.Dialogue" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Sporteo.FormeFenetre</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Sporteo.Dialogue.Titre</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Sporteo.Dialogue.Texte</item>
+    </style>
+
+    <style name="Sporteo.Dialogue.Titre" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">@color/sporteo_navy</item>
+        <item name="fontFamily">@font/poppins_semibold</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
+    </style>
+
+    <style name="Sporteo.Dialogue.Texte" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textColor">@color/sporteo_gris_texte</item>
+    </style>
+
+    <style name="Sporteo.FormeMessage" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+
+    <style name="Sporteo.FormeFenetre" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <!-- Feuille qui monte du bas de l'écran (filtres) -->
+    <style name="Sporteo.FeuilleBas" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Sporteo.FeuilleBas.Forme</item>
+    </style>
+
+    <style name="Sporteo.FeuilleBas.Forme" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/white</item>
+        <item name="shapeAppearance">@style/Sporteo.FeuilleBas.Coins</item>
+    </style>
+
+    <style name="Sporteo.FeuilleBas.Coins" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Message en bas d'écran (« Ajouté au panier ») -->
+    <style name="Sporteo.Message" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/sporteo_navy</item>
+        <item name="shapeAppearance">@style/Sporteo.FormeMessage</item>
+        <item name="android:layout_margin">12dp</item>
+    </style>
+
+    <!-- Passage d'un écran à l'autre : léger glissement -->
+    <style name="Sporteo.Transitions" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/ecran_arrive</item>
+        <item name="android:activityOpenExitAnimation">@anim/ecran_recule</item>
+        <item name="android:activityCloseEnterAnimation">@anim/ecran_revient</item>
+        <item name="android:activityCloseExitAnimation">@anim/ecran_part</item>
     </style>
 </resources>

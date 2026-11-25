@@ -4,10 +4,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.CheckBox;
 import android.widget.TextView;
 
 import com.example.groupe3sporteo.R;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,8 +31,7 @@ public class StockActivity extends EcranListe {
     public static final String EXTRA_TENSION = "TENSION";
 
     private final List<LigneStock> stock = new ArrayList<>();
-    private TextView resume;
-    private CheckBox caseTension;
+    private MaterialSwitch caseTension;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +47,6 @@ public class StockActivity extends EcranListe {
         });
         View haut = LayoutInflater.from(this).inflate(R.layout.zone_stock, zoneHaut, false);
         zoneHaut.addView(haut);
-        resume = haut.findViewById(R.id.texte_resume);
         caseTension = haut.findViewById(R.id.case_tension);
         caseTension.setChecked(getIntent().getBooleanExtra(EXTRA_TENSION, false));
         caseTension.setOnCheckedChangeListener((b, coche) -> filtrer());
@@ -94,8 +92,9 @@ public class StockActivity extends EcranListe {
                 lignes.add(Affichage.stock(l));
             }
         }
-        resume.setText(stock.size() + " lignes · " + enTension + " produit" + (enTension > 1 ? "s" : "")
-                + " en tension · " + enRupture + " en rupture");
-        afficherLignes(lignes, "Aucune ligne ne correspond.");
+        ((TextView) findViewById(R.id.nombre_lignes)).setText(String.valueOf(stock.size()));
+        ((TextView) findViewById(R.id.nombre_tension)).setText(String.valueOf(enTension));
+        ((TextView) findViewById(R.id.nombre_rupture)).setText(String.valueOf(enRupture));
+        afficherLignes(lignes, R.drawable.ic_stock, "Aucun article ne correspond.");
     }
 }

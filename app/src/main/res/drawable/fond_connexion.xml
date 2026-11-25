@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fond de l'écran de connexion : un voile bleu clair en haut et les lignes de vitesse en filigrane -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="@color/sporteo_fond"
+                android:centerY="0.45"
+                android:endColor="@color/sporteo_fond"
+                android:startColor="#FFD5E6FB" />
+        </shape>
+    </item>
+</layer-list>

@@ -33,12 +33,9 @@ public final class ClientDao {
 
     /** Les envies du client, encore en vente, les plus récentes d'abord. */
     public static List<Produit> listerFavoris(int idClient) throws SQLException {
-        return Sql.lister("SELECT p.ID_PRODUIT, p.NOM_PRODUIT, m.NOM_MARQUE, p.PRIX_VENTE_PRODUIT"
-                        + " FROM FAVORI f JOIN PRODUIT p ON p.ID_PRODUIT = f.ID_PRODUIT"
-                        + " LEFT JOIN MARQUE m ON m.ID_MARQUE = p.ID_MARQUE"
+        return Sql.lister(CatalogueDao.SELECT_PRODUIT + "JOIN FAVORI f ON f.ID_PRODUIT = p.ID_PRODUIT"
                         + " WHERE f.ID_UTILISATEUR = ? AND p.ACTIF_PRODUIT = 1 ORDER BY f.DATE_AJOUT DESC",
-                rs -> new Produit(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getDouble(4), null),
-                idClient);
+                CatalogueDao::produit, idClient);
     }
 
     // ------------------------------------------------------------------ avis

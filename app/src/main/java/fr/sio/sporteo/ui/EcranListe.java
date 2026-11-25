@@ -5,7 +5,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,23 +17,22 @@ import java.util.function.Consumer;
 
 /**
  * Base des écrans « liste » (activity_liste.xml) : il suffit de fournir les lignes et l'action au clic.
- * Gère le message « Chargement… » / « Aucun résultat » et la barre de recherche.
+ * Gère la roue de chargement, le message « rien à afficher » et la barre de recherche.
  */
 public abstract class EcranListe extends EcranSporteo {
 
     protected ListeAdapter adapter;
-    protected TextView message;
+    protected RecyclerView liste;
     protected EditText recherche;
     protected LinearLayout zoneHaut;
     protected MaterialButton boutonBas;
 
     protected void installerListe(String titre, Consumer<LigneAffichee> surClic) {
         installerEcran(R.layout.activity_liste, titre);
-        message = findViewById(R.id.message);
         recherche = findViewById(R.id.champ_recherche);
         zoneHaut = findViewById(R.id.zone_haut);
         boutonBas = findViewById(R.id.bouton_bas);
-        RecyclerView liste = findViewById(R.id.liste);
+        liste = findViewById(R.id.liste);
         liste.setLayoutManager(new LinearLayoutManager(this));
         adapter = new ListeAdapter(surClic);
         liste.setAdapter(adapter);
@@ -64,21 +62,39 @@ public abstract class EcranListe extends EcranSporteo {
         return recherche.getText().toString().trim();
     }
 
-    protected void afficherBoutonBas(String texte, View.OnClickListener action) {
+    protected void afficherBoutonBas(String texte, int icone, View.OnClickListener action) {
         boutonBas.setVisibility(View.VISIBLE);
         boutonBas.setText(texte);
+        boutonBas.setIconResource(icone);
         boutonBas.setOnClickListener(action);
     }
 
+    /** Roue de chargement, seulement au premier affichage (ensuite l'ancienne liste reste visible). */
     protected void chargement() {
-        message.setVisibility(View.VISIBLE);
-        message.setText("Chargement…");
+        if (liste.getAdapter() == null || liste.getAdapter().getItemCount() == 0) {
+            Etat.chargement(this);
+        }
     }
 
-    /** Remplit la liste ; si elle est vide, affiche « siVide ». */
-    protected void afficherLignes(List<LigneAffichee> lignes, String siVide) {
+    /** Remplit la liste ; si elle est vide, affiche l'icône et « siVide ». */
+    protected void afficherLignes(List<LigneAffichee> lignes, int iconeSiVide, String siVide) {
+        boolean premiere = adapter.getItemCount() == 0;
         adapter.remplacer(lignes);
-        message.setVisibility(lignes.isEmpty() ? View.VISIBLE : View.GONE);
-        message.setText(siVide);
+        if (lignes.isEmpty()) {
+            Etat.vide(this, iconeSiVide, siVide);
+        } else {
+            Etat.cacher(this);
+            if (premiere) {
+                liste.scheduleLayoutAnimation();
+            }
+        }
+    }
+
+    @Override
+    protected void afficherErreur(Exception erreur) {
+        if (!isFinishing() && !isDestroyed() && liste != null) {
+            Etat.cacher(this);
+        }
+        super.afficherErreur(erreur);
     }
 }

@@ -1,53 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Un indicateur clé (comme la maquette, Annexe 4) : trait de couleur, libellé, gros chiffre, évolution -->
+<!-- Un indicateur clé (comme la maquette, Annexe 4) : icône, évolution, gros chiffre, libellé -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Sporteo.Bloc"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_margin="5dp"
-    android:layout_weight="1"
-    app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="1dp">
+    android:layout_weight="1">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <View
-            android:id="@+id/repere"
-            android:layout_width="5dp"
-            android:layout_height="match_parent"
-            android:background="@color/sporteo_bleu" />
+        android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/texte_libelle"
-                style="@style/Sporteo.Texte.Secondaire"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="13sp" />
+            <ImageView
+                android:id="@+id/image_icone"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/fond_icone"
+                android:contentDescription="@null"
+                android:padding="9dp" />
 
-            <TextView
-                android:id="@+id/texte_valeur"
-                style="@style/Sporteo.Texte.Chiffre"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="21sp" />
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/texte_evolution"
-                android:layout_width="match_parent"
+                style="@style/Sporteo.Pastille"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="end"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:maxLines="1" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/texte_valeur"
+            style="@style/Sporteo.Texte.Chiffre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:includeFontPadding="false"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/texte_libelle"
+            style="@style/Sporteo.Texte.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

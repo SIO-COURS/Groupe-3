@@ -4,10 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -17,14 +18,19 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.ConcatAdapter;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.groupe3sporteo.R;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -40,10 +46,12 @@ import fr.sio.sporteo.data.CatalogueDao;
 import fr.sio.sporteo.data.PanierDao;
 import fr.sio.sporteo.data.Requete;
 import fr.sio.sporteo.metier.Session;
-import fr.sio.sporteo.ui.EcranSporteo;
 import fr.sio.sporteo.model.FiltreProduit;
 import fr.sio.sporteo.model.Produit;
 import fr.sio.sporteo.model.Rubrique;
+import fr.sio.sporteo.ui.EcranSporteo;
+import fr.sio.sporteo.ui.Etat;
+import fr.sio.sporteo.ui.VueUniqueAdapter;
 
 /**
  * Espace client - catalogue (EF-C-02 à EF-C-04) : univers -> catégories -> produits, avec barre de
@@ -64,49 +72,62 @@ public class CatalogueActivity extends AppCompatActivity {
     private int numeroRequete = 0;
 
     private final List<Rubrique> marques = new ArrayList<>();
-    private final RubriqueAdapter adapterRubriques = new RubriqueAdapter(this::surClicRubrique);
-    private final ProduitAdapter adapterProduits = new ProduitAdapter(this::ouvrirFiche);
+
+    // Les contenus possibles de la liste
+    private final RubriqueAdapter adapterUnivers = new RubriqueAdapter(true, this::surClicRubrique);
+    private final RubriqueAdapter adapterCategories = new RubriqueAdapter(false, this::surClicRubrique);
+    private final ProduitAdapter adapterProduits = new ProduitAdapter(false, this::ouvrirFiche);
+    private final ProduitAdapter adapterCoupsDeCoeur = new ProduitAdapter(true, this::ouvrirFiche);
+    private VueUniqueAdapter titreCoupsDeCoeur;
+    private VueUniqueAdapter carrousel;
+    private ConcatAdapter adapterAccueil;   // bannière + univers + coups de cœur
 
     private TextView titre;
-    private TextView message;
+    private TextView sousTitre;
+    private View zoneTitre;
     private EditText champRecherche;
+    private RecyclerView liste;
+    private ChipGroup pastillesUnivers;
+    private BottomNavigationView navigationBas;
+
+    // Feuille de filtres
+    private BottomSheetDialog feuilleFiltres;
+    private View zoneFiltres;
+    private TextView nombreFiltres;
     private EditText champPrixMax;
     private Spinner choixMarque;
     private Spinner choixTaille;
     private Spinner choixCouleur;
-    private CheckBox caseDispo;
-    private View zoneFiltres;
-    private RecyclerView liste;
-    private ChipGroup pastillesUnivers;
-    private BottomNavigationView navigationBas;
+    private MaterialSwitch caseDispo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Diagnostic.installer(this);
+        EcranSporteo.bordABord(this);
         setContentView(R.layout.activity_catalogue);
+        View haut = findViewById(R.id.haut);
+        int margeHaut = haut.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.racine), (v, insets) -> {
             Insets barres = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             // Pas de marge en bas : la barre de navigation du bas gère déjà celle du système.
-            v.setPadding(barres.left, barres.top, barres.right, 0);
+            v.setPadding(barres.left, 0, barres.right, 0);
+            haut.setPadding(0, margeHaut + barres.top, 0, haut.getPaddingBottom());
             return insets;
         });
 
         titre = findViewById(R.id.titre);
-        message = findViewById(R.id.message);
+        sousTitre = findViewById(R.id.sous_titre);
+        zoneTitre = findViewById(R.id.zone_titre);
         champRecherche = findViewById(R.id.champ_recherche);
-        champPrixMax = findViewById(R.id.champ_prix_max);
-        choixMarque = findViewById(R.id.choix_marque);
-        choixTaille = findViewById(R.id.choix_taille);
-        choixCouleur = findViewById(R.id.choix_couleur);
-        caseDispo = findViewById(R.id.case_dispo);
-        zoneFiltres = findViewById(R.id.zone_filtres);
-        liste = findViewById(R.id.liste);
-        liste.setLayoutManager(new LinearLayoutManager(this));
         pastillesUnivers = findViewById(R.id.pastilles_univers);
         navigationBas = findViewById(R.id.navigation_bas);
         navigationBas.setOnItemSelectedListener(item -> surMenu(item.getItemId()));
         navigationBas.setOnItemReselectedListener(item -> surMenu(item.getItemId()));
+        findViewById(R.id.bouton_remonter).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+
+        installerListe();
+        installerFiltres();
 
         champRecherche.addTextChangedListener(new TextWatcher() {
             @Override
@@ -122,7 +143,6 @@ public class CatalogueActivity extends AppCompatActivity {
                 afficher();
             }
         });
-        findViewById(R.id.bouton_filtrer).setOnClickListener(v -> afficher());
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -141,18 +161,76 @@ public class CatalogueActivity extends AppCompatActivity {
         afficher();
     }
 
+    /** Une grille de 2 colonnes : produits et univers sur une colonne, le reste sur toute la largeur. */
+    private void installerListe() {
+        liste = findViewById(R.id.liste);
+        titreCoupsDeCoeur = titreDeSection("Les mieux notés");
+        carrousel = new VueUniqueAdapter(R.layout.accueil_carrousel, vue -> {
+            RecyclerView bande = vue.findViewById(R.id.carrousel);
+            if (bande.getAdapter() == null) {
+                bande.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
+                bande.setAdapter(adapterCoupsDeCoeur);
+            }
+        });
+        titreCoupsDeCoeur.montrer(false);
+        carrousel.montrer(false);
+        adapterAccueil = new ConcatAdapter(
+                new VueUniqueAdapter(R.layout.accueil_banniere, vue -> ((TextView) vue.findViewById(R.id.texte_surtitre))
+                        .setText(Session.estClient() ? "Salut " + Session.utilisateur().prenom + " !" : "Bienvenue chez Sporteo")),
+                titreDeSection("Nos univers"), adapterUnivers, titreCoupsDeCoeur, carrousel);
+
+        GridLayoutManager grille = new GridLayoutManager(this, 2);
+        grille.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                return colonnes(position);
+            }
+        });
+        liste.setLayoutManager(grille);
+    }
+
+    private static VueUniqueAdapter titreDeSection(String texte) {
+        return new VueUniqueAdapter(R.layout.accueil_titre,
+                vue -> ((TextView) vue.findViewById(R.id.titre_section)).setText(texte));
+    }
+
+    /** 1 ou 2 colonnes pour l'élément n° « position » de la liste. */
+    private int colonnes(int position) {
+        RecyclerView.Adapter<?> contenu = liste.getAdapter();
+        if (contenu == adapterProduits) {
+            return 1;
+        }
+        if (contenu == adapterAccueil) {
+            int reste = position;
+            for (RecyclerView.Adapter<?> morceau : adapterAccueil.getAdapters()) {
+                int n = morceau.getItemCount();
+                if (reste < n) {
+                    // Nombre impair d'univers : le dernier prend toute la largeur, pour ne pas laisser de trou.
+                    boolean dernierSeul = n % 2 == 1 && reste == n - 1;
+                    return morceau == adapterUnivers && !dernierSeul ? 1 : 2;
+                }
+                reste -= n;
+            }
+        }
+        return 2;
+    }
+
     // ------------------------------------------------------------------ navigation
 
     /** Redessine l'écran selon l'état courant (recherche, niveau). */
     private void afficher() {
-        if (!texteRecherche().isEmpty() || niveau == Niveau.PRODUITS) {
+        boolean produits = !texteRecherche().isEmpty() || niveau == Niveau.PRODUITS;
+        if (produits) {
             chargerProduits();
         } else if (niveau == Niveau.CATEGORIES) {
             chargerCategories();
         } else {
             chargerUnivers();
         }
+        zoneFiltres.setVisibility(produits ? View.VISIBLE : View.GONE);
+        zoneTitre.setVisibility(produits || niveau == Niveau.CATEGORIES ? View.VISIBLE : View.GONE);
         cocherPastilleCourante();
+        majNombreFiltres();
     }
 
     // ------------------------------------------------------------------ menu (barre du bas + pastilles)
@@ -192,6 +270,8 @@ public class CatalogueActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        ((TextView) findViewById(R.id.texte_salut)).setText(
+                Session.estConnecte() ? "Bonjour " + Session.utilisateur().prenom : "");
         if (!Session.estClient()) {
             navigationBas.removeBadge(R.id.nav_panier);
             return;
@@ -208,6 +288,13 @@ public class CatalogueActivity extends AppCompatActivity {
         }, erreur -> { /* simple pastille : on ne dérange pas l'utilisateur */ });
     }
 
+    /** Retour sur le catalogue : le stock a pu bouger, les cartes « Rupture de stock » sont relues. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        afficher();
+    }
+
     /** Menu dynamique : une pastille par univers lu en base ; un clic ouvre ses catégories. */
     private void remplirPastillesUnivers() {
         Requete.lancer(this, CatalogueDao::listerUnivers,
@@ -218,9 +305,6 @@ public class CatalogueActivity extends AppCompatActivity {
                         pastille.setText(univers.getNom());
                         pastille.setTag(univers);
                         pastille.setCheckable(true);
-                        pastille.setCheckedIconVisible(false);
-                        pastille.setChipBackgroundColorResource(R.color.selecteur_pastille);
-                        pastille.setTextColor(getColorStateList(R.color.selecteur_texte_pastille));
                         pastille.setOnClickListener(v -> ouvrirUnivers(univers));
                         pastillesUnivers.addView(pastille);
                     }
@@ -243,6 +327,11 @@ public class CatalogueActivity extends AppCompatActivity {
             Chip pastille = (Chip) pastillesUnivers.getChildAt(i);
             Rubrique univers = (Rubrique) pastille.getTag();
             pastille.setChecked(dansUnUnivers && univers.getId() == universCourant.getId());
+            if (pastille.isChecked()) {
+                // La pastille cochée peut être hors de l'écran : on fait glisser le menu jusqu'à elle.
+                HorizontalScrollView menu = (HorizontalScrollView) pastillesUnivers.getParent();
+                menu.post(() -> menu.smoothScrollTo(pastille.getLeft() - menu.getWidth() / 3, 0));
+            }
         }
     }
 
@@ -290,27 +379,34 @@ public class CatalogueActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ chargement des listes
 
     private void chargerUnivers() {
-        titre.setText("Univers");
-        zoneFiltres.setVisibility(View.GONE);
-        charger(CatalogueDao::listerUnivers, this::afficherRubriques);
+        charger(CatalogueDao::listerUnivers, univers -> {
+            adapterUnivers.remplacer(univers, null);
+            montrer(adapterAccueil);
+        });
+        Requete.lancer(this, () -> CatalogueDao.listerCoupsDeCoeur(6), produits -> {
+            adapterCoupsDeCoeur.remplacer(produits);
+            titreCoupsDeCoeur.montrer(!produits.isEmpty());
+            carrousel.montrer(!produits.isEmpty());
+        }, erreur -> { /* l'erreur de connexion est déjà affichée par la liste principale */ });
     }
 
     private void chargerCategories() {
-        titre.setText(universCourant.getNom());
-        zoneFiltres.setVisibility(View.GONE);
-        int idUnivers = universCourant.getId();
-        charger(() -> CatalogueDao.listerCategories(idUnivers), this::afficherRubriques);
+        Rubrique univers = universCourant;
+        titre.setText(univers.getNom());
+        sousTitre.setText("Choisis un rayon");
+        charger(() -> CatalogueDao.listerCategories(univers.getId()), categories -> {
+            adapterCategories.remplacer(categories, univers.getNom());
+            montrer(adapterCategories);
+            if (categories.isEmpty()) {
+                Etat.vide(this, R.drawable.ic_rayons, "Ce rayon est vide pour le moment.");
+            }
+        });
     }
 
     private void chargerProduits() {
         String texte = texteRecherche();
         boolean recherche = !texte.isEmpty();
-        if (recherche) {
-            titre.setText("Résultats de la recherche");
-        } else {
-            titre.setText(universCourant.getNom() + " › " + categorieCourante.getNom());
-        }
-        zoneFiltres.setVisibility(View.VISIBLE);
+        titre.setText(recherche ? "Résultats" : categorieCourante.getNom());
 
         FiltreProduit filtre = new FiltreProduit();
         filtre.texte = texte;
@@ -326,17 +422,27 @@ public class CatalogueActivity extends AppCompatActivity {
         filtre.couleur = choixDans(choixCouleur);
         filtre.disponibleSeulement = caseDispo.isChecked();
 
-        charger(() -> CatalogueDao.listerProduits(filtre), this::afficherProduits);
+        charger(() -> CatalogueDao.listerProduits(filtre), produits -> {
+            int n = produits.size();
+            sousTitre.setText(n + (n > 1 ? " produits" : " produit"));
+            adapterProduits.remplacer(produits);
+            montrer(adapterProduits);
+            if (produits.isEmpty()) {
+                Etat.vide(this, R.drawable.ic_chercher, "Aucun produit trouvé.");
+            }
+        });
     }
 
     /** Lance la requête en arrière-plan ; ne montre le résultat que si aucune requête plus récente n'est partie. */
     private <T> void charger(Callable<T> travail, Consumer<T> affichage) {
         int numero = ++numeroRequete;
-        message.setText("Chargement…");
-        message.setVisibility(View.VISIBLE);
+        if (liste.getAdapter() == null || liste.getAdapter().getItemCount() == 0) {
+            Etat.chargement(this);
+        }
         Requete.lancer(this, travail,
                 resultat -> {
                     if (numero == numeroRequete) {
+                        Etat.cacher(this);
                         affichage.accept(resultat);
                     }
                 },
@@ -347,20 +453,67 @@ public class CatalogueActivity extends AppCompatActivity {
                 });
     }
 
+    /** Met ce contenu dans la liste ; les cartes arrivent une à une quand on change de niveau. */
+    private void montrer(RecyclerView.Adapter<?> contenu) {
+        if (liste.getAdapter() != contenu) {
+            liste.setAdapter(contenu);
+            liste.scheduleLayoutAnimation();
+        }
+    }
+
+    // ------------------------------------------------------------------ filtres
+
+    private void installerFiltres() {
+        zoneFiltres = findViewById(R.id.zone_filtres);
+        nombreFiltres = findViewById(R.id.nombre_filtres);
+        feuilleFiltres = new BottomSheetDialog(this);
+        View vue = LayoutInflater.from(this).inflate(R.layout.dialogue_filtres, null);
+        feuilleFiltres.setContentView(vue);
+        feuilleFiltres.getBehavior().setSkipCollapsed(true);
+        choixMarque = vue.findViewById(R.id.choix_marque);
+        choixTaille = vue.findViewById(R.id.choix_taille);
+        choixCouleur = vue.findViewById(R.id.choix_couleur);
+        champPrixMax = vue.findViewById(R.id.champ_prix_max);
+        caseDispo = vue.findViewById(R.id.case_dispo);
+        findViewById(R.id.bouton_filtres).setOnClickListener(v -> {
+            feuilleFiltres.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+            feuilleFiltres.show();
+        });
+        vue.findViewById(R.id.bouton_filtrer).setOnClickListener(v -> {
+            feuilleFiltres.dismiss();
+            afficher();
+        });
+        vue.findViewById(R.id.bouton_effacer).setOnClickListener(v -> {
+            choixMarque.setSelection(0);
+            choixTaille.setSelection(0);
+            choixCouleur.setSelection(0);
+            champPrixMax.setText("");
+            caseDispo.setChecked(false);
+        });
+    }
+
+    /** Pastille orange sur le bouton : combien de filtres sont actifs. */
+    private void majNombreFiltres() {
+        int n = 0;
+        n += choixMarque.getSelectedItemPosition() > 0 ? 1 : 0;
+        n += choixDans(choixTaille) != null ? 1 : 0;
+        n += choixDans(choixCouleur) != null ? 1 : 0;
+        n += lirePrixMax() != null ? 1 : 0;
+        n += caseDispo.isChecked() ? 1 : 0;
+        nombreFiltres.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
+        nombreFiltres.setText(String.valueOf(n));
+    }
+
     private void remplirChoixMarque() {
         Requete.lancer(this, CatalogueDao::listerMarques,
                 resultat -> {
                     marques.clear();
                     marques.addAll(resultat);
                     List<String> noms = new ArrayList<>();
-                    noms.add("Toutes les marques");
                     for (Rubrique marque : resultat) {
                         noms.add(marque.getNom());
                     }
-                    ArrayAdapter<String> adapter =
-                            new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, noms);
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                    choixMarque.setAdapter(adapter);
+                    remplir(choixMarque, "Toutes les marques", noms);
                 },
                 erreur -> { /* l'erreur de connexion est déjà affichée par la liste principale */ });
         // Tailles et couleurs existantes, pour filtrer « mon 42 en Noir » (EF-C-04)
@@ -368,8 +521,8 @@ public class CatalogueActivity extends AppCompatActivity {
                 resultat -> {
                     @SuppressWarnings("unchecked") List<String> tailles = (List<String>) resultat[0];
                     @SuppressWarnings("unchecked") List<String> couleurs = (List<String>) resultat[1];
-                    remplir(choixTaille, "Toutes les tailles", tailles);
-                    remplir(choixCouleur, "Toutes les couleurs", couleurs);
+                    remplir(choixTaille, "Toutes", tailles);
+                    remplir(choixCouleur, "Toutes", couleurs);
                 },
                 erreur -> { });
     }
@@ -378,8 +531,8 @@ public class CatalogueActivity extends AppCompatActivity {
         List<String> noms = new ArrayList<>();
         noms.add(tous);
         noms.addAll(valeurs);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, noms);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.choix_ligne, noms);
+        adapter.setDropDownViewResource(R.layout.choix_menu);
         spinner.setAdapter(adapter);
     }
 
@@ -389,35 +542,21 @@ public class CatalogueActivity extends AppCompatActivity {
         return position > 0 ? (String) spinner.getSelectedItem() : null;
     }
 
-    // ------------------------------------------------------------------ affichage
-
-    private void afficherRubriques(List<Rubrique> rubriques) {
-        adapterRubriques.remplacer(rubriques);
-        liste.setAdapter(adapterRubriques);
-        message.setVisibility(rubriques.isEmpty() ? View.VISIBLE : View.GONE);
-        message.setText("Aucune entrée.");
-    }
-
-    private void afficherProduits(List<Produit> produits) {
-        adapterProduits.remplacer(produits);
-        liste.setAdapter(adapterProduits);
-        message.setVisibility(produits.isEmpty() ? View.VISIBLE : View.GONE);
-        message.setText("Aucun produit trouvé.");
-    }
+    // ------------------------------------------------------------------ erreurs et lecture des champs
 
     private void afficherErreur(Exception erreur) {
         liste.setAdapter(null);
-        message.setVisibility(View.VISIBLE);
         String clair = EcranSporteo.messageClair(erreur);
-        if (clair != null) {
-            message.setText(clair);
-        } else {
-            message.setText("Impossible de lire la base : " + erreur);
+        Etat.vide(this, R.drawable.ic_alerte, clair != null ? clair : "Impossible de lire la base.",
+                "Réessayer", v -> {
+                    remplirPastillesUnivers();
+                    remplirChoixMarque();
+                    afficher();
+                });
+        if (clair == null) {
             Diagnostic.afficher(this, "Erreur de base de données", Diagnostic.detail(erreur));
         }
     }
-
-    // ------------------------------------------------------------------ lecture des champs
 
     private String texteRecherche() {
         return champRecherche.getText().toString().trim();

@@ -3,18 +3,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_catalogue"
-        android:icon="@drawable/ic_home"
+        android:icon="@drawable/ic_nav_accueil"
         android:title="Catalogue" />
     <item
         android:id="@+id/nav_favoris"
-        android:icon="@drawable/ic_favorite"
+        android:icon="@drawable/ic_nav_envies"
         android:title="Envies" />
     <item
         android:id="@+id/nav_panier"
-        android:icon="@drawable/ic_panier"
+        android:icon="@drawable/ic_nav_panier"
         android:title="Panier" />
     <item
         android:id="@+id/nav_compte"
-        android:icon="@drawable/ic_account_box"
+        android:icon="@drawable/ic_nav_compte"
         android:title="Compte" />
 </menu>

@@ -4,8 +4,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
+
+import androidx.appcompat.widget.AppCompatSpinner;
+
+import com.example.groupe3sporteo.R;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,15 +39,15 @@ public class CommandesMagasinActivity extends EcranListe {
         }
         installerListe("Commandes du magasin", ligne -> startActivity(new Intent(this, CommandeDetailActivity.class)
                 .putExtra(CommandeDetailActivity.EXTRA_ID_COMMANDE, ((Commande) ligne.donnee).id)));
-        choixStatut = new Spinner(this);
+        choixStatut = new AppCompatSpinner(this);   // AppCompat : prend le style de l'appli
+        choixStatut.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                (int) (52 * getResources().getDisplayMetrics().density)));
         List<String> libelles = new ArrayList<>();
         libelles.add("Toutes les commandes");
         for (StatutCommande s : StatutCommande.values()) {
             libelles.add(s.libelle);
         }
-        ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, libelles);
-        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        choixStatut.setAdapter(a);
+        choixStatut.setAdapter(adapterChoix(libelles));
         zoneHaut.addView(choixStatut);
         choixStatut.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -79,7 +83,7 @@ public class CommandesMagasinActivity extends EcranListe {
             for (Commande c : commandes) {
                 lignes.add(Affichage.commande(c, true));
             }
-            afficherLignes(lignes, "Aucune commande.");
+            afficherLignes(lignes, R.drawable.ic_commande, "Aucune commande.");
         });
     }
 }

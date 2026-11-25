@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bannière d'accueil : fond navy et lignes de vitesse en filigrane (charte, Annexe 3) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="6dp"
+    android:background="@drawable/fond_bandeau"
+    android:clipToOutline="true"
+    android:minHeight="168dp"
+    android:paddingStart="22dp"
+    android:paddingTop="22dp"
+    android:paddingEnd="22dp"
+    android:paddingBottom="22dp">
+
+    <ImageView
+        android:layout_width="132dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="-14dp"
+        android:adjustViewBounds="true"
+        android:alpha="0.85"
+        android:contentDescription="@null"
+        android:src="@drawable/lignes_vitesse" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginEnd="104dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/texte_surtitre"
+            style="@style/Sporteo.Texte.EnteteSurtitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/Sporteo.Texte.EnteteTitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="L'énergie du sport, à portée de main."
+            android:textSize="21sp" />
+
+        <TextView
+            style="@style/Sporteo.Texte.EnteteDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Commande ici, retire en magasin." />
+    </LinearLayout>
+</FrameLayout>

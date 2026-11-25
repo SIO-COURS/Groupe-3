@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/racine"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -16,6 +17,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -31,9 +33,16 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <ImageView
+                        style="@style/Sporteo.Icone"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_compte"
+                        app:tint="@color/sporteo_bleu" />
+
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -78,8 +87,8 @@
                 android:id="@+id/zone_articles"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="-12dp"
-                android:layout_marginEnd="-12dp"
+                android:layout_marginStart="-16dp"
+                android:layout_marginEnd="-16dp"
                 android:orientation="vertical" />
 
             <com.google.android.material.button.MaterialButton
@@ -87,8 +96,10 @@
                 style="@style/Sporteo.Bouton.Secondaire"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="+ Ajouter un article" />
+                android:layout_marginTop="10dp"
+                android:text="Ajouter un article"
+                app:icon="@drawable/ic_plus"
+                app:iconGravity="textStart" />
 
             <!-- 3. Le paiement -->
             <TextView
@@ -97,48 +108,72 @@
                 android:layout_height="wrap_content"
                 android:text="Encaissement" />
 
-            <RadioGroup
-                android:id="@+id/choix_paiement"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Sporteo.Bloc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                app:contentPaddingBottom="6dp"
+                app:contentPaddingTop="6dp">
 
-                <RadioButton
-                    android:id="@+id/paiement_cb"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:checked="true"
-                    android:text="Carte bancaire" />
+                    android:orientation="vertical">
 
-                <RadioButton
-                    android:id="@+id/paiement_especes"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Espèces" />
-            </RadioGroup>
+                    <RadioGroup
+                        android:id="@+id/choix_paiement"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
-            <CheckBox
-                android:id="@+id/case_remise"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="Le client repart avec ses articles" />
+                        <RadioButton
+                            android:id="@+id/paiement_cb"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:checked="true"
+                            android:text="Carte bancaire" />
+
+                        <RadioButton
+                            android:id="@+id/paiement_especes"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Espèces" />
+                    </RadioGroup>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/sporteo_gris_ligne" />
+
+                    <CheckBox
+                        android:id="@+id/case_remise"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Le client repart avec ses articles" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
 
     <LinearLayout
+        android:id="@+id/pied"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:elevation="8dp"
+        android:background="@drawable/fond_pied"
+        android:elevation="14dp"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -153,16 +188,18 @@
                 style="@style/Sporteo.Texte.Prix"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="22sp" />
+                android:textSize="24sp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/bouton_encaisser"
             style="@style/Sporteo.Bouton"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:enabled="false"
-            android:text="Encaisser" />
+            android:text="Encaisser"
+            app:icon="@drawable/ic_caisse"
+            app:iconGravity="textStart" />
     </LinearLayout>
 </LinearLayout>

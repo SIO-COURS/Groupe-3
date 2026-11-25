@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chargement, liste vide ou erreur : piloté par ui/Etat.java -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/etat"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp"
+    android:visibility="gone">
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/etat_chargement"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        app:indicatorColor="@color/sporteo_orange"
+        app:indicatorSize="44dp"
+        app:trackColor="@color/sporteo_gris_ligne"
+        app:trackCornerRadius="4dp"
+        app:trackThickness="5dp" />
+
+    <ImageView
+        android:id="@+id/etat_image"
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:background="@drawable/fond_rond"
+        android:contentDescription="@null"
+        android:padding="28dp"
+        app:tint="@color/sporteo_bleu" />
+
+    <TextView
+        android:id="@+id/message"
+        style="@style/Sporteo.Texte.Normal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:gravity="center"
+        android:textColor="@color/sporteo_gris_texte" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/etat_bouton"
+        style="@style/Sporteo.Bouton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:visibility="gone" />
+</LinearLayout>

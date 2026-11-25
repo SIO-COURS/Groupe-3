@@ -6,7 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import fr.sio.sporteo.CatalogueActivity;
 import fr.sio.sporteo.FicheProduitActivity;
 import fr.sio.sporteo.commande.CommandeDetailActivity;
 import fr.sio.sporteo.data.CommandeDao;
@@ -31,11 +32,16 @@ import fr.sio.sporteo.metier.Format;
 import fr.sio.sporteo.model.LignePanier;
 import fr.sio.sporteo.model.Rubrique;
 import fr.sio.sporteo.ui.EcranSporteo;
+import fr.sio.sporteo.ui.Etat;
+import fr.sio.sporteo.ui.LigneAffichee;
+import fr.sio.sporteo.ui.ListeAdapter;
+import fr.sio.sporteo.ui.Visuel;
 
 /**
  * Panier (EF-C-08) et paiement (EF-C-09, paiement simulé).
  * Le client choisit son magasin de retrait : on lui montre tout de suite si chaque article y est
  * disponible, pour qu'il paie en confiance. La vérification définitive se fait au paiement.
+ * Le bouton « + » s'arrête au stock disponible, et on ne peut pas payer tant qu'un article manque.
  */
 public class PanierActivity extends EcranSporteo {
 
@@ -44,10 +50,11 @@ public class PanierActivity extends EcranSporteo {
     private Map<Integer, Integer> stock = new HashMap<>();
     private final Adapter adapter = new Adapter();
 
-    private TextView message;
     private TextView total;
+    private TextView blocage;
     private Spinner choixMagasin;
-    private View zonePaiement;
+    private View pied;
+    private View boutonPayer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,15 +63,17 @@ public class PanierActivity extends EcranSporteo {
             return;
         }
         installerEcran(R.layout.activity_panier, "Mon panier");
-        message = findViewById(R.id.message);
         total = findViewById(R.id.texte_total);
+        blocage = findViewById(R.id.texte_blocage);
         choixMagasin = findViewById(R.id.choix_magasin);
-        zonePaiement = findViewById(R.id.zone_paiement);
+        pied = findViewById(R.id.pied);
+        boutonPayer = findViewById(R.id.bouton_payer);
         RecyclerView liste = findViewById(R.id.liste);
         liste.setLayoutManager(new LinearLayoutManager(this));
         liste.setAdapter(adapter);
-        findViewById(R.id.bouton_payer).setOnClickListener(v -> payer());
+        boutonPayer.setOnClickListener(v -> payer());
 
+        Etat.chargement(this);
         charger(StockDao::listerMagasins, liste2 -> {
             magasins.clear();
             magasins.addAll(liste2);
@@ -72,9 +81,7 @@ public class PanierActivity extends EcranSporteo {
             for (Rubrique m : liste2) {
                 noms.add(m.getNom());
             }
-            ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, noms);
-            a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            choixMagasin.setAdapter(a);
+            choixMagasin.setAdapter(adapterChoix(noms));
             choixMagasin.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> p, View v, int position, long id) {
@@ -85,6 +92,7 @@ public class PanierActivity extends EcranSporteo {
                 public void onNothingSelected(AdapterView<?> p) {
                 }
             });
+            recharger();
         });
     }
 
@@ -97,8 +105,8 @@ public class PanierActivity extends EcranSporteo {
     }
 
     private Integer magasinChoisi() {
-        int pos = choixMagasin.getSelectedItemPosition();
-        return pos >= 0 && pos < magasins.size() ? magasins.get(pos).getId() : null;
+        int pos = Math.max(0, choixMagasin.getSelectedItemPosition());
+        return pos < magasins.size() ? magasins.get(pos).getId() : null;
     }
 
     /** Relit le panier et le stock du magasin choisi (rien n'est gardé en mémoire : ENF-01). */
@@ -115,44 +123,71 @@ public class PanierActivity extends EcranSporteo {
             lignes.addAll(l);
             stock = s;
             adapter.notifyDataSetChanged();
-            double somme = 0;
-            for (LignePanier lp : lignes) {
-                somme += lp.total();
-            }
-            total.setText(Format.prix(somme));
-            boolean vide = lignes.isEmpty();
-            message.setVisibility(vide ? View.VISIBLE : View.GONE);
-            message.setText("Ton panier est vide. Parcours le catalogue et ajoute tes articles préférés !");
-            zonePaiement.setVisibility(vide ? View.GONE : View.VISIBLE);
+            afficherTotal();
         });
+    }
+
+    private void afficherTotal() {
+        double somme = 0;
+        for (LignePanier l : lignes) {
+            somme += l.total();
+        }
+        total.setText(Format.prix(somme));
+        if (lignes.isEmpty()) {
+            pied.setVisibility(View.GONE);
+            Etat.vide(this, R.drawable.ic_nav_panier, "Ton panier est vide. Parcours le catalogue et ajoute tes articles préférés !",
+                    "Voir le catalogue", v -> {
+                        startActivity(new Intent(this, CatalogueActivity.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
+                        finish();
+                    });
+            return;
+        }
+        Etat.cacher(this);
+        pied.setVisibility(View.VISIBLE);
+        String probleme = raisonBlocage();
+        blocage.setVisibility(probleme == null ? View.GONE : View.VISIBLE);
+        blocage.setText(probleme);
+        boutonPayer.setEnabled(probleme == null);
+    }
+
+    /** Pourquoi on ne peut pas payer maintenant ; null si tout est disponible dans le magasin choisi. */
+    private String raisonBlocage() {
+        for (LignePanier l : lignes) {
+            if (l.enRupture()) {
+                return "« " + l.nomProduit + " » est en rupture de stock : retire-le du panier pour payer.";
+            }
+        }
+        for (LignePanier l : lignes) {
+            if (enStock(l) < l.quantite) {
+                return "Un article manque dans ce magasin : change de magasin ou de quantité.";
+            }
+        }
+        return null;
+    }
+
+    private int enStock(LignePanier l) {
+        Integer dispo = stock.get(l.idVariante);
+        return dispo == null ? 0 : dispo;
     }
 
     private void changerQuantite(LignePanier ligne, int quantite) {
         int idClient = moi().id;
-        executer(() -> {
+        charger(() -> {
             PanierDao.modifierQuantite(idClient, ligne.idVariante, quantite);
-            return null;
-        }, this::recharger);
+            return true;
+        }, ok -> recharger(), this::recharger);
     }
 
     private void payer() {
         Integer magasin = magasinChoisi();
-        if (magasin == null || lignes.isEmpty()) {
+        if (magasin == null || lignes.isEmpty() || raisonBlocage() != null) {
             return;
-        }
-        for (LignePanier l : lignes) {
-            Integer dispo = stock.get(l.idVariante);
-            if (dispo == null || dispo < l.quantite) {
-                toast("Un article n'est pas disponible en quantité suffisante dans ce magasin : "
-                        + "change de magasin ou de quantité.");
-                return;
-            }
         }
         String nomMagasin = magasins.get(choixMagasin.getSelectedItemPosition()).getNom();
         confirmer("Paiement simulé", "Montant : " + total.getText() + "\nRetrait : " + nomMagasin
-                        + "\n\nAucune carte n'est débitée : le paiement est simulé dans cette version.",
+                        + "\n\nAucune carte n'est débitée dans cette version.",
                 "Payer", () -> {
-                    findViewById(R.id.bouton_payer).setEnabled(false);
+                    boutonPayer.setEnabled(false);
                     int idClient = moi().id;
                     charger(() -> CommandeDao.passerCommandeClient(idClient, magasin), idCommande -> {
                         toast("Merci ! Commande n°" + idCommande + " payée");
@@ -160,10 +195,7 @@ public class PanierActivity extends EcranSporteo {
                         intent.putExtra(CommandeDetailActivity.EXTRA_ID_COMMANDE, idCommande);
                         startActivity(intent);
                         finish();
-                    }, () -> {
-                        findViewById(R.id.bouton_payer).setEnabled(true);
-                        recharger();   // le stock a peut-être bougé : on réaffiche la vérité
-                    });
+                    }, this::recharger);   // le stock a peut-être bougé : on réaffiche la vérité
                 });
     }
 
@@ -180,17 +212,25 @@ public class PanierActivity extends EcranSporteo {
         @Override
         public void onBindViewHolder(@NonNull Vue v, int position) {
             LignePanier l = lignes.get(position);
+            Visuel.doux(v.fond, v.image, l.univers, l.categorie, 16, l.enRupture());
             v.nom.setText(l.nomProduit);
-            v.variante.setText(l.taille + " · " + l.couleur + " · " + Format.prix(l.prix) + " l'unité");
+            v.variante.setText(l.taille + " · " + l.couleur + "\n" + Format.prix(l.prix) + " l'unité");
             v.quantite.setText(String.valueOf(l.quantite));
             v.total.setText(Format.prix(l.total()));
-            Integer dispo = stock.get(l.idVariante);
-            int enStock = dispo == null ? 0 : dispo;
-            boolean ok = enStock >= l.quantite;
-            v.dispo.setText(ok ? "Disponible dans ce magasin" : enStock == 0 ? "Indisponible dans ce magasin"
-                    : "Seulement " + enStock + " en stock dans ce magasin");
-            v.dispo.setTextColor(ContextCompat.getColor(PanierActivity.this,
-                    ok ? R.color.sporteo_vert : R.color.sporteo_orange));
+            v.total.setTextColor(ContextCompat.getColor(PanierActivity.this,
+                    l.enRupture() ? R.color.sporteo_gris_texte : R.color.sporteo_orange));
+            int enStock = enStock(l);
+            if (l.enRupture()) {
+                v.dispo.setText("Rupture de stock");
+                ListeAdapter.colorer(v.dispo, LigneAffichee.Pastille.ORANGE);
+            } else if (enStock >= l.quantite) {
+                v.dispo.setText("Disponible dans ce magasin");
+                ListeAdapter.colorer(v.dispo, LigneAffichee.Pastille.VERT);
+            } else {
+                v.dispo.setText(enStock == 0 ? "Indisponible dans ce magasin" : "Seulement " + enStock + " dans ce magasin");
+                ListeAdapter.colorer(v.dispo, LigneAffichee.Pastille.ORANGE_PALE);
+            }
+            v.plus.setEnabled(l.quantite < l.stockMax);   // jamais plus que ce qui existe en stock
             v.moins.setOnClickListener(b -> changerQuantite(l, l.quantite - 1));
             v.plus.setOnClickListener(b -> changerQuantite(l, l.quantite + 1));
             v.retirer.setOnClickListener(b -> changerQuantite(l, 0));
@@ -207,6 +247,8 @@ public class PanierActivity extends EcranSporteo {
         }
 
         class Vue extends RecyclerView.ViewHolder {
+            final View fond;
+            final ImageView image;
             final TextView nom;
             final TextView variante;
             final TextView dispo;
@@ -218,6 +260,8 @@ public class PanierActivity extends EcranSporteo {
 
             Vue(View v) {
                 super(v);
+                fond = v.findViewById(R.id.fond_visuel);
+                image = v.findViewById(R.id.image_visuel);
                 nom = v.findViewById(R.id.texte_nom);
                 variante = v.findViewById(R.id.texte_variante);
                 dispo = v.findViewById(R.id.texte_dispo);

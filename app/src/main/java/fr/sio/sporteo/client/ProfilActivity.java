@@ -5,9 +5,8 @@ import android.text.InputType;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
-
 import com.example.groupe3sporteo.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import fr.sio.sporteo.auth.Connexion;
 import fr.sio.sporteo.data.CompteDao;
@@ -37,7 +36,7 @@ public class ProfilActivity extends EcranSporteo {
         codePostal = findViewById(R.id.champ_code_postal);
 
         Utilisateur u = moi();
-        ((TextView) findViewById(R.id.texte_email)).setText("Email (identifiant) : " + u.email);
+        ((TextView) findViewById(R.id.texte_email)).setText(u.email);
         prenom.setText(u.prenom);
         nom.setText(u.nom);
         adresse.setText(u.adresse);
@@ -98,13 +97,11 @@ public class ProfilActivity extends EcranSporteo {
 
     /** Suppression définitive : on redemande le mot de passe pour être sûr que c'est bien le client. */
     private void supprimer() {
-        EditText mdp = new EditText(this);
-        mdp.setHint("Ton mot de passe");
-        mdp.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        new AlertDialog.Builder(this)
+        EditText mdp = champ("Ton mot de passe", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, "");
+        new MaterialAlertDialogBuilder(this)
                 .setTitle("Supprimer mon compte ?")
                 .setMessage("Cette action est définitive. Saisis ton mot de passe pour confirmer.")
-                .setView(mdp)
+                .setView(dansUneFenetre(mdp))
                 .setPositiveButton("Supprimer", (d, w) -> {
                     int id = moi().id;
                     charger(() -> CompteDao.supprimerCompteClient(id, mdp.getText().toString()), ok -> {

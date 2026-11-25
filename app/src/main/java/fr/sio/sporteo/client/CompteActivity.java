@@ -12,6 +12,7 @@ import fr.sio.sporteo.auth.InscriptionActivity;
 import fr.sio.sporteo.metier.Session;
 import fr.sio.sporteo.model.Utilisateur;
 import fr.sio.sporteo.ui.EcranSporteo;
+import fr.sio.sporteo.ui.LigneAffichee;
 import fr.sio.sporteo.vendeur.EspaceVendeurActivity;
 
 /** Onglet « Compte » : se connecter (visiteur), gérer son compte (client), ou rejoindre l'espace vendeur. */
@@ -20,7 +21,8 @@ public class CompteActivity extends EcranSporteo {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        installerEcran(R.layout.activity_compte, "Mon compte");
+        installerEcran(R.layout.activity_compte, "");
+        findViewById(R.id.bouton_retour).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         findViewById(R.id.bouton_se_connecter).setOnClickListener(v -> startActivity(new Intent(this, Connexion.class)));
         findViewById(R.id.bouton_creer_compte).setOnClickListener(v ->
                 startActivity(new Intent(this, InscriptionActivity.class)));
@@ -49,8 +51,10 @@ public class CompteActivity extends EcranSporteo {
             details.setText("Connecte-toi pour acheter, suivre tes commandes et garder tes envies.");
         } else {
             bonjour.setText("Bonjour " + u.prenom + " !");
-            details.setText(u.email + (u.role.estEmploye() ? "\n" + u.role.name().toLowerCase() : ""));
+            details.setText(u.email + (u.role.estEmploye() ? "\n" + u.role.libelle() : ""));
         }
+        ((TextView) findViewById(R.id.texte_initiales)).setText(u == null ? "" : LigneAffichee.initiales(u.nomComplet()));
+        afficher(R.id.image_avatar, u == null);
         afficher(R.id.zone_visiteur, u == null);
         afficher(R.id.zone_client, u != null && !u.role.estEmploye());
         afficher(R.id.bouton_espace_vendeur, u != null && u.role.estEmploye());

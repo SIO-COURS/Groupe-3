@@ -11,9 +11,8 @@ import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
-
 import com.example.groupe3sporteo.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +32,8 @@ import fr.sio.sporteo.model.LigneStock;
 import fr.sio.sporteo.model.Produit;
 import fr.sio.sporteo.ui.DialogueRecherche;
 import fr.sio.sporteo.ui.EcranSporteo;
+import fr.sio.sporteo.ui.LigneAffichee;
+import fr.sio.sporteo.ui.ListeAdapter;
 
 /**
  * Vente en magasin (EF-V-05, EF-V-07) : le vendeur reste à côté du client, choisit les articles
@@ -107,7 +108,7 @@ public class VenteActivity extends EcranSporteo {
                 LigneStock v = variantes.get(i);
                 libelles[i] = v.taille + " · " + v.couleur + " — " + (v.enRupture() ? "rupture" : v.quantite + " en stock");
             }
-            new AlertDialog.Builder(this).setTitle(produit.getNom())
+            new MaterialAlertDialogBuilder(this).setTitle(produit.getNom())
                     .setItems(libelles, (d, i) -> choisirQuantite(produit, variantes.get(i)))
                     .setNegativeButton("Annuler", null).show();
         });
@@ -125,17 +126,14 @@ public class VenteActivity extends EcranSporteo {
             toast("Plus de stock disponible pour cette variante dans ce magasin");
             return;
         }
-        EditText champ = new EditText(this);
-        champ.setInputType(InputType.TYPE_CLASS_NUMBER);
-        champ.setText("1");
-        champ.setSelectAllOnFocus(true);
-        new AlertDialog.Builder(this).setTitle("Quantité")
+        EditText champ = champ("Quantité", InputType.TYPE_CLASS_NUMBER, "1");
+        new MaterialAlertDialogBuilder(this).setTitle("Quantité")
                 .setMessage(restant + " disponible" + (restant > 1 ? "s" : "") + " dans ce magasin")
-                .setView(champ)
+                .setView(dansUneFenetre(champ))
                 .setPositiveButton("Ajouter", (d, w) -> {
                     Integer quantite = Validation.entierPositif(champ.getText().toString());
                     if (quantite == null || quantite > restant) {
-                        toast("Quantité invalide (entre 1 et " + restant + ")");
+                        toast("Choisis une quantité entre 1 et " + restant);
                         return;
                     }
                     ajouter(produit, variante, quantite);
@@ -149,13 +147,14 @@ public class VenteActivity extends EcranSporteo {
             LignePanier a = articles.get(i);
             if (a.idVariante == variante.idVariante) {
                 articles.set(i, new LignePanier(a.idVariante, a.idProduit, a.nomProduit, a.taille, a.couleur, a.prix,
-                        a.quantite + quantite));
+                        a.quantite + quantite, a.univers, a.categorie, variante.quantite));
                 afficherArticles();
                 return;
             }
         }
         articles.add(new LignePanier(variante.idVariante, produit.getId(), produit.getNom(), variante.taille,
-                variante.couleur, produit.getPrix(), quantite));
+                variante.couleur, produit.getPrix(), quantite, produit.getUnivers(), produit.getCategorie(),
+                variante.quantite));
         afficherArticles();
     }
 
@@ -166,15 +165,14 @@ public class VenteActivity extends EcranSporteo {
         for (LignePanier a : articles) {
             total += a.total();
             View vue = LayoutInflater.from(this).inflate(R.layout.item_ligne, zone, false);
-            ((TextView) vue.findViewById(R.id.texte_titre)).setText(a.nomProduit);
-            ((TextView) vue.findViewById(R.id.texte_sous_titre)).setText(a.taille + " · " + a.couleur + " · "
-                    + a.quantite + " × " + Format.prix(a.prix) + "\n(appui long pour retirer)");
-            ((TextView) vue.findViewById(R.id.texte_droite)).setText(Format.prix(a.total()));
-            vue.findViewById(R.id.texte_pastille).setVisibility(View.GONE);
-            vue.setOnLongClickListener(v -> {
+            ListeAdapter.remplir(vue, new LigneAffichee(a.nomProduit, a.taille + " · " + a.couleur + "\n"
+                    + a.quantite + " × " + Format.prix(a.prix), Format.prix(a.total()), a)
+                    .avecVisuel(a.univers, a.categorie));
+            View retirer = vue.findViewById(R.id.bouton_retirer);
+            retirer.setVisibility(View.VISIBLE);
+            retirer.setOnClickListener(v -> {
                 articles.remove(a);
                 afficherArticles();
-                return true;
             });
             zone.addView(vue);
         }
@@ -192,7 +190,7 @@ public class VenteActivity extends EcranSporteo {
         boolean remise = ((CheckBox) findViewById(R.id.case_remise)).isChecked();
         String total = ((TextView) findViewById(R.id.texte_total)).getText().toString();
         confirmer("Encaisser " + total + " ?",
-                (CommandeDao.PAIEMENT_CB.equals(mode) ? "Carte bancaire (simulé)" : "Espèces")
+                (CommandeDao.PAIEMENT_CB.equals(mode) ? "Carte bancaire" : "Espèces")
                         + (remise ? "\nLe client repart avec ses articles." : "\nCommande à préparer."),
                 "Encaisser", () -> {
                     findViewById(R.id.bouton_encaisser).setEnabled(false);

@@ -15,6 +15,31 @@
 
     <!-- Hors charte, repris de la maquette du tableau de bord (Annexe 4) : évolution positive -->
     <color name="sporteo_vert">#FF12B76A</color>
-    <!-- Fond très clair des badges orange (produit en tension) -->
+    <!-- Versions très claires des couleurs de la charte : fonds d'icônes, de badges et de messages -->
     <color name="sporteo_orange_pale">#FFFFEDE5</color>
+    <color name="sporteo_bleu_pale">#FFE8F0FC</color>
+    <color name="sporteo_turquoise_pale">#FFE1F7F7</color>
+    <color name="sporteo_vert_pale">#FFE2F6ED</color>
+    <color name="sporteo_navy_pale">#FFE6EAF0</color>
+    <!-- Navy éclairci (fin des dégradés) et navy transparent (ombre douce des cartes) -->
+    <color name="sporteo_navy_clair">#FF174A80</color>
+    <color name="sporteo_ombre">#330D2742</color>
+    <color name="sporteo_blanc_voile">#33FFFFFF</color>
+    <color name="sporteo_gris_desactive">#FFC9CED6</color>
+
+    <!-- Dégradé de chaque univers (début, fin) : voir ui/Visuel.java -->
+    <color name="univers_running_1">#FF1E6FD9</color>
+    <color name="univers_running_2">#FF11C2C2</color>
+    <color name="univers_fitness_1">#FF0D2742</color>
+    <color name="univers_fitness_2">#FF1E6FD9</color>
+    <color name="univers_cyclisme_1">#FF0B8A97</color>
+    <color name="univers_cyclisme_2">#FF11C2C2</color>
+    <color name="univers_randonnee_1">#FF0A7D4B</color>
+    <color name="univers_randonnee_2">#FF12B76A</color>
+    <color name="univers_natation_1">#FF2A86E8</color>
+    <color name="univers_natation_2">#FF6FB8FF</color>
+    <color name="univers_collectif_1">#FFF0561A</color>
+    <color name="univers_collectif_2">#FFFF9A5C</color>
+    <color name="univers_raquette_1">#FF174A80</color>
+    <color name="univers_raquette_2">#FF11A3C2</color>
 </resources>

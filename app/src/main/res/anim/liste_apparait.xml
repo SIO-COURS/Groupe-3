@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les lignes d'une liste apparaissent l'une après l'autre -->
+<layoutAnimation xmlns:android="http://schemas.android.com/apk/res/android"
+    android:animation="@anim/ligne_apparait"
+    android:delay="8%" />

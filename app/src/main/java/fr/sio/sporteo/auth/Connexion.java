@@ -3,13 +3,17 @@ package fr.sio.sporteo.auth;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -18,6 +22,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
 
 import com.example.groupe3sporteo.R;
 
@@ -32,7 +37,10 @@ import fr.sio.sporteo.model.Utilisateur;
 import fr.sio.sporteo.ui.EcranSporteo;
 import fr.sio.sporteo.vendeur.EspaceVendeurActivity;
 
-/** Écran de connexion des clients et des employés (EF-C-01, EF-V-01). */
+/**
+ * Écran de connexion des clients (EF-C-01), premier écran de l'appli.
+ * Les employés passent par le bouton « Se connecter en tant que vendeur » (ConnexionVendeurActivity).
+ */
 public class Connexion extends AppCompatActivity {
 
     // Android 17 (API 37) bloque l'accès au réseau local (le PC qui héberge MySQL) sans cette autorisation
@@ -49,6 +57,7 @@ public class Connexion extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Diagnostic.installer(this);
+        EcranSporteo.bordABord(this);
         setContentView(R.layout.connexion);
 
         champEmail = findViewById(R.id.champ_email);
@@ -58,18 +67,47 @@ public class Connexion extends AppCompatActivity {
         chargement = findViewById(R.id.chargement);
 
         boutonConnexion.setOnClickListener(v -> seConnecter());
-        ajouterLiens();
+        ScrollView racine = (ScrollView) ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+        LinearLayout formulaire = (LinearLayout) racine.getChildAt(0);
+        habiller(racine, formulaire);
+        ajouterLiens(formulaire);
 
         demanderAccesReseauLocal();
     }
 
     /**
-     * Ajoute sous le formulaire (sans modifier connexion.xml) : mot de passe oublié,
-     * création de compte et accès au catalogue sans compte (client visiteur).
+     * Décore l'écran sans modifier connexion.xml : fond dégradé, logo officiel (Annexe 2) à la place
+     * du mot « Sporteo » et une icône dans chaque champ.
      */
-    private void ajouterLiens() {
-        ScrollView racine = (ScrollView) ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
-        ViewGroup formulaire = (ViewGroup) racine.getChildAt(0);
+    private void habiller(ScrollView racine, LinearLayout formulaire) {
+        racine.setBackgroundResource(R.drawable.fond_connexion);
+        formulaire.getChildAt(0).setVisibility(View.GONE);
+        float dp = getResources().getDisplayMetrics().density;
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.logo_sporteo);
+        logo.setAdjustViewBounds(true);
+        logo.setContentDescription("Sporteo");
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams((int) (210 * dp),
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        place.gravity = Gravity.CENTER_HORIZONTAL;
+        place.topMargin = (int) (28 * dp);
+        formulaire.addView(logo, 0, place);
+        icone(champEmail, R.drawable.ic_mail);
+        icone(champMotDePasse, R.drawable.ic_cadenas);
+    }
+
+    private void icone(EditText champ, int dessin) {
+        champ.setCompoundDrawablesRelativeWithIntrinsicBounds(dessin, 0, 0, 0);
+        champ.setCompoundDrawablePadding((int) (12 * getResources().getDisplayMetrics().density));
+        TextViewCompat.setCompoundDrawableTintList(champ,
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sporteo_bleu)));
+    }
+
+    /**
+     * Ajoute sous le formulaire (sans modifier connexion.xml) : mot de passe oublié, création de compte,
+     * accès au catalogue sans compte (client visiteur) et entrée de l'espace vendeur.
+     */
+    private void ajouterLiens(ViewGroup formulaire) {
         View liens = LayoutInflater.from(this).inflate(R.layout.connexion_liens, formulaire, false);
         formulaire.addView(liens);
         liens.findViewById(R.id.bouton_mdp_oublie).setOnClickListener(v ->
@@ -80,6 +118,8 @@ public class Connexion extends AppCompatActivity {
             Session.fermer();
             ouvrirEspace(this, null);
         });
+        liens.findViewById(R.id.bouton_vendeur).setOnClickListener(v ->
+                startActivity(new Intent(this, ConnexionVendeurActivity.class)));
     }
 
     /** Affiche la fenêtre « Autoriser » au premier lancement (une seule fois). */
@@ -115,9 +155,13 @@ public class Connexion extends AppCompatActivity {
                         afficherErreur("Identifiants incorrects");
                         return;
                     }
+                    if (utilisateur.role.estEmploye()) {
+                        // Sans code vendeur, on n'entre pas dans l'espace vendeur
+                        afficherErreur("C'est un compte vendeur : utilise « Se connecter en tant que vendeur ».");
+                        return;
+                    }
                     Session.ouvrir(utilisateur);
-                    Toast.makeText(this, "Bienvenue " + utilisateur.prenom + " (" + utilisateur.role + ")",
-                            Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Bienvenue " + utilisateur.prenom, Toast.LENGTH_LONG).show();
                     ouvrirEspace(this, utilisateur);
                 });
             } catch (SQLException e) {

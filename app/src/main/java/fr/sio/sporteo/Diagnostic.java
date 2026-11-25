@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
  * Aide au diagnostic : affiche les erreurs dans une boîte de dialogue qui reste à l'écran
@@ -55,7 +55,7 @@ public final class Diagnostic {
         if (ecran.isFinishing() || ecran.isDestroyed()) {
             return;
         }
-        new AlertDialog.Builder(ecran)
+        new MaterialAlertDialogBuilder(ecran)
                 .setTitle(titre)
                 .setMessage(texte)
                 .setPositiveButton("OK", null)

@@ -21,7 +21,7 @@ public final class Validation {
         if (email == null || email.trim().isEmpty()) {
             return "Saisissez votre email";
         }
-        return EMAIL.matcher(email.trim()).matches() ? null : "Cet email n'est pas valide (ex. : nom@exemple.fr)";
+        return EMAIL.matcher(email.trim()).matches() ? null : "Cet email n'est pas valide. Exemple : nom@exemple.fr";
     }
 
     /** Au moins 8 caractères, dont au moins une lettre et un chiffre. */

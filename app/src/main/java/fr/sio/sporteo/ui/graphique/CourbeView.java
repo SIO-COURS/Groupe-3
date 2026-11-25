@@ -101,7 +101,9 @@ public class CourbeView extends View {
         for (int i = 0; i < n; i += saut) {
             float x = gauche + pas * i;
             String libelle = points.get(i).libelle;
-            canvas.drawText(libelle, x - texte.measureText(libelle) / 2, getHeight() - 4 * dp, texte);
+            float largeur = texte.measureText(libelle);
+            // Le dernier libellé reste dans le cadre au lieu d'être coupé à droite
+            canvas.drawText(libelle, Math.min(x - largeur / 2, getWidth() - largeur), getHeight() - 4 * dp, texte);
         }
 
         // Points : blancs cerclés de bleu, le dernier en orange (comme la maquette)

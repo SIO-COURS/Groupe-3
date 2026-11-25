@@ -1,5 +1,6 @@
 package fr.sio.sporteo.direction;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -7,7 +8,7 @@ import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -72,9 +73,6 @@ public class TableauDeBordActivity extends EcranSporteo {
             Chip chip = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
             chip.setText(p.libelle);
             chip.setCheckable(true);
-            chip.setCheckedIconVisible(false);
-            chip.setChipBackgroundColorResource(R.color.selecteur_pastille);
-            chip.setTextColor(getColorStateList(R.color.selecteur_texte_pastille));
             chip.setChecked(p == periode);
             chip.setOnClickListener(v -> {
                 periode = p;
@@ -99,9 +97,7 @@ public class TableauDeBordActivity extends EcranSporteo {
             for (Rubrique m : liste) {
                 noms.add(m.getNom());
             }
-            ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, noms);
-            a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            choix.setAdapter(a);
+            choix.setAdapter(adapterChoix(noms));
             choix.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> p, View v, int position, long id) {
@@ -172,7 +168,7 @@ public class TableauDeBordActivity extends EcranSporteo {
         ((BarresView) findViewById(R.id.graphique_top)).afficher(top, false, true, v -> String.valueOf((long) v));
         List<String> dort = (List<String>) r[5];
         ((TextView) findViewById(R.id.texte_dort)).setText(dort.isEmpty() ? "Tous les produits se sont vendus sur la période."
-                : "À relancer (aucune vente sur la période) : " + String.join(", ", dort));
+                : "À relancer, aucune vente sur la période : " + String.join(", ", dort));
         if (top.isEmpty()) {
             ((TextView) findViewById(R.id.texte_dort)).setText("Aucune vente sur la période.");
         }
@@ -185,14 +181,14 @@ public class TableauDeBordActivity extends EcranSporteo {
         for (int i = 0; i < max; i++) {
             LigneStock l = tension.get(i);
             stocks.append(l.enRupture() ? "● Rupture : " : "● Plus que " + l.quantite + " : ")
-                    .append(l.nomProduit).append(" (").append(l.taille).append(", ").append(l.couleur).append(")")
+                    .append(l.nomProduit).append(" · ").append(l.taille).append(" · ").append(l.couleur)
                     .append(magasinFiltre == null ? " – " + nomMagasin(l.idMagasin) : "").append('\n');
         }
         if (tension.size() > max) {
             stocks.append("… et ").append(tension.size() - max).append(" autres.");
         }
         ((TextView) findViewById(R.id.texte_stocks)).setText(tension.isEmpty()
-                ? "Aucun produit en tension : bravo !" : tension.size() + " produit(s) en tension\n\n" + stocks.toString().trim());
+                ? "Aucun produit en tension : bravo !" : tension.size() + " produit" + (tension.size() > 1 ? "s" : "") + " en tension\n\n" + stocks.toString().trim());
     }
 
     private String nomMagasin(int id) {
@@ -236,18 +232,26 @@ public class TableauDeBordActivity extends EcranSporteo {
                 {"Taux de rupture", Format.pourcent(ind.tauxRupture), "aujourd'hui"},
                 {"Marge", Format.montantRond(ind.marge), Format.pourcent(ind.tauxMarge()) + " du CA"},
                 {"Clients actifs", String.valueOf(ind.clientsActifs), Format.evolution(avant.clientsActifs, ind.clientsActifs)},
-                {"Clients fidèles", String.valueOf(ind.clientsFideles), "déjà venus avant"},
+                {"Clients fidèles", String.valueOf(ind.clientsFideles), "déjà venus"},
                 {"Nouveaux clients", String.valueOf(ind.nouveauxClients), Format.evolution(avant.nouveauxClients, ind.nouveauxClients)},
         };
-        int[] couleurs = {R.color.sporteo_bleu, R.color.sporteo_turquoise, R.color.sporteo_navy, R.color.sporteo_orange};
+        int[] icones = {R.drawable.ic_euro, R.drawable.ic_nav_panier, R.drawable.ic_commande, R.drawable.ic_rupture,
+                R.drawable.ic_tendance, R.drawable.ic_clients, R.drawable.ic_fidele, R.drawable.ic_nouveau_client};
+        int[] couleurs = {R.color.sporteo_bleu, R.color.univers_cyclisme_1, R.color.sporteo_navy, R.color.sporteo_orange};
+        int[] fonds = {R.color.sporteo_bleu_pale, R.color.sporteo_turquoise_pale, R.color.sporteo_navy_pale,
+                R.color.sporteo_orange_pale};
         for (int i = 0; i < cartes.length; i++) {
             if (i % 2 == 0) {
                 ligne = new LinearLayout(this);
                 ligne.setOrientation(LinearLayout.HORIZONTAL);
+                ligne.setClipChildren(false);
                 zone.addView(ligne);
             }
             View carte = LayoutInflater.from(this).inflate(R.layout.carte_kpi, ligne, false);
-            carte.findViewById(R.id.repere).setBackgroundColor(ContextCompat.getColor(this, couleurs[i % couleurs.length]));
+            ImageView icone = carte.findViewById(R.id.image_icone);
+            icone.setImageResource(icones[i]);
+            icone.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, couleurs[i % couleurs.length])));
+            icone.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, fonds[i % fonds.length])));
             ((TextView) carte.findViewById(R.id.texte_libelle)).setText(cartes[i][0]);
             ((TextView) carte.findViewById(R.id.texte_valeur)).setText(cartes[i][1]);
             TextView evolution = carte.findViewById(R.id.texte_evolution);
@@ -256,6 +260,9 @@ public class TableauDeBordActivity extends EcranSporteo {
             int couleur = cartes[i][2].startsWith("+") ? R.color.sporteo_vert
                     : cartes[i][2].startsWith("-") ? R.color.sporteo_orange : R.color.sporteo_gris_texte;
             evolution.setTextColor(ContextCompat.getColor(this, couleur));
+            int fond = cartes[i][2].startsWith("+") ? R.color.sporteo_vert_pale
+                    : cartes[i][2].startsWith("-") ? R.color.sporteo_orange_pale : R.color.sporteo_fond;
+            evolution.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, fond)));
             ligne.addView(carte);
         }
     }

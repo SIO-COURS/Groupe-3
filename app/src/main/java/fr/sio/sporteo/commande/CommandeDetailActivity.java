@@ -5,14 +5,15 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.example.groupe3sporteo.R;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
 
@@ -26,6 +27,8 @@ import fr.sio.sporteo.model.StatutCommande;
 import fr.sio.sporteo.model.Utilisateur;
 import fr.sio.sporteo.ui.Affichage;
 import fr.sio.sporteo.ui.EcranSporteo;
+import fr.sio.sporteo.ui.LigneAffichee;
+import fr.sio.sporteo.ui.ListeAdapter;
 
 /**
  * Détail d'une commande, partagé par le client (suivi, EF-C-10) et le vendeur (EF-V-06).
@@ -71,40 +74,35 @@ public class CommandeDetailActivity extends EcranSporteo {
     }
 
     private void afficher(Commande c, List<LigneCommande> lignes) {
+        boolean vendeur = Session.estEmploye();
         TextView statut = findViewById(R.id.texte_statut);
         statut.setText(c.statut.libelle);
-        int couleur;
-        switch (Affichage.couleur(c.statut)) {
-            case ORANGE: couleur = R.color.sporteo_orange; break;
-            case BLEU: couleur = R.color.sporteo_bleu; break;
-            case TURQUOISE: couleur = R.color.sporteo_turquoise; break;
-            case NAVY: couleur = R.color.sporteo_navy; break;
-            default: couleur = R.color.sporteo_gris_texte; break;
-        }
-        statut.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, couleur)));
-        statut.setTextColor(ContextCompat.getColor(this, R.color.white));
+        ListeAdapter.colorer(statut, Affichage.couleur(c.statut));
+        afficherEtapes(c.statut);
+        String suite = suite(c.statut, vendeur);
+        TextView suivi = findViewById(R.id.texte_suivi);
+        suivi.setText(suite);
+        suivi.setVisibility(suite.isEmpty() ? View.GONE : View.VISIBLE);
 
-        StringBuilder infos = new StringBuilder();
-        infos.append("Passée le ").append(Format.dateHeure(c.date)).append('\n');
-        infos.append("Magasin : ").append(c.nomMagasin).append('\n');
-        infos.append(c.nomVendeur == null ? "Commandée en ligne" : "Vendeur : " + c.nomVendeur).append('\n');
-        infos.append("Paiement : ").append(c.modePaiement == null ? "pas encore payé"
-                : CommandeDao.PAIEMENT_CB.equals(c.modePaiement) ? "carte bancaire (simulé)" : "espèces");
-        if (moi().role.estEmploye()) {
-            infos.append('\n').append("Client : ").append(c.nomClient == null ? "client de passage" : c.nomClient);
+        LinearLayout infos = findViewById(R.id.zone_infos);
+        infos.removeAllViews();
+        info(infos, R.drawable.ic_calendrier, "Passée le", Format.dateHeure(c.date));
+        info(infos, R.drawable.ic_boutique, "Magasin", c.nomMagasin);
+        info(infos, R.drawable.ic_badge, c.nomVendeur == null ? "Commande" : "Vendeur",
+                c.nomVendeur == null ? "En ligne" : c.nomVendeur);
+        info(infos, R.drawable.ic_carte, "Paiement", c.modePaiement == null ? "Pas encore payé"
+                : CommandeDao.PAIEMENT_CB.equals(c.modePaiement) ? "Carte bancaire" : "Espèces");
+        if (vendeur) {
+            info(infos, R.drawable.ic_nav_compte, "Client", c.nomClient == null ? "Client de passage" : c.nomClient);
         }
-        ((TextView) findViewById(R.id.texte_infos)).setText(infos);
-        ((TextView) findViewById(R.id.texte_suivi)).setText(suivi(c.statut, Session.estEmploye()));
 
         LinearLayout zone = findViewById(R.id.zone_lignes);
         zone.removeAllViews();
         for (LigneCommande l : lignes) {
             View vue = LayoutInflater.from(this).inflate(R.layout.item_ligne, zone, false);
-            ((TextView) vue.findViewById(R.id.texte_titre)).setText(l.nomProduit);
-            ((TextView) vue.findViewById(R.id.texte_sous_titre)).setText(l.taille + " · " + l.couleur + " · "
-                    + l.quantite + " × " + Format.prix(l.prixUnitaire));
-            ((TextView) vue.findViewById(R.id.texte_droite)).setText(Format.prix(l.total()));
-            vue.findViewById(R.id.texte_pastille).setVisibility(View.GONE);
+            ListeAdapter.remplir(vue, new LigneAffichee(l.nomProduit, l.taille + " · " + l.couleur + "\n"
+                    + l.quantite + " × " + Format.prix(l.prixUnitaire), Format.prix(l.total()), l)
+                    .avecVisuel(l.univers, l.categorie));
             vue.setOnClickListener(v -> {
                 Intent intent = new Intent(this, FicheProduitActivity.class);
                 intent.putExtra(FicheProduitActivity.EXTRA_ID_PRODUIT, l.idProduit);
@@ -116,33 +114,60 @@ public class CommandeDetailActivity extends EcranSporteo {
 
         LinearLayout actions = findViewById(R.id.zone_actions);
         actions.removeAllViews();
-        if (Session.estEmploye()) {
+        if (vendeur) {
             for (StatutCommande suivant : c.statut.suivants()) {
                 actions.addView(bouton(c, suivant));
             }
         }
     }
 
-    /** Les étapes, cochées au fur et à mesure : « ✓ Payée  ✓ Préparée  ○ Remise au client ». */
-    private static String suivi(StatutCommande s, boolean vueVendeur) {
-        if (s == StatutCommande.ANNULEE) {
-            return "Cette commande a été annulée. Les articles ont été remis en stock.";
-        }
+    private void info(LinearLayout zone, int icone, String intitule, String valeur) {
+        View vue = LayoutInflater.from(this).inflate(R.layout.item_info, zone, false);
+        ((ImageView) vue.findViewById(R.id.image_info)).setImageResource(icone);
+        ((TextView) vue.findViewById(R.id.texte_intitule)).setText(intitule);
+        ((TextView) vue.findViewById(R.id.texte_valeur)).setText(valeur);
+        zone.addView(vue);
+    }
+
+    /** Payée, préparée, remise : les étapes faites sont cochées, reliées par un trait. */
+    private void afficherEtapes(StatutCommande s) {
+        LinearLayout zone = findViewById(R.id.zone_etapes);
+        zone.removeAllViews();
+        zone.setVisibility(s == StatutCommande.ANNULEE ? View.GONE : View.VISIBLE);
         StatutCommande[] etapes = {StatutCommande.PAYEE, StatutCommande.PREPAREE, StatutCommande.TERMINEE};
-        StringBuilder texte = new StringBuilder();
         for (StatutCommande etape : etapes) {
             boolean faite = s.ordinal() >= etape.ordinal();
-            texte.append(faite ? "✓ " : "○ ").append(etape.libelle).append('\n');
+            boolean suivanteFaite = s.ordinal() > etape.ordinal();
+            View vue = LayoutInflater.from(this).inflate(R.layout.item_etape, zone, false);
+            ImageView image = vue.findViewById(R.id.image_etape);
+            image.setImageResource(faite ? R.drawable.ic_valide : R.drawable.ic_etape_a_venir);
+            image.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
+                    faite ? R.color.sporteo_vert : R.color.sporteo_gris_desactive)));
+            View trait = vue.findViewById(R.id.trait_etape);
+            trait.setVisibility(etape == StatutCommande.TERMINEE ? View.GONE : View.VISIBLE);
+            trait.setBackgroundColor(ContextCompat.getColor(this,
+                    suivanteFaite ? R.color.sporteo_vert : R.color.sporteo_gris_ligne));
+            TextView texte = vue.findViewById(R.id.texte_etape);
+            texte.setText(etape.libelle);
+            texte.setTextColor(ContextCompat.getColor(this, faite ? R.color.sporteo_navy : R.color.sporteo_gris_texte));
+            zone.addView(vue);
         }
-        // Le même écran sert au client (tutoiement de la charte) et au vendeur (consigne de travail).
-        if (s == StatutCommande.PAYEE) {
-            texte.append(vueVendeur ? "À faire : préparer les articles." : "Prochaine étape : nos vendeurs préparent tes articles.");
-        } else if (s == StatutCommande.PREPAREE) {
-            texte.append(vueVendeur ? "Prête : à remettre au client quand il passe." : "Tes articles t'attendent au magasin.");
-        } else if (s == StatutCommande.EN_ATTENTE) {
-            texte.append(vueVendeur ? "À faire : encaisser le client." : "En attente du paiement.");
+    }
+
+    /** Ce qui va se passer ensuite. Le même écran sert au client (tutoiement de la charte) et au vendeur (consigne). */
+    private static String suite(StatutCommande s, boolean vueVendeur) {
+        switch (s) {
+            case ANNULEE:
+                return "Cette commande a été annulée. Les articles ont été remis en stock.";
+            case PAYEE:
+                return vueVendeur ? "À faire : préparer les articles." : "Prochaine étape : nos vendeurs préparent tes articles.";
+            case PREPAREE:
+                return vueVendeur ? "Prête : à remettre au client quand il passe." : "Tes articles t'attendent au magasin.";
+            case EN_ATTENTE:
+                return vueVendeur ? "À faire : encaisser le client." : "En attente du paiement.";
+            default:
+                return "";
         }
-        return texte.toString().trim();
     }
 
     private MaterialButton bouton(Commande c, StatutCommande suivant) {
@@ -154,14 +179,12 @@ public class CommandeDetailActivity extends EcranSporteo {
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = (int) (8 * getResources().getDisplayMetrics().density);
         b.setLayoutParams(lp);
-        b.setCornerRadius((int) (12 * getResources().getDisplayMetrics().density));
         if (annulation) {
             b.setText("Annuler la commande");
             b.setTextColor(ContextCompat.getColor(this, R.color.sporteo_orange));
             b.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sporteo_orange)));
         } else {
             b.setText("Passer à : " + suivant.libelle);
-            b.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sporteo_orange)));
         }
         b.setOnClickListener(v -> changer(c, suivant));
         return b;
@@ -172,7 +195,7 @@ public class CommandeDetailActivity extends EcranSporteo {
         if (c.statut == StatutCommande.EN_ATTENTE && suivant == StatutCommande.PAYEE) {
             // Encaisser (EF-V-07) : le vendeur choisit le mode de paiement.
             String[] modes = {"Carte bancaire", "Espèces"};
-            new AlertDialog.Builder(this).setTitle("Mode de paiement")
+            new MaterialAlertDialogBuilder(this).setTitle("Mode de paiement")
                     .setItems(modes, (d, i) -> appliquer(suivant, idEmploye,
                             i == 0 ? CommandeDao.PAIEMENT_CB : CommandeDao.PAIEMENT_ESPECES))
                     .show();

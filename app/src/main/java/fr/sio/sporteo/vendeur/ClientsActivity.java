@@ -3,6 +3,8 @@ package fr.sio.sporteo.vendeur;
 import android.content.Intent;
 import android.os.Bundle;
 
+import com.example.groupe3sporteo.R;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,9 +43,9 @@ public class ClientsActivity extends EcranListe {
             for (ClientResume c : clients) {
                 lignes.add(new LigneAffichee(c.nomComplet(), c.email + "\n" + c.nbCommandes + " commande"
                         + (c.nbCommandes > 1 ? "s" : "") + " · dernière : " + Format.date(c.derniereCommande),
-                        Format.prix(c.totalDepense), c));
+                        Format.prix(c.totalDepense), c).avecInitiales(c.nomComplet()));
             }
-            afficherLignes(lignes, "Aucun client trouvé.");
+            afficherLignes(lignes, R.drawable.ic_clients, "Aucun client trouvé.");
         });
     }
 }

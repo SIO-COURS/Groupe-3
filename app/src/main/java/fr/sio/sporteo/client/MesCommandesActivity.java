@@ -3,6 +3,8 @@ package fr.sio.sporteo.client;
 import android.content.Intent;
 import android.os.Bundle;
 
+import com.example.groupe3sporteo.R;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,7 +44,7 @@ public class MesCommandesActivity extends EcranListe {
             for (Commande c : commandes) {
                 lignes.add(Affichage.commande(c, false));
             }
-            afficherLignes(lignes, "Tu n'as pas encore passé de commande.");
+            afficherLignes(lignes, R.drawable.ic_commande, "Tu n'as pas encore passé de commande.");
         });
     }
 }

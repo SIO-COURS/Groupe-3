@@ -22,6 +22,22 @@ public final class RegleStock {
         return quantiteActuelle + mouvement < 0;
     }
 
+    /**
+     * Peut-on avoir « voulu » articles dans le panier ? Une commande se retire dans UN magasin :
+     * « disponible » est donc le plus grand stock trouvé dans un seul magasin.
+     *
+     * @return null si c'est possible, sinon la raison à montrer au client
+     */
+    public static String refusPanier(int disponible, int voulu) {
+        if (disponible <= 0) {
+            return "Rupture de stock : cet article ne peut pas être ajouté au panier";
+        }
+        if (voulu > disponible) {
+            return "Stock insuffisant : " + disponible + " article" + (disponible > 1 ? "s" : "") + " au maximum";
+        }
+        return null;
+    }
+
     /** Taux de rupture en % : part des lignes de stock à zéro. 0 si aucune ligne. */
     public static double tauxRupture(int lignesARupture, int lignesTotal) {
         return lignesTotal == 0 ? 0 : 100.0 * lignesARupture / lignesTotal;

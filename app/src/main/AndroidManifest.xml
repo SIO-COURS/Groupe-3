@@ -31,6 +31,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Connexion des employés : demande en plus leur code vendeur -->
+        <activity android:name="fr.sio.sporteo.auth.ConnexionVendeurActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name="fr.sio.sporteo.auth.InscriptionActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name="fr.sio.sporteo.auth.MotDePasseOublieActivity" android:exported="false"

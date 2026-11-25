@@ -1,16 +1,15 @@
 package fr.sio.sporteo.vendeur;
 
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.Spinner;
-import android.widget.TextView;
-
-import androidx.appcompat.app.AlertDialog;
 
 import com.example.groupe3sporteo.R;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
@@ -89,9 +88,7 @@ public class EditionProduitActivity extends EcranSporteo {
         for (Rubrique r : valeurs) {
             noms.add(r.getNom());
         }
-        ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, noms);
-        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(a);
+        spinner.setAdapter(adapterChoix(noms));
     }
 
     private void afficher(ProduitGestion p) {
@@ -119,14 +116,17 @@ public class EditionProduitActivity extends EcranSporteo {
         }
         int id = idProduit;
         charger(() -> CatalogueDao.listerVariantes(id), variantes -> {
-            ((LinearLayout) findViewById(R.id.zone_variantes)).setVisibility(View.VISIBLE);
-            StringBuilder texte = new StringBuilder();
+            findViewById(R.id.zone_variantes).setVisibility(View.VISIBLE);
+            findViewById(R.id.texte_variantes).setVisibility(variantes.isEmpty() ? View.VISIBLE : View.GONE);
+            ChipGroup zone = findViewById(R.id.liste_variantes);
+            zone.removeAllViews();
             for (Variante v : variantes) {
-                texte.append("• ").append(v.getTaille()).append(" · ").append(v.getCouleur()).append('\n');
+                Chip puce = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
+                puce.setText(v.getTaille() + " · " + v.getCouleur());
+                puce.setCheckable(false);
+                puce.setClickable(false);
+                zone.addView(puce);
             }
-            ((TextView) findViewById(R.id.texte_variantes)).setText(variantes.isEmpty()
-                    ? "Aucune variante : ajoute au moins une taille / couleur pour pouvoir vendre ce produit."
-                    : texte.toString().trim());
         });
     }
 
@@ -138,10 +138,10 @@ public class EditionProduitActivity extends EcranSporteo {
             probleme = "Les catégories ne sont pas encore chargées";
         }
         if (probleme == null && (vente == null || achat == null)) {
-            probleme = "Saisis des prix valides (ex. 49,90)";
+            probleme = "Saisis des prix valides, par exemple 49,90";
         }
         if (probleme == null && achat > vente) {
-            probleme = "Attention : le prix d'achat est supérieur au prix de vente (marge négative)";
+            probleme = "Attention : le prix d'achat est supérieur au prix de vente";
         }
         if (probleme != null) {
             toast(probleme);
@@ -165,20 +165,13 @@ public class EditionProduitActivity extends EcranSporteo {
         if (idProduit == null) {
             return;
         }
-        LinearLayout zone = new LinearLayout(this);
-        zone.setOrientation(LinearLayout.VERTICAL);
-        int marge = (int) (20 * getResources().getDisplayMetrics().density);
-        zone.setPadding(marge, 0, marge, 0);
-        EditText taille = new EditText(this);
-        taille.setHint("Taille (ex. 42, M, Unique)");
-        EditText couleur = new EditText(this);
-        couleur.setHint("Couleur (ex. Noir)");
-        zone.addView(taille);
-        zone.addView(couleur);
+        int saisie = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
+        EditText taille = champ("Taille : 42, M, Unique…", saisie, "");
+        EditText couleur = champ("Couleur : Noir, Bleu…", saisie, "");
         int id = idProduit;
-        new AlertDialog.Builder(this).setTitle("Nouvelle variante")
+        new MaterialAlertDialogBuilder(this).setTitle("Nouvelle variante")
                 .setMessage("Elle sera créée à 0 dans chaque magasin, prête pour un réassort.")
-                .setView(zone)
+                .setView(dansUneFenetre(taille, couleur))
                 .setPositiveButton("Ajouter", (d, w) -> executer(() ->
                                 GestionCatalogueDao.ajouterVariante(id, taille.getText().toString(), couleur.getText().toString()),
                         () -> {

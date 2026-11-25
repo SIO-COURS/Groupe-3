@@ -51,6 +51,7 @@ public class FicheClientActivity extends EcranListe {
                 return;
             }
             View entete = LayoutInflater.from(this).inflate(R.layout.entete_client, zoneHaut, false);
+            ((TextView) entete.findViewById(R.id.texte_initiales)).setText(LigneAffichee.initiales(c.nomComplet()));
             ((TextView) entete.findViewById(R.id.texte_nom)).setText(c.nomComplet());
             ((TextView) entete.findViewById(R.id.texte_coordonnees)).setText(c.email
                     + (c.codePostal == null ? "" : " · " + c.codePostal) + "\nClient depuis le " + Format.date(c.inscription));
@@ -71,7 +72,7 @@ public class FicheClientActivity extends EcranListe {
             for (Commande commande : commandes) {
                 lignes.add(Affichage.commande(commande, false));
             }
-            afficherLignes(lignes, "Ce client n'a pas encore commandé.");
+            afficherLignes(lignes, R.drawable.ic_commande, "Ce client n'a pas encore commandé.");
         });
     }
 }

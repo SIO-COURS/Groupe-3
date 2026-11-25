@@ -5,9 +5,8 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
-
 import com.example.groupe3sporteo.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import fr.sio.sporteo.data.CompteDao;
 import fr.sio.sporteo.metier.Validation;
@@ -48,9 +47,9 @@ public class MotDePasseOublieActivity extends EcranSporteo {
             // Même texte que le compte existe ou non : on ne révèle pas qui est inscrit.
             String texte = "Si un compte existe pour cet email, un code vient de lui être envoyé.";
             if (recu != null) {
-                texte += "\n\n— Simulation de l'email reçu —\nTon code Sporteo : " + recu + "\n(valable 24 h, une seule fois)";
+                texte += "\n\n— Simulation de l'email reçu —\nTon code Sporteo : " + recu + "\nValable 24 h, une seule fois.";
             }
-            new AlertDialog.Builder(this).setTitle("Code envoyé").setMessage(texte)
+            new MaterialAlertDialogBuilder(this).setTitle("Code envoyé").setMessage(texte)
                     .setPositiveButton("OK", null).show();
         });
     }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bouton orange, gris quand il est désactivé (ex. « Ajouter au panier » en rupture) -->
+<!-- Bouton orange, gris quand il est désactivé (ex. « Rupture de stock ») -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="#FFC9CED6" android:state_enabled="false" />
+    <item android:color="@color/sporteo_gris_desactive" android:state_enabled="false" />
     <item android:color="@color/sporteo_orange" />
 </selector>

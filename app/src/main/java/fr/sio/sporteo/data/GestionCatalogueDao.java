@@ -81,7 +81,7 @@ public final class GestionCatalogueDao {
      */
     public static int ajouterVariante(int idProduit, String taille, String couleur) throws SQLException {
         if (taille == null || taille.trim().isEmpty() || couleur == null || couleur.trim().isEmpty()) {
-            throw new SQLException("La taille et la couleur sont obligatoires (« Unique » si une seule taille)");
+            throw new SQLException("La taille et la couleur sont obligatoires");
         }
         return BaseDeDonnees.enTransaction(c -> {
             if (Sql.premier(c, "SELECT 1 FROM VARIANT WHERE ID_PRODUIT = ? AND TAILLE = ? AND COULEUR = ?",

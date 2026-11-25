@@ -45,6 +45,36 @@ public class CompteTest extends BaseDeTest {
     }
 
     @Test
+    public void unVendeurEntreAvecSonCode() throws Exception {
+        Utilisateur sophie = CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", "VD4827");
+        assertNotNull(sophie);
+        assertEquals(Role.VENDEUR, sophie.role);
+        assertNotNull("minuscules, espaces et tiret acceptés",
+                CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", " vd-4827 "));
+    }
+
+    @Test
+    public void sansLeBonCodeUnVendeurNEntrePas() throws Exception {
+        assertNull("code faux", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", "VD0000"));
+        assertNull("code vide", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", ""));
+        assertNull("code d'un collègue", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", "VD3916"));
+        assertNull("mot de passe faux", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "mauvais", "VD4827"));
+    }
+
+    @Test
+    public void unClientNEntreJamaisDansLEspaceVendeur() throws Exception {
+        assertNull(CompteDao.connecterVendeur("emma.leroy@example.com", "password", ""));
+        assertNull("même avec le code d'un vendeur",
+                CompteDao.connecterVendeur("emma.leroy@example.com", "password", "VD4827"));
+    }
+
+    @Test
+    public void chaqueEmployeAUnCode() throws Exception {
+        assertEquals(Integer.valueOf(0), Sql.premier("SELECT COUNT(*) FROM EMPLOYE WHERE CODE_VENDEUR IS NULL",
+                rs -> rs.getInt(1)));
+    }
+
+    @Test
     public void lesMotsDePasseSontHachesEtJamaisEnClair() {
         String empreinte = CompteDao.hacher("Sporteo2026");
         assertFalse(empreinte.contains("Sporteo2026"));
@@ -67,8 +97,10 @@ public class CompteTest extends BaseDeTest {
 
     @Test
     public void leCodeValableNeSertQuUneFois() throws Exception {
-        // jeu_test_mission1.sql : Léa a le code 222222, valable 24 h.
+        // Léa reçoit le code 222222, valable 24 h (remis ici : celui du jeu de test expire un jour après l'import).
         enTransactionAnnulee(c -> {
+            Sql.executer(c, "UPDATE UTILISATEUR SET TOKEN_RESET_MDP = '222222',"
+                    + " EXPIRATION_TOKEN = NOW() + INTERVAL 1 DAY WHERE EMAIL_UTILISATEUR = 'lea.simon@example.com'");
             String nouveau = CompteDao.hacher("NouveauMdp2026");
             assertTrue(CompteDao.reinitialiserMotDePasse(c, "lea.simon@example.com", "222222", nouveau));
             assertFalse("le code est effacé après usage",

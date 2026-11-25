@@ -2,15 +2,16 @@ package fr.sio.sporteo.vendeur;
 
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
-
 import com.example.groupe3sporteo.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.List;
 
@@ -19,6 +20,8 @@ import fr.sio.sporteo.metier.Format;
 import fr.sio.sporteo.model.LigneStock;
 import fr.sio.sporteo.model.MouvementStock;
 import fr.sio.sporteo.ui.EcranSporteo;
+import fr.sio.sporteo.ui.LigneAffichee;
+import fr.sio.sporteo.ui.ListeAdapter;
 
 /**
  * Ajuster le stock d'une variante (Mission 3 : EF-V-03) avec 3 types de mouvement :
@@ -76,15 +79,16 @@ public class AjustementStockActivity extends EcranSporteo {
 
     /** Le texte d'aide du champ change selon le type choisi, pour éviter les erreurs de saisie. */
     private void majIndice() {
+        TextInputLayout zone = findViewById(R.id.zone_valeur);
         switch (type()) {
             case REASSORT:
-                valeur.setHint("Nombre d'articles reçus (ex. 5)");
+                zone.setHint("Nombre d'articles reçus");
                 break;
             case INVENTAIRE:
-                valeur.setHint("Quantité comptée en rayon (ex. 3)");
+                zone.setHint("Quantité comptée en rayon");
                 break;
             default:
-                valeur.setHint("Variation : -2 pour 2 articles en moins, +1 pour 1 en plus");
+                zone.setHint("Variation : -2 ou +1 par exemple");
                 break;
         }
     }
@@ -101,9 +105,12 @@ public class AjustementStockActivity extends EcranSporteo {
                     }
                     ((TextView) findViewById(R.id.texte_nom)).setText(ligne.nomProduit);
                     ((TextView) findViewById(R.id.texte_variante)).setText(ligne.taille + " · " + ligne.couleur);
-                    ((TextView) findViewById(R.id.texte_quantite)).setText(ligne.quantite + " en stock");
-                    ((TextView) findViewById(R.id.texte_seuil)).setText("Seuil d'alerte : " + ligne.seuilAlerte
-                            + (ligne.enRupture() ? " · RUPTURE" : ligne.enTension() ? " · bientôt en rupture" : ""));
+                    ((TextView) findViewById(R.id.texte_quantite)).setText(String.valueOf(ligne.quantite));
+                    TextView seuil = findViewById(R.id.texte_seuil);
+                    seuil.setText((ligne.enRupture() ? "Rupture" : ligne.enTension() ? "Bientôt en rupture" : "Stock correct")
+                            + " · seuil " + ligne.seuilAlerte);
+                    ListeAdapter.colorer(seuil, ligne.enRupture() ? LigneAffichee.Pastille.ORANGE
+                            : ligne.enTension() ? LigneAffichee.Pastille.ORANGE_PALE : LigneAffichee.Pastille.VERT);
                     afficherHistorique(mouvements);
                 });
     }
@@ -112,23 +119,27 @@ public class AjustementStockActivity extends EcranSporteo {
         LinearLayout zone = findViewById(R.id.zone_historique);
         zone.removeAllViews();
         if (mouvements.isEmpty()) {
-            zone.addView(texte("Aucun mouvement enregistré."));
+            ajouterLigne(zone, new LigneAffichee("Aucun mouvement", "L'historique se remplira ici.", null, null)
+                    .avecIcone(R.drawable.ic_horloge, R.color.sporteo_gris_texte, R.color.sporteo_gris_ligne));
         }
         for (MouvementStock m : mouvements) {
-            String quand = Format.dateHeure(m.date);
-            String qui = m.employe == null ? "automatique" : m.employe;
-            String note = m.commentaire == null ? "" : " — " + m.commentaire;
-            zone.addView(texte(quand + " · " + m.type.toLowerCase() + " " + (m.quantite > 0 ? "+" : "")
-                    + m.quantite + " · " + qui + note));
+            boolean entree = m.quantite > 0;
+            String type = m.type.charAt(0) + m.type.substring(1).toLowerCase();
+            LigneAffichee l = new LigneAffichee(type, Format.dateHeure(m.date) + "\n"
+                    + (m.employe == null ? "Automatique" : m.employe) + (m.commentaire == null ? "" : "\n" + m.commentaire),
+                    (entree ? "+" : "") + m.quantite, m);
+            l.droiteNeutre = entree;
+            ajouterLigne(zone, entree
+                    ? l.avecIcone(R.drawable.ic_plus, R.color.univers_randonnee_1, R.color.sporteo_vert_pale)
+                    : l.avecIcone(R.drawable.ic_moins, R.color.sporteo_orange, R.color.sporteo_orange_pale));
         }
     }
 
-    private TextView texte(String contenu) {
-        TextView t = new TextView(this);
-        t.setText(contenu);
-        t.setTextAppearance(R.style.Sporteo_Texte_Secondaire);
-        t.setPadding(0, 6, 0, 6);
-        return t;
+    private void ajouterLigne(LinearLayout zone, LigneAffichee l) {
+        View vue = LayoutInflater.from(this).inflate(R.layout.item_ligne, zone, false);
+        ListeAdapter.remplir(vue, l);
+        vue.setClickable(false);
+        zone.addView(vue);
     }
 
     private void valider() {
@@ -157,12 +168,10 @@ public class AjustementStockActivity extends EcranSporteo {
         if (ligne == null) {
             return;
         }
-        EditText champ = new EditText(this);
-        champ.setInputType(InputType.TYPE_CLASS_NUMBER);
-        champ.setText(String.valueOf(ligne.seuilAlerte));
-        new AlertDialog.Builder(this).setTitle("Seuil d'alerte")
+        EditText champ = champ("Seuil", InputType.TYPE_CLASS_NUMBER, String.valueOf(ligne.seuilAlerte));
+        new MaterialAlertDialogBuilder(this).setTitle("Seuil d'alerte")
                 .setMessage("Une alerte s'affiche quand il reste ce nombre d'articles ou moins.")
-                .setView(champ)
+                .setView(dansUneFenetre(champ))
                 .setPositiveButton("Enregistrer", (d, w) -> {
                     int seuil;
                     try {

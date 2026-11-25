@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Barre de titre des écrans secondaires : fond blanc, titre navy, flèche retour (charte : fond clair). -->
+<!-- Barre de titre des écrans secondaires : fond clair, titre navy, flèche retour (charte : fond clair). -->
 <com.google.android.material.appbar.MaterialToolbar xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/barre"

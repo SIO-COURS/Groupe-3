@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Thème AppCompat (Material 3) obligatoire pour AppCompatActivity, aux couleurs de la charte Sporteo -->
-    <style name="Theme.Groupe3Sporteo" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Thème AppCompat (Material 3) obligatoire pour AppCompatActivity, aux couleurs de la charte Sporteo.
+         La base est partagée avec le mode sombre (values-night) : la charte Sporteo est claire. -->
+    <style name="Base.Theme.Groupe3Sporteo" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/sporteo_bleu</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/sporteo_orange</item>
@@ -9,19 +10,45 @@
         <item name="colorTertiary">@color/sporteo_turquoise</item>
         <item name="colorError">@color/sporteo_orange</item>
         <item name="android:colorBackground">@color/sporteo_fond</item>
+        <item name="android:windowBackground">@color/sporteo_fond</item>
         <item name="colorOnBackground">@color/sporteo_navy</item>
         <item name="colorOnSurface">@color/sporteo_navy</item>
+        <item name="colorOnSurfaceVariant">@color/sporteo_gris_texte</item>
         <!-- Couleurs « secondaires » de Material, sinon violettes par défaut : on les cale sur la charte -->
-        <item name="colorPrimaryContainer">@color/sporteo_gris_ligne</item>
+        <item name="colorPrimaryContainer">@color/sporteo_bleu_pale</item>
         <item name="colorOnPrimaryContainer">@color/sporteo_navy</item>
-        <item name="colorSecondaryContainer">@color/white</item>
+        <item name="colorSecondaryContainer">@color/sporteo_bleu_pale</item>
         <item name="colorOnSecondaryContainer">@color/sporteo_navy</item>
+        <item name="colorTertiaryContainer">@color/sporteo_turquoise_pale</item>
+        <item name="colorOnTertiaryContainer">@color/sporteo_navy</item>
         <item name="colorPrimaryInverse">@color/sporteo_turquoise</item>
         <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainer">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/white</item>
         <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainerHighest">@color/sporteo_gris_ligne</item>
         <item name="colorOutline">@color/sporteo_gris_texte</item>
+        <item name="colorOutlineVariant">@color/sporteo_gris_ligne</item>
         <!-- Pas de voile bleuté sur les cartes et barres en relief : fonds blancs, comme la charte -->
         <item name="elevationOverlayEnabled">false</item>
+
+        <!-- Barres du système : transparentes en haut, blanches en bas, icônes foncées -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowAnimationStyle">@style/Sporteo.Transitions</item>
+
+        <!-- Apparence par défaut des composants : une seule fois ici, tous les écrans en profitent -->
+        <item name="materialButtonStyle">@style/Sporteo.Bouton</item>
+        <item name="materialButtonOutlinedStyle">@style/Sporteo.Bouton.Secondaire</item>
+        <item name="editTextStyle">@style/Sporteo.Champ</item>
+        <item name="textInputStyle">@style/Sporteo.ChampTexte</item>
+        <item name="spinnerStyle">@style/Sporteo.ListeDeroulante</item>
+        <item name="chipStyle">@style/Sporteo.Puce</item>
+        <item name="materialAlertDialogTheme">@style/Sporteo.Dialogue</item>
+        <item name="bottomSheetDialogTheme">@style/Sporteo.FeuilleBas</item>
+        <item name="snackbarStyle">@style/Sporteo.Message</item>
+
         <!-- Police Poppins partout (charte, Annexe 1) : res/font/poppins.xml + res/values/typographie.xml -->
         <item name="android:fontFamily">@font/poppins</item>
         <item name="fontFamily">@font/poppins</item>
@@ -41,4 +68,6 @@
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Sporteo.LabelMedium</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.Sporteo.LabelSmall</item>
     </style>
+
+    <style name="Theme.Groupe3Sporteo" parent="Base.Theme.Groupe3Sporteo" />
 </resources>

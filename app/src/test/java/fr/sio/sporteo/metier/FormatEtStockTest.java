@@ -2,6 +2,7 @@ package fr.sio.sporteo.metier;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -58,6 +59,14 @@ public class FormatEtStockTest {
         assertTrue(tension.enTension());
         assertFalse(tension.enRupture());
         assertFalse(ok.enTension());
+    }
+
+    @Test
+    public void lePanierRefuseLesRupturesEtLesQuantitesTropGrandes() {
+        assertNull("il en reste assez", RegleStock.refusPanier(3, 3));
+        assertTrue(RegleStock.refusPanier(0, 1).startsWith("Rupture de stock"));
+        assertEquals("Stock insuffisant : 1 article au maximum", RegleStock.refusPanier(1, 2));
+        assertEquals("Stock insuffisant : 3 articles au maximum", RegleStock.refusPanier(3, 4));
     }
 
     @Test
