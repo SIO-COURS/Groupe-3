@@ -260,29 +260,34 @@ Scripts dans `app/Script bdd/`, à importer **dans cet ordre** :
 | 1 | `sporteo_mlr1.sql` | structure complète (MLR de l'équipe, 17 tables) + jeu de test ; crée le compte MySQL `sporteo_app` |
 | 2 | `jeu_test_mission1.sql` | comptes complémentaires (codes de mot de passe oublié valide et expiré) |
 | 3 | `compte_admin.sql` | compte administrateur **root / root** (rôle direction) |
-| 4 | `code_vendeur.sql` | colonne `EMPLOYE.CODE_VENDEUR` et code de chaque employé (à lancer avec le compte `root` de MySQL) |
+| 4 | `code_vendeur.sql` | colonne `EMPLOYE.CODE_VENDEUR`, vide (à lancer avec le compte `root` de MySQL) |
+| 4 bis | `codes_vendeur.local.sql` | **codes vendeur des comptes de test. Fichier non versionné** (`.gitignore`) : il reste sur le PC et se transmet au groupe en main propre |
 | 5 | `historique_ventes.sql` | ~1 an de ventes pour les tableaux de bord (dates relatives au jour de l'import), 5 clients de plus ; **ne touche pas au stock** |
 | 6 *(facultatif)* | `catalogue_enrichi.sql` | 35 produits de plus avec leur stock ; **fausse les chiffres de la démo Mission 3**, à ne pas importer pour une review |
 
-Base déjà créée avant l'arrivée du code vendeur : pas besoin de tout effacer, il suffit de lancer le script 4.
+Docker importe les scripts 4 et 4 bis tout seul. Base déjà créée : pas besoin de tout effacer, il suffit de les lancer.
 
 ```powershell
 docker exec sporteo-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < /sql-sporteo/code_vendeur.sql'
+docker exec sporteo-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < /sql-sporteo/codes_vendeur.local.sql'
 ```
 
 ### Comptes de test
 
-| Identifiant | Mot de passe | Code vendeur | Rôle | Magasin |
-|---|---|---|---|---|
-| `emma.leroy@example.com` | `password` | – | cliente | – |
-| `sophie.bernard@sporteo.test` | `password` | `VD4827` | vendeuse | Paris |
-| `lucas.petit@sporteo.test` | `password` | `VD3916` | vendeur | Lyon |
-| `paul.durand@sporteo.test` | `password` | `RM2604` | responsable | Paris |
-| `nina.garcia@sporteo.test` | `password` | `RM7158` | responsable | Lyon |
-| `claire.martin@sporteo.test` | `password` | `DR1093` | direction | tous, au choix |
-| `root` | `root` | `DR9001` | direction (admin) | tous, au choix |
+| Identifiant | Mot de passe | Rôle | Magasin |
+|---|---|---|---|
+| `emma.leroy@example.com` | `password` | cliente | – |
+| `sophie.bernard@sporteo.test` | `password` | vendeuse | Paris |
+| `lucas.petit@sporteo.test` | `password` | vendeur | Lyon |
+| `paul.durand@sporteo.test` | `password` | responsable | Paris |
+| `nina.garcia@sporteo.test` | `password` | responsable | Lyon |
+| `claire.martin@sporteo.test` | `password` | direction | tous, au choix |
+| `root` | `root` | direction (admin) | tous, au choix |
 
-Client : bouton **« Se connecter »**. Tous les autres : bouton **« Se connecter en tant que vendeur »**.
+Client : bouton **« Se connecter »**. Tous les autres : bouton **« Se connecter en tant que vendeur »**, avec en plus
+leur **code vendeur**. Les codes ne sont pas écrits ici : ils sont dans `app/Script bdd/codes_vendeur.local.sql`,
+fichier gardé sur le PC et ignoré par Git. Pour donner un code à un employé, dans phpMyAdmin :
+`UPDATE EMPLOYE SET CODE_VENDEUR = 'XX1234' WHERE ID_UTILISATEUR = …;`
 
 Codes de mot de passe oublié du jeu de test : `lea.simon@example.com` → **222222** (valable), `hugo.moreau@example.com` → **111111** (expiré).
 
@@ -394,7 +399,7 @@ modifient des données le font dans une transaction **annulée à la fin** : la 
 | Run Light, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
 | Raquette Pure Drive, 4 fois « Ajouter au panier » | le 4e ajout est refusé : 3 au maximum |
 | Sophie sur « Se connecter » | refusé : passer par « Se connecter en tant que vendeur » |
-| Sophie, code `VD0000` puis `VD4827` | refusé, puis accès à l'espace vendeur |
+| Sophie, un code faux puis son code | refusé, puis accès à l'espace vendeur |
 | Sophie : Stock | 17 lignes dont 5 en tension |
 | Sophie : réassort +5 sur Run Light 42 Bleu | la rupture disparaît, la fiche client affiche 5 à Paris |
 | Retirer plus que le stock | « Stock insuffisant », stock inchangé |

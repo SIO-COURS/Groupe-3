@@ -90,7 +90,7 @@ public final class CompteDao {
         }
     }
 
-    /** « vd 4827 » ou « VD-4827 » -> « VD4827 ». */
+    /** « xx 1234 » ou « XX-1234 » -> « XX1234 ». */
     public static String normaliserCode(String code) {
         return code == null ? "" : code.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
     }

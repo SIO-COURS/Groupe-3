@@ -5,8 +5,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 import org.junit.Test;
+
+import java.sql.SQLException;
 
 import fr.sio.sporteo.model.Role;
 import fr.sio.sporteo.model.Utilisateur;
@@ -44,32 +47,48 @@ public class CompteTest extends BaseDeTest {
         assertEquals(Integer.valueOf(LYON), lucas.idMagasin);
     }
 
+    /**
+     * Le code vendeur d'un employé, lu en base. Les codes ne sont écrits nulle part dans le code source :
+     * ils viennent de codes_vendeur.local.sql (non versionné). Sans ce fichier, ces tests sont ignorés.
+     */
+    private static String codeDe(String email) throws SQLException {
+        String code = Sql.premier("SELECT e.CODE_VENDEUR FROM EMPLOYE e JOIN UTILISATEUR u"
+                + " ON u.ID_UTILISATEUR = e.ID_UTILISATEUR WHERE u.EMAIL_UTILISATEUR = ?", rs -> rs.getString(1), email);
+        assumeTrue("Codes vendeur absents : importer app/Script bdd/codes_vendeur.local.sql", code != null);
+        return code;
+    }
+
     @Test
     public void unVendeurEntreAvecSonCode() throws Exception {
-        Utilisateur sophie = CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", "VD4827");
+        String code = codeDe("sophie.bernard@sporteo.test");
+        Utilisateur sophie = CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", code);
         assertNotNull(sophie);
         assertEquals(Role.VENDEUR, sophie.role);
+        String tapeAutrement = " " + code.substring(0, 2).toLowerCase() + "-" + code.substring(2) + " ";
         assertNotNull("minuscules, espaces et tiret acceptés",
-                CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", " vd-4827 "));
+                CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", tapeAutrement));
     }
 
     @Test
     public void sansLeBonCodeUnVendeurNEntrePas() throws Exception {
-        assertNull("code faux", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", "VD0000"));
+        String code = codeDe("sophie.bernard@sporteo.test");
+        assertNull("code faux", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", "XX0000"));
         assertNull("code vide", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", ""));
-        assertNull("code d'un collègue", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password", "VD3916"));
-        assertNull("mot de passe faux", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "mauvais", "VD4827"));
+        assertNull("code d'un collègue", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "password",
+                codeDe("lucas.petit@sporteo.test")));
+        assertNull("mot de passe faux", CompteDao.connecterVendeur("sophie.bernard@sporteo.test", "mauvais", code));
     }
 
     @Test
     public void unClientNEntreJamaisDansLEspaceVendeur() throws Exception {
         assertNull(CompteDao.connecterVendeur("emma.leroy@example.com", "password", ""));
-        assertNull("même avec le code d'un vendeur",
-                CompteDao.connecterVendeur("emma.leroy@example.com", "password", "VD4827"));
+        assertNull("même avec le code d'un vendeur", CompteDao.connecterVendeur("emma.leroy@example.com",
+                "password", codeDe("sophie.bernard@sporteo.test")));
     }
 
     @Test
     public void chaqueEmployeAUnCode() throws Exception {
+        codeDe("sophie.bernard@sporteo.test");   // ignoré si les codes ne sont pas importés
         assertEquals(Integer.valueOf(0), Sql.premier("SELECT COUNT(*) FROM EMPLOYE WHERE CODE_VENDEUR IS NULL",
                 rs -> rs.getInt(1)));
     }

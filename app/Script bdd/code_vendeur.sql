@@ -4,6 +4,7 @@
 --
 --  Pour entrer dans l'espace vendeur, un employé donne son email, son mot de passe
 --  ET son code vendeur. Un client n'a pas de code : il ne peut donc pas y entrer.
+--  Ce script crée seulement la colonne. Les codes : codes_vendeur.local.sql (non versionné).
 --  Le script demande le droit ALTER : le lancer avec le compte root de MySQL.
 -- =============================================================================
 
@@ -24,22 +25,10 @@ EXECUTE requete;
 DEALLOCATE PREPARE requete;
 
 -- -----------------------------------------------------------------------------
---  Codes des employés du jeu de test (VD = vendeur, RM = responsable, DR = direction)
+--  Les codes eux-mêmes ne sont PAS ici : ce fichier part sur GitHub.
+--  Ils sont dans codes_vendeur.local.sql, ignoré par Git et gardé sur le PC.
+--  Tant qu'un employé n'a pas de code, il ne peut pas entrer dans l'espace vendeur.
 -- -----------------------------------------------------------------------------
-UPDATE EMPLOYE e
-JOIN UTILISATEUR u ON u.ID_UTILISATEUR = e.ID_UTILISATEUR
-SET e.CODE_VENDEUR = CASE u.EMAIL_UTILISATEUR
-    WHEN 'sophie.bernard@sporteo.test' THEN 'VD4827'
-    WHEN 'lucas.petit@sporteo.test'    THEN 'VD3916'
-    WHEN 'paul.durand@sporteo.test'    THEN 'RM2604'
-    WHEN 'nina.garcia@sporteo.test'    THEN 'RM7158'
-    WHEN 'claire.martin@sporteo.test'  THEN 'DR1093'
-    WHEN 'root'                        THEN 'DR9001'
-    ELSE e.CODE_VENDEUR
-END;
-
--- Un employé ajouté à la main reçoit un code construit avec son numéro.
-UPDATE EMPLOYE SET CODE_VENDEUR = CONCAT('VD', 10000 + ID_UTILISATEUR) WHERE CODE_VENDEUR IS NULL;
 
 -- -----------------------------------------------------------------------------
 --  Libellés de l'historique du stock : plus de parenthèses à l'écran
