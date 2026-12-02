@@ -51,7 +51,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:layout_marginBottom="4dp"
-                        android:text="Catégorie" />
+                        android:text="Rayon : sport › catégorie › sous-catégorie" />
 
                     <Spinner
                         android:id="@+id/choix_categorie"
@@ -83,7 +83,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:hint="Prix de vente TTC *"
+                            android:hint="Prix de vente HT *"
                             app:suffixText="€">
 
                             <com.google.android.material.textfield.TextInputEditText
@@ -103,7 +103,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:hint="Prix d'achat *"
+                            android:hint="Prix d'achat HT *"
                             app:suffixText="€">
 
                             <com.google.android.material.textfield.TextInputEditText
@@ -114,6 +114,67 @@
                                 android:inputType="numberDecimal" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
+
+                    <!-- TVA : le prix TTC payé par le client est calculé, jamais saisi -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Sporteo.Texte.Secondaire"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            android:text="TVA" />
+
+                        <Spinner
+                            android:id="@+id/choix_tva"
+                            android:layout_width="0dp"
+                            android:layout_height="52dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/texte_prix_calcule"
+                        style="@style/Sporteo.Texte.Normal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/fond_icone"
+                        android:backgroundTint="@color/sporteo_bleu_pale"
+                        android:padding="12dp"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        style="@style/Sporteo.Texte.Secondaire"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="4dp"
+                        android:text="Pour qui ?" />
+
+                    <Spinner
+                        android:id="@+id/choix_public"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Sporteo.ChampTexte"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Adresse de la photo (https://…)"
+                        app:helperText="Photo libre de droits, par exemple sur Wikimedia Commons">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/champ_image"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
+                            android:inputType="textUri" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Sporteo.ChampTexte"

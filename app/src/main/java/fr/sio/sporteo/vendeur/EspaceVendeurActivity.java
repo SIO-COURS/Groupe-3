@@ -20,6 +20,7 @@ import java.util.List;
 
 import fr.sio.sporteo.CatalogueActivity;
 import fr.sio.sporteo.auth.Connexion;
+import fr.sio.sporteo.client.ProfilActivity;
 import fr.sio.sporteo.data.StockDao;
 import fr.sio.sporteo.direction.TableauDeBordActivity;
 import fr.sio.sporteo.metier.Session;
@@ -65,16 +66,16 @@ public class EspaceVendeurActivity extends EcranSporteo {
                 R.color.univers_cyclisme_1, R.color.sporteo_turquoise_pale, CommandesMagasinActivity.class);
         tuile(tuiles, "Clients", "Fiches et historique", R.drawable.ic_clients,
                 R.color.sporteo_navy, R.color.sporteo_navy_pale, ClientsActivity.class);
-        if (u.role.peutGererCatalogue()) {
-            tuile(tuiles, "Catalogue", "Produits, prix, variantes", R.drawable.ic_rayons,
-                    R.color.univers_randonnee_1, R.color.sporteo_vert_pale, GestionCatalogueActivity.class);
-        }
+        tuile(tuiles, "Catalogue", u.role.peutGererCatalogue() ? "Produits, prix HT, TVA" : "Produits et prix, filtres",
+                R.drawable.ic_rayons, R.color.univers_randonnee_1, R.color.sporteo_vert_pale, GestionCatalogueActivity.class);
         if (u.role.peutVoirTableauDeBord()) {
             tuile(tuiles, "Tableau de bord", "Ventes, marge, stocks", R.drawable.ic_graphique,
                     R.color.sporteo_orange, R.color.sporteo_orange_pale, TableauDeBordActivity.class);
         }
         tuile(tuiles, "Vitrine client", "Voir le catalogue comme un client", R.drawable.ic_boutique,
                 R.color.sporteo_bleu, R.color.sporteo_bleu_pale, CatalogueActivity.class);
+        tuile(tuiles, "Mon compte", "Mes informations, mot de passe", R.drawable.ic_nav_compte,
+                R.color.sporteo_navy, R.color.sporteo_navy_pale, ProfilActivity.class);
 
         if (u.role.choisitSonMagasin()) {
             installerChoixMagasin();
@@ -107,7 +108,8 @@ public class EspaceVendeurActivity extends EcranSporteo {
         image.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, fond)));
         vue.setOnClickListener(v -> {
             if (Session.magasinActif() == null && ecran != CatalogueActivity.class && ecran != TableauDeBordActivity.class
-                    && ecran != GestionCatalogueActivity.class && ecran != ClientsActivity.class) {
+                    && ecran != GestionCatalogueActivity.class && ecran != ClientsActivity.class
+                    && ecran != ProfilActivity.class) {
                 toast("Choisis d'abord un magasin");
                 return;
             }

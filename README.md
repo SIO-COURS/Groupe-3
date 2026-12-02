@@ -48,18 +48,37 @@ charges, charte graphique, logo, maquettes des indicateurs.
 
 ## 2. Ce que fait l'application
 
+<p align="center"><img src="docs/images/captures_client.jpg" alt="Écrans client : accueil, catégories, sous-catégories, filtres, fiche produit, inscription, retour à la connexion, mon magasin" width="760"><br>
+<i>Espace client : accueil, catégories en photos, sous-catégories, filtres, fiche produit (prix TTC, HT et TVA),
+création de compte confirmée puis retour à la connexion, choix du magasin.</i></p>
+
 ### Parcours client
 
 1. **Connexion** ou **« Continuer sans compte »** (un visiteur peut tout parcourir).
-2. **Catalogue** : bannière, cartes des 7 univers, produits les mieux notés, puis les catégories et les produits.
-3. **Recherche** par nom et **filtres** (bouton à droite de la recherche) : marque, prix maximum, taille, couleur,
-   « disponible uniquement ».
-4. **Fiche produit** : prix, description, choix taille puis couleur (seules les combinaisons qui existent),
-   **disponibilité par magasin relue en base**, avis clients, bouton ♡ « envie ».
-5. **Panier** : quantités modifiables, choix du magasin de retrait, disponibilité de chaque article dans ce magasin.
-   **Un article en rupture de stock ne peut pas y entrer** (voir ci-dessous).
-6. **Paiement simulé** par carte, puis **suivi** : Payée → Préparée → Remise au client.
-7. **Mon compte** : mes commandes, mes envies, mon profil, changer de mot de passe, **supprimer mon compte** (RGPD).
+2. **Accueil** façon grande enseigne de sport : carte « Ton magasin » (horaires, bouton Changer), les 7 sports
+   en photo, les produits les mieux notés et les nouveautés.
+3. **Catalogue en 3 niveaux** : sport (univers) → catégorie → **sous-catégorie** (ex. *Cyclisme › Casques ›
+   Casques VTT*), soit 7 univers, 26 catégories, 84 sous-catégories, **349 produits avec photo**.
+4. **Recherche** sur plusieurs mots à la fois (« casque vtt », « running femme ») dans le nom, la marque, le public
+   et les rayons, avec la liste des rayons trouvés.
+5. **Filtres précis** (bouton à droite de la recherche, avec le nombre de filtres actifs) : **prix mini et maxi**
+   (curseur), public (homme, femme, enfant, mixte), marque, taille, couleur, note minimum, « en stock »,
+   « dispo dans mon magasin ». Seules les valeurs qui existent dans le rayon sont proposées.
+   **Tri** : pertinence, prix croissant, prix décroissant, mieux notés, nouveautés.
+6. **Fiche produit** : grande photo (avec son auteur et sa licence), rayon complet et référence, **prix TTC
+   détaillé en HT + TVA**, choix taille puis couleur (seules les combinaisons qui existent),
+   **disponibilité par magasin relue en base** (« Ton magasin » en premier), avis clients, bouton ♡ « envie ».
+7. **Panier** : photos, quantités modifiables, **magasin préféré proposé d'office** pour le retrait, disponibilité de
+   chaque article dans ce magasin. **Un article en rupture de stock ne peut pas y entrer** (voir ci-dessous).
+8. **Paiement simulé** par carte, puis **suivi** : Payée → Préparée → Remise au client. Le détail affiche
+   « dont X € HT + Y € de TVA ».
+9. **Création de compte en 3 temps** (sécurité) : le formulaire (téléphone, adresse, date de naissance,
+   **magasin préféré** proposé selon le code postal), une **fenêtre de confirmation** qui récapitule, puis
+   **retour à l'écran de connexion** avec un message « Ton compte est créé (n° client 000007) » et l'email
+   prérempli. **Pas de connexion automatique** : il faut saisir son mot de passe.
+10. **Mon compte** : numéro client, mes commandes, mes envies, **mon magasin** (distance de chaque magasin),
+    **mes informations** complètes (nom, téléphone, date de naissance, adresse, email, mot de passe),
+    **supprimer mon compte** (RGPD).
 
 #### Rupture de stock : ce que voit le client
 
@@ -77,15 +96,24 @@ regarde la fiche, l'ajout est refusé.
 Depuis l'écran de connexion : **« Se connecter en tant que vendeur »**, puis email, mot de passe et **code vendeur**
 (un champ que seuls les employés ont). Le formulaire client refuse les comptes vendeur, et inversement.
 
+**Chaque vendeur est rattaché à son magasin** et ne voit que lui : son stock, ses commandes, ses clients (ceux qui l'ont
+choisi comme magasin) et uniquement les achats faits chez lui. Seule la direction choisit
+le magasin consulté.
+
+<p align="center"><img src="docs/images/captures_vendeur.jpg" alt="Écrans vendeur : accueil, stock, commandes, fiche client, catalogue, pilotage" width="760"><br>
+<i>Espace vendeur : accueil avec l'alerte de stock, stock en tension, commandes rangées par jour, fiche client par
+numéro, catalogue HT / TVA, pilotage.</i></p>
+
 | Écran | Ce qu'on y fait |
 |---|---|
 | Accueil | tuiles selon le rôle + **alerte automatique** « X produits en tension » |
-| Stock du magasin | toutes les lignes du magasin, pastilles *Rupture* / *Bientôt en rupture*, filtre, recherche |
+| Stock du magasin | pensé pour ~100 lignes en tension : **puces En tension / En rupture / Tout avec leur nombre**, puces par sport, recherche (nom, référence, taille, couleur), tri **plus urgent d'abord**, par rayon (avec intertitres) ou par nom, photo, rayon et **quantité conseillée à commander** sur chaque ligne |
 | Ajuster le stock | **réassort** (+n), **inventaire** (quantité comptée), **correction** (±n avec commentaire), historique |
-| Nouvelle vente | client (ou client de passage), articles avec le stock du magasin, encaissement **CB ou espèces** |
-| Commandes | toutes les commandes du magasin, filtre par statut, passage à l'étape suivante, annulation (remise en stock) |
-| Clients | recherche, fiche avec habitudes d'achat (nb de commandes, total, panier moyen, envies) et historique |
-| Gérer le catalogue | *responsable et direction* : créer / modifier un produit, prix d'achat et de vente, retirer de la vente, ajouter des tailles/couleurs |
+| Nouvelle vente | client cherché par **n° client**, nom, email ou téléphone (ou client de passage), articles avec le stock du magasin, encaissement **CB ou espèces** |
+| Commandes | commandes **de son magasin**, puce « À traiter », filtre par statut, recherche par n° de commande ou de client, **ordre chronologique** (plus récentes ou plus anciennes d'abord) avec un **intertitre par jour** ; **pas de montant affiché**, seulement le nombre d'articles |
+| Clients | clients **de son magasin**, identifiés par leur **numéro client** (000004), téléphone ; fiche sans montants : coordonnées, magasin préféré, nombre de commandes ici, envies, historique |
+| Catalogue | *tous les employés* : consultation filtrée par sport, statut (en vente, retirés) et recherche, prix **HT + TVA = TTC** ; *responsable et direction* : créer / modifier un produit (prix de vente HT, taux de TVA, prix d'achat, marge calculée en direct, public, **adresse web de la photo**), retirer de la vente, ajouter des tailles/couleurs |
+| Mon compte | ses informations, son mot de passe |
 | Tableau de bord | *responsable (son magasin) et direction (tous ou un au choix)* |
 
 ### Tableau de bord (direction)
@@ -94,10 +122,35 @@ Depuis l'écran de connexion : **« Se connecter en tant que vendeur »**, puis 
 <i>Maquette fournie par le client (Annexe 4), reproduite dans l'application.</i></p>
 
 - Période : aujourd'hui, 7 derniers jours, ce mois-ci, cette année ; filtre par magasin (direction).
-- 8 indicateurs avec évolution par rapport à la période précédente : chiffre d'affaires, panier moyen,
-  commandes, taux de rupture, marge, clients actifs, clients fidèles, nouveaux clients.
+- 8 indicateurs : chiffre d'affaires, panier moyen, commandes, taux de rupture, marge, clients actifs,
+  clients fidèles, nouveaux clients.
+- **Chiffres cohérents** : chiffre d'affaires, panier moyen et marge sont **hors taxes** (la TVA n'est pas à
+  l'enseigne), la marge vaut prix de vente HT − prix d'achat HT, et chaque évolution compare **à date** :
+  le 2 décembre à 15 h, « ce mois-ci » est comparé au 1er–2 novembre à 15 h, pas au mois de novembre entier.
 - Graphiques : évolution du CA, CA par univers (anneau), rentabilité CA / marge par univers,
   meilleures ventes, CA par magasin, santé des stocks, produits « qui dorment en rayon ».
+
+### Retours de la review (décembre 2026)
+
+| Retour | Ce qui a été fait |
+|---|---|
+| Un vendeur n'a accès qu'à son magasin | stock, commandes, clients, fiche client et disponibilités limités au magasin du vendeur |
+| Filtrer et rechercher les articles par catégorie | puces par sport et par sous-catégorie, recherche multi-mots dans les rayons |
+| Écran « en tension » pratique pour ~100 articles | compteurs, puces par sport, tri par urgence, quantité à commander |
+| Commandes triées chronologiquement, par date | ordre au choix, intertitres « Aujourd'hui », « Hier », « Lundi 30 novembre » |
+| Le vendeur ne voit que les achats des clients de son magasin | requêtes filtrées par magasin, fiche d'un client d'un autre magasin refusée |
+| Identifier les clients par leur id | numéro client sur 6 chiffres partout (« Client n° 000004 »), recherche par numéro |
+| Ne pas afficher le prix de chaque commande client | côté vendeur, nombre d'articles à la place du montant |
+| Numéro de téléphone des clients | champ obligatoire à l'inscription, modifiable, affiché sur la fiche |
+| Filtrer le catalogue dans l'espace vendeur | écran Catalogue ouvert à tous les employés, filtres sport / statut / recherche |
+| Sous-catégories (cyclisme > casque) | nouvelle table `SOUS_CATEGORIE` : univers › catégorie › sous-catégorie |
+| Prix de vente HT + TVA | `PRIX_VENTE_HT` + `TAUX_TVA`, le TTC est une colonne calculée par MySQL |
+| Images par lien internet | colonne `IMAGE_PRODUIT` (adresse https), chargées et mises en cache par l'appli |
+| Données cohérentes dans le pilotage | indicateurs HT, comparaison à date, 2 ans d'historique simulé cohérent avec le stock |
+| Plus d'images que d'icônes | photos pour les sports, les catégories, les sous-catégories et chaque produit |
+| Filtrer par prix | curseur prix mini / maxi + tri par prix |
+| Après l'inscription, pas de connexion automatique | confirmation puis retour à la connexion avec un message |
+| Magasin préféré / proche dans le compte client | proposé selon le code postal, modifiable dans « Mon magasin » |
 
 ---
 
@@ -113,7 +166,7 @@ Depuis l'écran de connexion : **« Se connecter en tant que vendeur »**, puis 
 | EF-T-02 | Cohérence des données dans les deux sens | ✅ | une seule base, stock relu à chaque ouverture, aucune copie locale |
 | EF-T-03 | Création de compte et authentification | ✅ | `auth/InscriptionActivity`, `data/CompteDao` |
 | EF-T-04 | Rôles et droits d'accès | ✅ | `model/Role`, contrôle `exiger(...)` à l'ouverture de chaque écran |
-| EF-T-05 | Catalogue par univers et catégories | ✅ | `CatalogueActivity` |
+| EF-T-05 | Catalogue par univers, catégories et sous-catégories | ✅ | `CatalogueActivity` |
 | EF-T-06 | Variantes taille/couleur avec leur propre stock | ✅ | `FicheProduitActivity`, tables `VARIANT` et `STOCK` |
 
 ### Espace client
@@ -192,7 +245,7 @@ Depuis l'écran de connexion : **« Se connecter en tant que vendeur »**, puis 
 | **Turquoise** `#11C2C2` | accents, marge dans les graphiques |
 | **Orange** `#FF6B2C` | actions (boutons), prix, alertes de stock |
 | **Fond clair** `#F7F9FC`, gris `#E3E9F2` / `#5A6B80` | fonds, séparateurs, textes secondaires |
-| **Illustrations** | une icône par rayon et un dégradé par univers (`ui/Visuel.java`), car la base n'a pas de photos ; icônes Material de Google (licence Apache 2.0), basket dessinée pour Sporteo |
+| **Photos** | une photo par produit, sport, catégorie et sous-catégorie, chargée depuis son adresse web (`ui/Photo.java`, cache mémoire et disque) ; en attendant la photo ou sans réseau, l'icône du rayon sur le dégradé de son univers (`ui/Visuel.java`) ; icônes Material de Google (licence Apache 2.0) |
 | **Police Poppins** (Annexe 1) | partout : textes, boutons et titres (SemiBold, Bold), graphiques du tableau de bord ; les 5 graisses de la charte sont dans `res/font` (licence libre OFL, `docs/polices/`) |
 | **Ton** | proche, clair, honnête : « Connecte-toi pour garder tes envies », « Tes articles t'attendent au magasin » |
 
@@ -227,15 +280,21 @@ app/src/main/java/fr/sio/sporteo/
 ├── direction/   Tableau de bord
 ├── commande/    Détail d'une commande (partagé client / vendeur)
 ├── data/        Toutes les requêtes SQL, un fichier par domaine (CatalogueDao, StockDao, CommandeDao…)
-├── metier/      Session, contrôles de saisie, formats (prix, dates), règles de stock
-├── model/       Objets métier : Produit, Commande, StatutCommande, Role, Periode…
-├── ui/          Écran de base, listes réutilisables, illustrations, graphiques (courbe, anneau, barres)
+├── metier/      Session, contrôles de saisie, formats (prix HT/TTC, dates, n° client, téléphone),
+│                règles de stock, Proximite (magasin le plus proche d'un code postal)
+├── model/       Objets métier : Produit, Commande, StatutCommande, Role, Periode, FiltreProduit, Magasin…
+├── ui/          Écran de base, listes réutilisables, photos, illustrations, graphiques (courbe, anneau, barres)
 ├── CatalogueActivity.java, FicheProduitActivity.java   (Mission 2)
 app/src/main/res/          mises en page, couleurs, styles, logos
 app/Script bdd/            scripts SQL (voir § 6)
 app/src/test/              tests automatiques (voir § 8)
 docker/ · docker-compose.yml   base MySQL + phpMyAdmin
-outils/generer_historique.py   génère l'historique de ventes des tableaux de bord
+outils/                    génération des données (voir § 6) :
+  taxonomie.py               les sports, catégories, sous-catégories, modèles, tailles, prix
+  chercher_photos.py         recherche des photos libres sur Wikimedia Commons
+  photos_commons.json        la sélection de photos retenue (après tri à la main)
+  photos_ecartees.txt        les photos écartées (hors sujet, floues, textures…)
+  generer_donnees.py         écrit catalogue.sql et historique_ventes.sql
 ```
 
 ### Règles importantes du code
@@ -246,52 +305,76 @@ outils/generer_historique.py   génère l'historique de ventes des tableaux de b
 - **Mises à jour relatives** (`QUANTITE = QUANTITE + 5`) : deux vendeurs qui modifient en même temps ne
   s'écrasent pas.
 - **Panier contrôlé en base** (`RegleStock.refusPanier`) : jamais plus que le stock du magasin le mieux fourni.
-- **Prix relus en base au moment de la vente** (prix de vente et prix d'achat, pour une marge exacte).
+- **Prix relus en base au moment de la vente** : prix HT, taux de TVA et prix d'achat sont recopiés dans la ligne
+  de commande, pour une facture et une marge exactes même si le prix change ensuite.
 - **Un produit vendu n'est jamais supprimé** : il est retiré de la vente (`ACTIF_PRODUIT = 0`).
 
 ---
 
 ## 6. Base de données
 
-Scripts dans `app/Script bdd/`, à importer **dans cet ordre** :
+Scripts dans `app/Script bdd/`, à importer **dans cet ordre** (Docker le fait tout seul au premier lancement,
+voir `docker/import_sporteo.sh`) :
 
 | Ordre | Fichier | Contenu |
 |---|---|---|
-| 1 | `sporteo_mlr1.sql` | structure complète (MLR de l'équipe, 17 tables) + jeu de test ; crée le compte MySQL `sporteo_app` |
-| 2 | `jeu_test_mission1.sql` | comptes complémentaires (codes de mot de passe oublié valide et expiré) |
-| 3 | `compte_admin.sql` | compte administrateur **root / root** (rôle direction) |
-| 4 | `code_vendeur.sql` | colonne `EMPLOYE.CODE_VENDEUR`, vide (à lancer avec le compte `root` de MySQL) |
-| 4 bis | `codes_vendeur.local.sql` | **codes vendeur des comptes de test. Fichier non versionné** (`.gitignore`) : il reste sur le PC et se transmet au groupe en main propre |
-| 5 | `historique_ventes.sql` | ~1 an de ventes pour les tableaux de bord (dates relatives au jour de l'import), 5 clients de plus ; **ne touche pas au stock** |
-| 6 *(facultatif)* | `catalogue_enrichi.sql` | 35 produits de plus avec leur stock ; **fausse les chiffres de la démo Mission 3**, à ne pas importer pour une review |
+| 1 | `sporteo_mlr1.sql` | structure complète (18 tables) + référentiel : rôles, les 2 magasins (adresse, téléphone, horaires, position) ; crée le compte MySQL `sporteo_app` |
+| 2 | `comptes.sql` | les **5 comptes de test** (voir ci-dessous), mots de passe hachés bcrypt |
+| 2 bis | `codes_vendeur.local.sql` | **codes vendeur des comptes de test. Fichier non versionné** (`.gitignore`) : il reste sur le PC et se transmet au groupe en main propre |
+| 3 | `catalogue.sql` | *généré* : 7 univers, 26 catégories, 84 sous-catégories, 23 marques, 349 produits avec photo, 1 839 variantes, le stock des 2 magasins, les avis |
+| 4 | `historique_ventes.sql` | *généré* : **2 ans de ventes** simulées jour après jour (dates relatives au jour de l'import), mouvements de stock, envies, paniers |
 
-Docker importe les scripts 4 et 4 bis tout seul. Base déjà créée : pas besoin de tout effacer, il suffit de les lancer.
+Ce qui a changé dans la structure :
+
+- **Univers › Catégorie › Sous-catégorie › Produit** (`SOUS_CATEGORIE`, `PRODUIT.ID_SOUS_CATEGORIE`).
+- **Prix** : `PRIX_VENTE_HT` + `TAUX_TVA` ; `PRIX_VENTE_TTC` est une **colonne calculée** par MySQL
+  (`ROUND(HT × (1 + TVA / 100), 2)`), impossible à désynchroniser. Les lignes de commande gardent le prix HT,
+  la TVA et le prix d'achat du jour de la vente.
+- **Produit** : public (homme, femme, enfant, mixte), adresse web de la photo, auteur et licence de la photo,
+  date d'ajout (pour les nouveautés).
+- **Comptes** : téléphone et ville de l'utilisateur, **magasin préféré du client** (`CLIENT.ID_MAGASIN_PREFERE`),
+  magasin et **code vendeur** de l'employé (`EMPLOYE.ID_MAGASIN`, `EMPLOYE.CODE_VENDEUR`).
+
+**Données cohérentes** : `outils/generer_donnees.py` simule deux ans de ventes jour après jour (caisse et en ligne,
+plus de monde le samedi, environ 10 % de croissance par an). Chaque vente retire du stock, un réassort arrive
+5 à 20 jours après le passage sous le seuil, certains articles sont en fin de série. Résultat : la somme des
+mouvements redonne le stock affiché, et chaque magasin a **une centaine de lignes en tension**. Le script
+donne toujours le même résultat (graine fixe) :
 
 ```powershell
-docker exec sporteo-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < /sql-sporteo/code_vendeur.sql'
-docker exec sporteo-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < /sql-sporteo/codes_vendeur.local.sql'
+python outils/generer_donnees.py
 ```
+
+**Photos** : toutes viennent de **Wikimedia Commons** et sont sous licence libre ; l'auteur et la licence sont
+enregistrés avec chaque produit et affichés sous la photo de la fiche. Elles ont été cherchées par
+`outils/chercher_photos.py` puis triées à la main ; la sélection est figée dans `outils/photos_commons.json`,
+il n'est pas utile de relancer la recherche.
 
 ### Comptes de test
 
+5 comptes : l'administrateur, un vendeur et un client par ville.
+
 | Identifiant | Mot de passe | Rôle | Magasin |
 |---|---|---|---|
-| `emma.leroy@example.com` | `password` | cliente | – |
-| `sophie.bernard@sporteo.test` | `password` | vendeuse | Paris |
-| `lucas.petit@sporteo.test` | `password` | vendeur | Lyon |
-| `paul.durand@sporteo.test` | `password` | responsable | Paris |
-| `nina.garcia@sporteo.test` | `password` | responsable | Lyon |
-| `claire.martin@sporteo.test` | `password` | direction | tous, au choix |
-| `root` | `root` | direction (admin) | tous, au choix |
+| `root` | `root` | direction (admin, tous les droits) | tous, au choix |
+| `vendeur.paris@sporteo.test` | `Vendeur2026` | vendeur (Julien Moreau) | Paris Centre |
+| `vendeur.lyon@sporteo.test` | `Vendeur2026` | vendeur (Camille Roux) | Lyon Part-Dieu |
+| `client.paris@example.com` | `Client2026` | client n° 000004 (Léa Dubois) | magasin préféré : Paris |
+| `client.lyon@example.com` | `Client2026` | client n° 000005 (Hugo Lambert) | magasin préféré : Lyon |
 
-Client : bouton **« Se connecter »**. Tous les autres : bouton **« Se connecter en tant que vendeur »**, avec en plus
+Client : bouton **« Se connecter »**. Les autres : bouton **« Se connecter en tant que vendeur »**, avec en plus
 leur **code vendeur**. Les codes ne sont pas écrits ici : ils sont dans `app/Script bdd/codes_vendeur.local.sql`,
-fichier gardé sur le PC et ignoré par Git. Pour donner un code à un employé, dans phpMyAdmin :
-`UPDATE EMPLOYE SET CODE_VENDEUR = 'XX1234' WHERE ID_UTILISATEUR = …;`
+fichier gardé sur le PC et ignoré par Git. Base déjà créée : on peut le relancer seul.
 
-Codes de mot de passe oublié du jeu de test : `lea.simon@example.com` → **222222** (valable), `hugo.moreau@example.com` → **111111** (expiré).
+```powershell
+docker exec sporteo-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < /sql-sporteo/codes_vendeur.local.sql'
+```
 
-> `root / root` est un compte de développement : à changer avant toute démonstration publique.
+Pour donner un code à un employé, dans phpMyAdmin : `UPDATE EMPLOYE SET CODE_VENDEUR = 'XX1234' WHERE ID_UTILISATEUR = …;`
+
+Mot de passe oublié : le code à 6 chiffres s'affiche à l'écran (envoi d'email simulé).
+
+> Ces comptes et mots de passe sont des comptes de développement : à changer avant toute démonstration publique.
 
 ---
 
@@ -312,8 +395,6 @@ DB_MOT_DE_PASSE=mot_de_passe_du_compte_sporteo_app
 # Docker uniquement
 MYSQL_ROOT_PASSWORD=un_mot_de_passe_root_local
 PMA_PORT=8081
-# « oui » = importer aussi catalogue_enrichi.sql (fausse la démo Mission 3)
-DONNEES_ENRICHIES=non
 ```
 
 Gradle lit ce fichier et place les valeurs dans `BuildConfig`. Après une modification : **Sync Gradle**, puis Run.
@@ -339,7 +420,12 @@ docker compose down -v     # tout effacer pour repartir de la base de démo
 phpMyAdmin : http://localhost:8081 (utilisateur `root`, mot de passe `MYSQL_ROOT_PASSWORD` du `.env`).
 
 **WAMP** (MySQL 8.4) : ajouter `mysql_native_password=ON` dans `my.ini` (section `[mysqld]`), redémarrer MySQL,
-importer les scripts 1 à 5 dans phpMyAdmin, mettre `DB_HOTE=127.0.0.1` dans `.env`.
+importer dans phpMyAdmin `sporteo_mlr1.sql`, `comptes.sql`, `codes_vendeur.local.sql`, `catalogue.sql` puis
+`historique_ventes.sql` (4 Mo : augmenter si besoin `upload_max_filesize` dans `php.ini`), mettre
+`DB_HOTE=127.0.0.1` dans `.env`.
+
+Les photos sont chargées depuis Internet : l'émulateur (ou le téléphone) doit avoir accès au réseau. Sans réseau,
+l'appli affiche l'icône du rayon à la place.
 
 ### 7.3 Relier l'émulateur à la base
 
@@ -364,7 +450,7 @@ Tunnel (WAMP seulement, à refaire à chaque redémarrage de l'émulateur) :
 
 ## 8. Tests
 
-### 8.1 Tests automatiques (71 tests)
+### 8.1 Tests automatiques (94 tests)
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
@@ -376,14 +462,16 @@ Ils sont écrits pour être compris sans être développeur : chaque test porte 
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | `metier/ValidationTest` | emails, mots de passe, codes postaux, prix, quantités |
-| `metier/FormatEtStockTest` | affichage des prix et évolutions, inventaire, tension / rupture, règle du panier |
-| `model/ReglesMetierTest` | droits de chaque rôle, étapes d'une commande, périodes du tableau de bord |
-| `data/CatalogueDemoTest` | **démo Mission 2** : 7 univers, Running = 3 produits, « chaussures » = 3, produit retiré invisible, Road Pro 42 Noir (Lyon 4 / Paris 8), Run Light 42 Bleu en rupture, filtres |
-| `data/StockDemoTest` | **démo Mission 3** : Paris 17 lignes dont 5 en tension, Lyon 10 lignes dont 1 rupture, réassort +5, inventaire, « Stock insuffisant » |
+| `metier/FormatEtStockTest` | affichage des prix et évolutions (jamais « −0 % »), inventaire, tension / rupture, règle du panier |
+| `metier/ProximiteEtFormatTest` | magasin le plus proche selon le code postal, distance Paris–Lyon, n° client sur 6 chiffres, téléphone, date de naissance, commandes rangées par jour, prix HT et taux de TVA |
+| `model/ReglesMetierTest` | droits de chaque rôle, étapes d'une commande, périodes du tableau de bord et **comparaison à date** |
+| `data/CatalogueDemoTest` | 7 univers avec photo, sous-catégories de *Cyclisme › Casques*, tout le catalogue a des photos, recherche dans les rayons, produit retiré invisible, Road Pro 42 Noir (Paris 8 / Lyon 4), Run Light 42 Bleu en rupture, filtres prix / public / marque / note / taille / couleur, tri par prix, **TTC = HT + TVA** |
+| `data/StockDemoTest` | un vendeur ne voit que le stock de son magasin, **une centaine de lignes en tension par magasin**, somme des mouvements = stock, réassort, inventaire, « Stock insuffisant » |
+| `data/ClientVendeurTest` | le vendeur de Paris ne voit que les clients et les achats de Paris, recherche par n° client, fiche d'un client de Lyon refusée, ordre chronologique, choix du magasin préféré |
 | `data/CommandeTest` | commande en ligne, vente en magasin, **zéro survente**, tout ou rien, annulation qui remet en stock, étapes de statut |
 | `data/PanierTest` | **rupture refusée dans le panier**, limite du stock, bouton + limité, tailles épuisées |
-| `data/CompteTest` | connexion root/root, **code vendeur** (bon, faux, d'un collègue, client refusé), rôles, magasins, bcrypt, inscription, codes valable / expiré |
-| `data/TableauDeBordTest` | cohérence des chiffres : panier moyen, somme des univers = CA, somme des magasins = CA, courbe, taux de rupture |
+| `data/CompteTest` | les 5 comptes, connexion root/root, **code vendeur** (bon, faux, client refusé), chaque vendeur rattaché à son magasin, chaque client a un magasin préféré et un téléphone, bcrypt, inscription **sans connexion automatique**, codes de mot de passe oublié valable / expiré |
+| `data/TableauDeBordTest` | cohérence des chiffres : CA **hors taxes**, panier moyen, somme des univers = CA, somme des magasins = CA, courbe, taux de rupture, ventes aujourd'hui et cette semaine |
 
 Les tests qui parlent à la base sont **ignorés** (et non en échec) si la base n'est pas lancée, et ceux qui
 modifient des données le font dans une transaction **annulée à la fin** : la base de démo n'est jamais abîmée.
@@ -392,19 +480,23 @@ modifient des données le font dans une transaction **annulée à la fin** : la 
 
 | Action | Résultat attendu |
 |---|---|
-| Univers Running | 3 produits : Chaussures Road Pro, Chaussures Run Light, T-shirt Respirant |
-| Recherche « chaussures » | 3 produits |
-| « Coupe-vent Running 2024 » | introuvable (produit retiré) |
-| Road Pro, 42, Noir | « Sporteo Lyon Part-Dieu : 4 en stock · Sporteo Paris Centre : 8 en stock » |
-| Run Light, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
-| Raquette Pure Drive, 4 fois « Ajouter au panier » | le 4e ajout est refusé : 3 au maximum |
-| Sophie sur « Se connecter » | refusé : passer par « Se connecter en tant que vendeur » |
-| Sophie, un code faux puis son code | refusé, puis accès à l'espace vendeur |
-| Sophie : Stock | 17 lignes dont 5 en tension |
-| Sophie : réassort +5 sur Run Light 42 Bleu | la rupture disparaît, la fiche client affiche 5 à Paris |
+| « Continuer sans compte » | accueil avec les 7 sports en photo, les mieux notés, les nouveautés |
+| Cyclisme › Casques | puces « Casques route », « Casques VTT », « Casques urbains »… ; filtres et tri par prix |
+| Recherche « casque vtt » | seulement les casques de VTT |
+| « Veste coupe-vent de running 2024 » | introuvable (produit retiré de la vente) |
+| Chaussures Road Pro, 42, Noir | prix 129,90 € TTC, soit 108,25 € HT + TVA ; « Sporteo Paris Centre : 8 en stock · Sporteo Lyon Part-Dieu : 4 en stock » |
+| Chaussures Run Light, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
+| Road Pro 42 Noir, ajouter 9 fois | le 9e ajout est refusé : 8 au maximum (stock de Paris) |
+| Créer un compte | fenêtre de confirmation, puis retour à la connexion avec « Ton compte est créé (n° client …) », **sans être connecté** |
+| Vendeur de Paris sur « Se connecter » | refusé : passer par « Se connecter en tant que vendeur » |
+| Vendeur de Paris, un code faux puis son code | refusé, puis accès à l'espace vendeur de **Paris uniquement** |
+| Vendeur de Paris : Stock | une centaine de lignes en tension, plus urgentes d'abord, quantité à commander |
+| Vendeur de Paris : réassort +5 sur Run Light 42 Bleu | la rupture disparaît, la fiche produit affiche 5 à Paris |
 | Retirer plus que le stock | « Stock insuffisant », stock inchangé |
-| Emma : panier → payer | commande « Payée », visible par le vendeur du magasin de retrait |
-| root : Tableau de bord | indicateurs et graphiques remplis pour chaque période |
+| Vendeur de Paris : Clients, chercher « 000004 » puis « 000005 » | Léa Dubois, puis aucun résultat : le client n° 000005 est rattaché à Lyon |
+| Vendeur de Paris : Commandes | rangées par jour, sans montant, puce « À traiter » |
+| Client de Paris : panier → payer | magasin de Paris proposé d'office, commande « Payée », visible par le vendeur de Paris seulement |
+| root : Tableau de bord | indicateurs HT et graphiques remplis pour chaque période, évolutions « à date » |
 
 Après une démo, `docker compose down -v` puis `docker compose up -d` remet la base dans son état initial.
 
@@ -427,6 +519,7 @@ Après une démo, `docker compose down -v` puis `docker compose up -d` remet la 
 |---|---|---|
 | Paiement | simulé (hors périmètre du cahier des charges) | prestataire de paiement réel |
 | Email du code « mot de passe oublié » | affiché à l'écran (envoi simulé) | envoi par un serveur de mail |
-| Photos produits | illustration par rayon (la colonne `IMAGE_PRODUIT` est vide) | ajouter les photos et les charger |
+| Photos produits | photos libres de Wikimedia Commons, partagées entre les produits d'un même rayon ; la couleur de la photo ne suit pas la variante choisie | une photo par produit et par couleur, hébergée par l'enseigne |
+| Magasin le plus proche | estimé à partir du département (préfecture), d'où « < 15 km » plutôt qu'une distance exacte | géolocalisation du téléphone ou adresse complète |
 | Connexion directe à MySQL | choix du cours, adapté au réseau local | API serveur pour un usage sur Internet |
 | Version ordinateur | hors périmètre | site web de l'enseigne (encadré séparément) |

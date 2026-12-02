@@ -21,6 +21,9 @@ import java.util.function.Consumer;
 /** Affiche une liste de LigneAffichee (voir item_ligne.xml). Un clic rend la ligne cliquée. */
 public class ListeAdapter extends RecyclerView.Adapter<ListeAdapter.Vue> {
 
+    private static final int LIGNE = 0;
+    private static final int INTERTITRE = 1;
+
     private final List<LigneAffichee> lignes = new ArrayList<>();
     private final Consumer<LigneAffichee> surClic;
 
@@ -34,15 +37,26 @@ public class ListeAdapter extends RecyclerView.Adapter<ListeAdapter.Vue> {
         notifyDataSetChanged();
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        return lignes.get(position).intertitre ? INTERTITRE : LIGNE;
+    }
+
     @NonNull
     @Override
     public Vue onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Vue(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_ligne, parent, false));
+        int layout = viewType == INTERTITRE ? R.layout.item_intertitre : R.layout.item_ligne;
+        return new Vue(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull Vue vue, int position) {
         LigneAffichee l = lignes.get(position);
+        if (l.intertitre) {
+            ((TextView) vue.itemView.findViewById(R.id.texte_titre)).setText(l.titre);
+            texte(vue.itemView.findViewById(R.id.texte_droite), l.droite);
+            return;
+        }
         remplir(vue.itemView, l);
         vue.itemView.setOnClickListener(surClic == null ? null : v -> surClic.accept(l));
         vue.itemView.setClickable(surClic != null);
@@ -63,12 +77,14 @@ public class ListeAdapter extends RecyclerView.Adapter<ListeAdapter.Vue> {
 
         View zone = vue.findViewById(R.id.zone_icone);
         ImageView image = vue.findViewById(R.id.image_icone);
+        ImageView photo = vue.findViewById(R.id.image_photo);
         TextView initiales = vue.findViewById(R.id.texte_initiales);
         boolean visuel = l.univers != null;
         zone.setVisibility(visuel || l.icone != 0 || l.initiales != null ? View.VISIBLE : View.GONE);
         image.setVisibility(visuel || l.icone != 0 ? View.VISIBLE : View.GONE);
         initiales.setVisibility(l.initiales != null ? View.VISIBLE : View.GONE);
         initiales.setText(l.initiales);
+        Photo.afficher(photo, visuel ? l.photo : null);
         if (visuel) {
             zone.setBackgroundTintList(null);
             Visuel.doux(zone, image, l.univers, l.categorie, 15, false);

@@ -86,9 +86,20 @@ public class ReglesMetierTest {
         Periode.Intervalle i = Periode.MOIS.intervalle(le18Novembre());
         assertEquals("2026-11-01 00:00", jour(i.debut));
         assertEquals("2026-12-01 00:00", jour(i.fin));      // la fin est exclue
+        // Comparaison « à date » : du 1er au 18 octobre à 15h, pas le mois d'octobre entier.
         Periode.Intervalle avant = Periode.MOIS.precedent(le18Novembre());
         assertEquals("2026-10-01 00:00", jour(avant.debut));
-        assertEquals("2026-11-01 00:00", jour(avant.fin));
+        assertEquals("2026-10-18 15:00", jour(avant.fin));
+    }
+
+    @Test
+    public void hierEstCoupeALaMemeHeure() {
+        Periode.Intervalle avant = Periode.JOUR.precedent(le18Novembre());
+        assertEquals("2026-11-17 00:00", jour(avant.debut));
+        assertEquals("2026-11-17 15:00", jour(avant.fin));
+        Periode.Intervalle semaine = Periode.SEMAINE.precedent(le18Novembre());
+        assertEquals("2026-11-05 00:00", jour(semaine.debut));
+        assertEquals("2026-11-11 15:00", jour(semaine.fin));
     }
 
     @Test

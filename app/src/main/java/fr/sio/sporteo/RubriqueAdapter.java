@@ -18,13 +18,14 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import fr.sio.sporteo.model.Rubrique;
+import fr.sio.sporteo.ui.Photo;
 import fr.sio.sporteo.ui.Visuel;
 
-/** Les univers (grandes cartes colorées) ou les catégories d'un univers (lignes), cliquables. */
+/** Les univers (grandes cartes photo) ou les catégories d'un univers (tuiles photo), cliquables. */
 public class RubriqueAdapter extends RecyclerView.Adapter<RubriqueAdapter.Ligne> {
 
     private final List<Rubrique> rubriques = new ArrayList<>();
-    private final boolean univers;   // true = cartes d'univers, false = lignes de catégories
+    private final boolean univers;   // true = cartes d'univers, false = tuiles de catégories
     private final Consumer<Rubrique> surClic;
     private String nomUnivers = "";
 
@@ -59,8 +60,9 @@ public class RubriqueAdapter extends RecyclerView.Adapter<RubriqueAdapter.Ligne>
             ligne.decor.setImageResource(Visuel.icone(rubrique.getNom(), ""));
             ligne.decor.setImageTintList(ColorStateList.valueOf(Color.WHITE));
         } else {
-            Visuel.doux(ligne.fond, ligne.image, nomUnivers, rubrique.getNom(), 16, false);
+            Visuel.doux(ligne.fond, ligne.image, nomUnivers, rubrique.getNom(), 0, false);
         }
+        Photo.afficher(ligne.photo, rubrique.getImage());
         ligne.itemView.setOnClickListener(v -> surClic.accept(rubrique));
     }
 
@@ -74,6 +76,7 @@ public class RubriqueAdapter extends RecyclerView.Adapter<RubriqueAdapter.Ligne>
         final TextView nombre;
         final View fond;
         final ImageView image;
+        final ImageView photo;
         final ImageView decor;   // seulement sur les cartes d'univers
 
         Ligne(View vue) {
@@ -82,6 +85,7 @@ public class RubriqueAdapter extends RecyclerView.Adapter<RubriqueAdapter.Ligne>
             nombre = vue.findViewById(R.id.texte_nombre);
             fond = vue.findViewById(R.id.fond_visuel);
             image = vue.findViewById(R.id.image_visuel);
+            photo = vue.findViewById(R.id.image_photo);
             decor = vue.findViewById(R.id.image_decor);
         }
     }

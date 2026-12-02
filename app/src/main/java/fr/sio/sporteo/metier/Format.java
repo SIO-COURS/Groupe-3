@@ -2,9 +2,11 @@ package fr.sio.sporteo.metier;
 
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.Locale;
 
-/** Mise en forme à la française de tout ce qui s'affiche : prix, dates, pourcentages. */
+/** Mise en forme à la française de tout ce qui s'affiche : prix, dates, pourcentages, numéros. */
 public final class Format {
 
     private Format() {
@@ -13,6 +15,17 @@ public final class Format {
     /** 129.9 -> « 129,90 € » */
     public static String prix(double montant) {
         return String.format(Locale.FRANCE, "%,.2f €", montant).replace(' ', ' ').replace(' ', ' ');
+    }
+
+    /** 108.25 -> « 108,25 € HT » */
+    public static String prixHt(double montant) {
+        return prix(montant) + " HT";
+    }
+
+    /** 20 -> « 20 % », 5.5 -> « 5,5 % » */
+    public static String taux(double taux) {
+        return taux == Math.rint(taux) ? String.format(Locale.FRANCE, "%.0f %%", taux)
+                : String.format(Locale.FRANCE, "%.1f %%", taux);
     }
 
     /** 24900 -> « 24 900 € » (sans centimes, pour les gros chiffres du tableau de bord) */
@@ -30,16 +43,51 @@ public final class Format {
         if (avant == 0) {
             return maintenant == 0 ? "=" : "nouveau";
         }
-        double pourcentage = 100 * (maintenant - avant) / avant;
-        return String.format(Locale.FRANCE, "%+.0f %%", pourcentage);
+        long pourcentage = Math.round(100 * (maintenant - avant) / avant);
+        return pourcentage == 0 ? "=" : String.format(Locale.FRANCE, "%+d %%", pourcentage);   // jamais « -0 % »
     }
 
-    public static String date(Timestamp t) {
+    public static String date(Date t) {
         return t == null ? "-" : new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(t);
     }
 
     public static String dateHeure(Timestamp t) {
         return t == null ? "-" : new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(t);
+    }
+
+    public static String heure(Timestamp t) {
+        return t == null ? "-" : new SimpleDateFormat("HH:mm", Locale.FRANCE).format(t);
+    }
+
+    /** « Aujourd'hui », « Hier », « Lundi 30 novembre », ou « 30 novembre 2025 » pour une autre année. */
+    public static String jour(Date t, Calendar maintenant) {
+        if (t == null) {
+            return "-";
+        }
+        Calendar jour = Calendar.getInstance(maintenant.getTimeZone(), Locale.FRANCE);
+        jour.setTime(t);
+        int ecart = joursEntre(jour, maintenant);
+        if (ecart == 0) {
+            return "Aujourd'hui";
+        }
+        if (ecart == 1) {
+            return "Hier";
+        }
+        String motif = jour.get(Calendar.YEAR) == maintenant.get(Calendar.YEAR) ? "EEEE d MMMM" : "d MMMM yyyy";
+        String texte = new SimpleDateFormat(motif, Locale.FRANCE).format(t);
+        return Character.toUpperCase(texte.charAt(0)) + texte.substring(1);
+    }
+
+    private static int joursEntre(Calendar avant, Calendar apres) {
+        Calendar a = (Calendar) avant.clone();
+        Calendar b = (Calendar) apres.clone();
+        for (Calendar c : new Calendar[]{a, b}) {
+            c.set(Calendar.HOUR_OF_DAY, 12);
+            c.set(Calendar.MINUTE, 0);
+            c.set(Calendar.SECOND, 0);
+            c.set(Calendar.MILLISECOND, 0);
+        }
+        return (int) Math.round((b.getTimeInMillis() - a.getTimeInMillis()) / 86_400_000.0);
     }
 
     /** Note de 1 à 5 -> « ★★★★☆ » */
@@ -50,5 +98,30 @@ public final class Format {
             s.append(i <= pleines ? '★' : '☆');
         }
         return s.toString();
+    }
+
+    /** Le numéro d'un client, tel que le vendeur le lit et le cherche : 4 -> « 000004 ». */
+    public static String numeroClient(int id) {
+        return String.format(Locale.ROOT, "%06d", id);
+    }
+
+    /** « 0639982001 » ou « +33639982001 » -> « 06 39 98 20 01 ». null ou vide -> null. */
+    public static String telephone(String saisie) {
+        if (saisie == null || saisie.trim().isEmpty()) {
+            return null;
+        }
+        String chiffres = saisie.replaceAll("[^0-9+]", "");
+        if (chiffres.startsWith("+33")) {
+            chiffres = "0" + chiffres.substring(3);
+        }
+        if (chiffres.length() != 10) {
+            return saisie.trim();
+        }
+        return chiffres.replaceAll("(\\d{2})(?=\\d)", "$1 ");
+    }
+
+    /** « Mixte » ne s'affiche pas ; les autres publics oui. */
+    public static String publicCible(String p) {
+        return p == null || "Mixte".equals(p) ? "" : p;
     }
 }

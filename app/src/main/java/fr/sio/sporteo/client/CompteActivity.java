@@ -9,7 +9,10 @@ import com.example.groupe3sporteo.R;
 
 import fr.sio.sporteo.auth.Connexion;
 import fr.sio.sporteo.auth.InscriptionActivity;
+import fr.sio.sporteo.data.CatalogueDao;
+import fr.sio.sporteo.metier.Format;
 import fr.sio.sporteo.metier.Session;
+import fr.sio.sporteo.model.Magasin;
 import fr.sio.sporteo.model.Utilisateur;
 import fr.sio.sporteo.ui.EcranSporteo;
 import fr.sio.sporteo.ui.LigneAffichee;
@@ -30,6 +33,7 @@ public class CompteActivity extends EcranSporteo {
                 startActivity(new Intent(this, MesCommandesActivity.class)));
         findViewById(R.id.bouton_favoris).setOnClickListener(v -> startActivity(new Intent(this, FavorisActivity.class)));
         findViewById(R.id.bouton_profil).setOnClickListener(v -> startActivity(new Intent(this, ProfilActivity.class)));
+        findViewById(R.id.bouton_magasin).setOnClickListener(v -> startActivity(new Intent(this, MonMagasinActivity.class)));
         findViewById(R.id.bouton_espace_vendeur).setOnClickListener(v ->
                 startActivity(new Intent(this, EspaceVendeurActivity.class)));
         findViewById(R.id.bouton_deconnexion).setOnClickListener(v -> {
@@ -51,12 +55,30 @@ public class CompteActivity extends EcranSporteo {
             details.setText("Connecte-toi pour acheter, suivre tes commandes et garder tes envies.");
         } else {
             bonjour.setText("Bonjour " + u.prenom + " !");
-            details.setText(u.email + (u.role.estEmploye() ? "\n" + u.role.libelle() : ""));
+            details.setText(u.email + "\n" + (u.role.estEmploye() ? u.role.libelle()
+                    : "N° client " + Format.numeroClient(u.id)));
         }
         ((TextView) findViewById(R.id.texte_initiales)).setText(u == null ? "" : LigneAffichee.initiales(u.nomComplet()));
         afficher(R.id.image_avatar, u == null);
         afficher(R.id.zone_visiteur, u == null);
-        afficher(R.id.zone_client, u != null && !u.role.estEmploye());
+        // Tout le monde a « Mes informations » ; commandes, envies et magasin préféré sont pour les clients.
+        boolean client = u != null && !u.role.estEmploye();
+        afficher(R.id.zone_client, u != null);
+        for (int id : new int[]{R.id.bouton_commandes, R.id.bouton_favoris, R.id.bouton_magasin, R.id.trait_magasin}) {
+            afficher(id, client);
+        }
+        if (client) {
+            Integer idMagasin = u.idMagasinPrefere;
+            charger(CatalogueDao::listerMagasins, magasins -> {
+                String nom = "À choisir";
+                for (Magasin m : magasins) {
+                    if (idMagasin != null && m.id == idMagasin) {
+                        nom = m.nom;
+                    }
+                }
+                ((TextView) findViewById(R.id.texte_mon_magasin)).setText(nom);
+            });
+        }
         afficher(R.id.bouton_espace_vendeur, u != null && u.role.estEmploye());
         afficher(R.id.bouton_deconnexion, u != null);
     }

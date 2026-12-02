@@ -86,6 +86,22 @@
                         style="@style/Sporteo.ChampTexte"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:hint="Téléphone *"
+                        app:startIconDrawable="@drawable/ic_telephone">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/champ_telephone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="phoneNumber"
+                            android:maxLength="20"
+                            android:inputType="phone" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Sporteo.ChampTexte"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:hint="Mot de passe *"
                         app:endIconMode="password_toggle"
                         app:startIconDrawable="@drawable/ic_cadenas">
@@ -144,6 +160,58 @@
                             android:maxLength="5"
                             android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Sporteo.ChampTexte"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Ville"
+                        app:startIconDrawable="@drawable/ic_lieu">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/champ_ville"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="postalAddress"
+                            android:inputType="textPostalAddress|textCapWords" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Sporteo.ChampTexte"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Date de naissance (jj/mm/aaaa)"
+                        app:startIconDrawable="@drawable/ic_calendrier">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/champ_naissance"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="birthDateFull"
+                            android:maxLength="10"
+                            android:inputType="date" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <TextView
+                        style="@style/Sporteo.Texte.Secondaire"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="4dp"
+                        android:text="Mon magasin préféré *" />
+
+                    <Spinner
+                        android:id="@+id/choix_magasin"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp" />
+
+                    <TextView
+                        android:id="@+id/texte_magasin_proche"
+                        style="@style/Sporteo.Texte.Secondaire"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/sporteo_bleu"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
 
                     <!-- RGPD (ENF-04) : le consentement est obligatoire et daté en base -->
                     <CheckBox

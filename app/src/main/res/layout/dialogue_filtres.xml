@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Feuille de filtres (bonus EF-C-04) : marque, taille, couleur, prix, disponibilité -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Feuille de filtres (EF-C-04) : prix, public, marque, taille, couleur, note, disponibilité -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -35,11 +35,55 @@
                 android:text="Tout effacer" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Sporteo.Texte.Nom"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Prix" />
+
+            <TextView
+                android:id="@+id/texte_prix_choisi"
+                style="@style/Sporteo.Texte.Secondaire"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <com.google.android.material.slider.RangeSlider
+            android:id="@+id/choix_prix"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:stepSize="1"
+            android:valueFrom="0"
+            android:valueTo="100"
+            app:labelBehavior="gone" />
+
         <TextView
-            style="@style/Sporteo.Texte.Secondaire"
+            android:id="@+id/titre_public"
+            style="@style/Sporteo.Texte.Nom"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:text="Pour qui ?" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/choix_public"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
+            app:singleSelection="true" />
+
+        <TextView
+            style="@style/Sporteo.Texte.Nom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:layout_marginBottom="4dp"
             android:text="Marque" />
 
@@ -62,7 +106,7 @@
                 android:orientation="vertical">
 
                 <TextView
-                    style="@style/Sporteo.Texte.Secondaire"
+                    style="@style/Sporteo.Texte.Nom"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
@@ -82,7 +126,7 @@
                 android:orientation="vertical">
 
                 <TextView
-                    style="@style/Sporteo.Texte.Secondaire"
+                    style="@style/Sporteo.Texte.Nom"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
@@ -95,30 +139,37 @@
             </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Sporteo.ChampTexte"
+        <TextView
+            style="@style/Sporteo.Texte.Nom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Avis clients" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/choix_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Prix maximum"
-            app:suffixText="€">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/champ_prix_max"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:importantForAutofill="no"
-                android:inputType="numberDecimal"
-                android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
+            app:chipSpacingHorizontal="8dp"
+            app:singleSelection="true" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/case_dispo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Disponible uniquement"
+            android:layout_marginTop="10dp"
+            android:text="En stock dans au moins un magasin"
             android:textColor="@color/sporteo_navy"
             android:textSize="15sp" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/case_mon_magasin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="En stock dans mon magasin"
+            android:textColor="@color/sporteo_navy"
+            android:textSize="15sp"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/bouton_filtrer"
@@ -128,4 +179,4 @@
             android:layout_marginTop="16dp"
             android:text="Voir les produits" />
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

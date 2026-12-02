@@ -2,11 +2,13 @@ package fr.sio.sporteo.data;
 
 import java.security.SecureRandom;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Locale;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
+import fr.sio.sporteo.metier.Format;
 import fr.sio.sporteo.model.Role;
 import fr.sio.sporteo.model.Utilisateur;
 
@@ -26,19 +28,25 @@ public final class CompteDao {
 
     private static final String SELECT_UTILISATEUR =
             "SELECT u.ID_UTILISATEUR, r.LIBELLE_ROLE, u.EMAIL_UTILISATEUR, u.NOM_UTILISATEUR,"
-            + " u.PRENOM_UTILISATEUR, u.ADRESSE_UTILISATEUR, u.CODEPOSTAL_UTILISATEUR, e.ID_MAGASIN,"
+            + " u.PRENOM_UTILISATEUR, u.TELEPHONE_UTILISATEUR, u.ADRESSE_UTILISATEUR, u.CODEPOSTAL_UTILISATEUR,"
+            + " u.VILLE_UTILISATEUR, e.ID_MAGASIN, cl.ID_MAGASIN_PREFERE, cl.ANNIV_CLIENT, u.DATE_INSCRIPTION,"
             + " u.MDP_UTILISATEUR"
             + " FROM UTILISATEUR u"
             + " JOIN ROLE r ON r.ID_ROLE = u.ID_ROLE"
-            + " LEFT JOIN EMPLOYE e ON e.ID_UTILISATEUR = u.ID_UTILISATEUR ";
+            + " LEFT JOIN EMPLOYE e ON e.ID_UTILISATEUR = u.ID_UTILISATEUR"
+            + " LEFT JOIN CLIENT cl ON cl.ID_UTILISATEUR = u.ID_UTILISATEUR ";
 
     private CompteDao() {
     }
 
     private static Utilisateur lire(ResultSet rs) throws SQLException {
-        int idMagasin = rs.getInt(8);
+        int idMagasin = rs.getInt(10);
+        Integer magasin = rs.wasNull() ? null : idMagasin;
+        int idPrefere = rs.getInt(11);
+        Integer prefere = rs.wasNull() ? null : idPrefere;
         return new Utilisateur(rs.getInt(1), Role.depuis(rs.getString(2)), rs.getString(3), rs.getString(4),
-                rs.getString(5), rs.getString(6), rs.getString(7), rs.wasNull() ? null : idMagasin);
+                rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9), magasin,
+                prefere, rs.getDate(12), rs.getTimestamp(13));
     }
 
     /** Les emails sont comparés sans tenir compte des majuscules ni des espaces autour. */
@@ -63,7 +71,7 @@ public final class CompteDao {
     public static Utilisateur connecter(String email, String motDePasse) throws SQLException {
         String[] empreinte = new String[1];
         Utilisateur u = Sql.premier(SELECT_UTILISATEUR + "WHERE u.EMAIL_UTILISATEUR = ?", rs -> {
-            empreinte[0] = rs.getString(9);
+            empreinte[0] = rs.getString(14);
             return lire(rs);
         }, normaliserEmail(email));
         return u != null && verifier(motDePasse, empreinte[0]) ? u : null;
@@ -84,7 +92,7 @@ public final class CompteDao {
             return attendu != null && attendu.equals(normaliserCode(code)) ? u : null;
         } catch (SQLException e) {
             if (e.getErrorCode() == COLONNE_INCONNUE) {
-                throw new SQLException("Base à mettre à jour : exécute app/Script bdd/code_vendeur.sql");
+                throw new SQLException("Base à mettre à jour : réimporte les scripts de app/Script bdd");
             }
             throw e;
         }
@@ -108,12 +116,14 @@ public final class CompteDao {
     // ------------------------------------------------------------------ inscription
 
     /**
-     * Crée un compte client (UTILISATEUR + CLIENT) et renvoie l'utilisateur connecté.
+     * Crée un compte client (UTILISATEUR + CLIENT) et renvoie son numéro.
+     * Le client n'est PAS connecté : il revient sur l'écran de connexion et saisit son mot de passe
+     * (on vérifie ainsi qu'il le connaît bien).
      * Le consentement RGPD est obligatoire : sans lui, on refuse (ENF-04).
      */
-    public static Utilisateur inscrire(String nom, String prenom, String email, String motDePasse,
-                                       String adresse, String codePostal, boolean consentementRgpd)
-            throws SQLException {
+    public static int inscrire(String nom, String prenom, String email, String motDePasse, String telephone,
+                               String adresse, String codePostal, String ville, Date anniversaire,
+                               Integer idMagasinPrefere, boolean consentementRgpd) throws SQLException {
         if (!consentementRgpd) {
             throw new SQLException("Le consentement au traitement des données est obligatoire");
         }
@@ -121,20 +131,23 @@ public final class CompteDao {
         if (emailExiste(emailPropre)) {
             throw new SQLException("Un compte existe déjà avec cet email");
         }
-        int id = BaseDeDonnees.enTransaction(c -> inscrire(c, nom.trim(), prenom.trim(), emailPropre,
-                hacher(motDePasse), vide(adresse), vide(codePostal)));
-        return recharger(id);
+        String empreinte = hacher(motDePasse);
+        return BaseDeDonnees.enTransaction(c -> inscrire(c, nom.trim(), prenom.trim(), emailPropre, empreinte,
+                Format.telephone(telephone), vide(adresse), vide(codePostal), vide(ville), anniversaire,
+                idMagasinPrefere));
     }
 
     /** Partie « base de données » de l'inscription (séparée pour les tests). */
-    static int inscrire(Connection c, String nom, String prenom, String email, String empreinte,
-                        String adresse, String codePostal) throws SQLException {
+    static int inscrire(Connection c, String nom, String prenom, String email, String empreinte, String telephone,
+                        String adresse, String codePostal, String ville, Date anniversaire, Integer idMagasinPrefere)
+            throws SQLException {
         int id = Sql.inserer(c, "INSERT INTO UTILISATEUR (ID_ROLE, EMAIL_UTILISATEUR, MDP_UTILISATEUR,"
-                        + " NOM_UTILISATEUR, PRENOM_UTILISATEUR, ADRESSE_UTILISATEUR, CODEPOSTAL_UTILISATEUR,"
-                        + " CONSENTEMENT_RGPD, DATE_CONSENTEMENT)"
-                        + " SELECT ID_ROLE, ?, ?, ?, ?, ?, ?, 1, NOW() FROM ROLE WHERE LIBELLE_ROLE = 'CLIENT'",
-                email, empreinte, nom, prenom, adresse, codePostal);
-        Sql.executer(c, "INSERT INTO CLIENT (ID_UTILISATEUR) VALUES (?)", id);
+                        + " NOM_UTILISATEUR, PRENOM_UTILISATEUR, TELEPHONE_UTILISATEUR, ADRESSE_UTILISATEUR,"
+                        + " CODEPOSTAL_UTILISATEUR, VILLE_UTILISATEUR, CONSENTEMENT_RGPD, DATE_CONSENTEMENT)"
+                        + " SELECT ID_ROLE, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW() FROM ROLE WHERE LIBELLE_ROLE = 'CLIENT'",
+                email, empreinte, nom, prenom, telephone, adresse, codePostal, ville);
+        Sql.executer(c, "INSERT INTO CLIENT (ID_UTILISATEUR, ANNIV_CLIENT, ID_MAGASIN_PREFERE) VALUES (?, ?, ?)",
+                id, anniversaire, idMagasinPrefere);
         return id;
     }
 
@@ -173,11 +186,43 @@ public final class CompteDao {
 
     // ------------------------------------------------------------------ profil (EF-C-14)
 
-    public static void modifierProfil(int idUtilisateur, String nom, String prenom, String adresse,
-                                      String codePostal) throws SQLException {
-        Sql.executer("UPDATE UTILISATEUR SET NOM_UTILISATEUR = ?, PRENOM_UTILISATEUR = ?,"
-                        + " ADRESSE_UTILISATEUR = ?, CODEPOSTAL_UTILISATEUR = ? WHERE ID_UTILISATEUR = ?",
-                nom.trim(), prenom.trim(), vide(adresse), vide(codePostal), idUtilisateur);
+    /**
+     * Informations personnelles d'un client ou d'un employé. La date de naissance ne concerne que les
+     * clients (table CLIENT) ; pour un employé elle est ignorée.
+     */
+    public static void modifierProfil(int idUtilisateur, String nom, String prenom, String telephone, String adresse,
+                                      String codePostal, String ville, Date anniversaire) throws SQLException {
+        BaseDeDonnees.enTransaction(c -> {
+            Sql.executer(c, "UPDATE UTILISATEUR SET NOM_UTILISATEUR = ?, PRENOM_UTILISATEUR = ?,"
+                            + " TELEPHONE_UTILISATEUR = ?, ADRESSE_UTILISATEUR = ?, CODEPOSTAL_UTILISATEUR = ?,"
+                            + " VILLE_UTILISATEUR = ? WHERE ID_UTILISATEUR = ?",
+                    nom.trim(), prenom.trim(), Format.telephone(telephone), vide(adresse), vide(codePostal), vide(ville),
+                    idUtilisateur);
+            Sql.executer(c, "UPDATE CLIENT SET ANNIV_CLIENT = ? WHERE ID_UTILISATEUR = ?", anniversaire, idUtilisateur);
+            return null;
+        });
+    }
+
+    /** Le client choisit son magasin préféré : retrait des commandes, et vendeurs qui voient sa fiche. */
+    public static void choisirMagasinPrefere(int idClient, int idMagasin) throws SQLException {
+        Sql.executer("UPDATE CLIENT SET ID_MAGASIN_PREFERE = ? WHERE ID_UTILISATEUR = ?", idMagasin, idClient);
+    }
+
+    /**
+     * Change l'email (identifiant de connexion) si le mot de passe est le bon.
+     * Renvoie false si le mot de passe est faux ; refuse un email déjà utilisé.
+     */
+    public static boolean changerEmail(int idUtilisateur, String nouvelEmail, String motDePasse) throws SQLException {
+        if (!verifier(motDePasse, empreinte(idUtilisateur))) {
+            return false;
+        }
+        String propre = normaliserEmail(nouvelEmail);
+        if (Sql.premier("SELECT 1 FROM UTILISATEUR WHERE EMAIL_UTILISATEUR = ? AND ID_UTILISATEUR <> ?",
+                rs -> true, propre, idUtilisateur) != null) {
+            throw new SQLException("Un compte existe déjà avec cet email");
+        }
+        Sql.executer("UPDATE UTILISATEUR SET EMAIL_UTILISATEUR = ? WHERE ID_UTILISATEUR = ?", propre, idUtilisateur);
+        return true;
     }
 
     /** Change le mot de passe si l'ancien est le bon. */
@@ -192,8 +237,8 @@ public final class CompteDao {
 
     /**
      * Droit à l'effacement (RGPD, ENF-04) : supprime le compte client après vérification du
-     * mot de passe. Panier, favoris et avis partent avec lui (ON DELETE CASCADE) ; les commandes
-     * restent pour la comptabilité mais deviennent anonymes (ON DELETE SET NULL).
+     * mot de passe. Panier et favoris partent avec lui (ON DELETE CASCADE) ; les commandes et les avis
+     * restent mais ne sont plus reliés à lui (ON DELETE SET NULL).
      */
     public static boolean supprimerCompteClient(int idUtilisateur, String motDePasse) throws SQLException {
         if (!verifier(motDePasse, empreinte(idUtilisateur))) {

@@ -74,22 +74,25 @@ public class VenteActivity extends EcranSporteo {
             afficherClient();
             return;
         }
-        DialogueRecherche.ouvrir(this, "Choisir un client", "Nom, prénom ou email", ClientDao::rechercherClients,
-                c -> c.nomComplet() + "\n" + c.email, c -> {
+        Integer magasin = Session.magasinActif();
+        DialogueRecherche.ouvrir(this, "Choisir un client", "N° client, nom, email ou téléphone",
+                texte -> ClientDao.rechercherClients(magasin, texte),
+                c -> "Client n° " + Format.numeroClient(c.id) + " · " + c.nomComplet() + "\n" + c.email, c -> {
                     client = c;
                     afficherClient();
                 });
     }
 
     private void afficherClient() {
-        ((TextView) findViewById(R.id.texte_client)).setText(client == null ? "Client de passage" : client.nomComplet());
+        ((TextView) findViewById(R.id.texte_client)).setText(client == null ? "Client de passage"
+                : "Client n° " + Format.numeroClient(client.id) + " · " + client.nomComplet());
         ((TextView) findViewById(R.id.bouton_client)).setText(client == null ? "Choisir" : "Retirer");
     }
 
     // ------------------------------------------------------------------ articles
 
     private void choisirProduit() {
-        DialogueRecherche.ouvrir(this, "Ajouter un article", "Nom du produit", texte -> {
+        DialogueRecherche.ouvrir(this, "Ajouter un article", "Nom, marque, rayon…", texte -> {
             FiltreProduit filtre = new FiltreProduit();
             filtre.texte = texte;
             return CatalogueDao.listerProduits(filtre);
@@ -146,15 +149,14 @@ public class VenteActivity extends EcranSporteo {
         for (int i = 0; i < articles.size(); i++) {
             LignePanier a = articles.get(i);
             if (a.idVariante == variante.idVariante) {
-                articles.set(i, new LignePanier(a.idVariante, a.idProduit, a.nomProduit, a.taille, a.couleur, a.prix,
-                        a.quantite + quantite, a.univers, a.categorie, variante.quantite));
+                articles.set(i, a.avecQuantite(a.quantite + quantite));
                 afficherArticles();
                 return;
             }
         }
         articles.add(new LignePanier(variante.idVariante, produit.getId(), produit.getNom(), variante.taille,
-                variante.couleur, produit.getPrix(), quantite, produit.getUnivers(), produit.getCategorie(),
-                variante.quantite));
+                variante.couleur, produit.getPrix(), quantite, produit.getUnivers(), produit.getSousCategorie(),
+                variante.quantite, produit.getImage()));
         afficherArticles();
     }
 
@@ -167,7 +169,7 @@ public class VenteActivity extends EcranSporteo {
             View vue = LayoutInflater.from(this).inflate(R.layout.item_ligne, zone, false);
             ListeAdapter.remplir(vue, new LigneAffichee(a.nomProduit, a.taille + " · " + a.couleur + "\n"
                     + a.quantite + " × " + Format.prix(a.prix), Format.prix(a.total()), a)
-                    .avecVisuel(a.univers, a.categorie));
+                    .avecPhoto(a.image, a.univers, a.categorie));
             View retirer = vue.findViewById(R.id.bouton_retirer);
             retirer.setVisibility(View.VISIBLE);
             retirer.setOnClickListener(v -> {

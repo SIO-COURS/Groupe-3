@@ -50,6 +50,7 @@
             android:label="Fiche produit"
             android:parentActivityName="fr.sio.sporteo.CatalogueActivity" />
         <activity android:name="fr.sio.sporteo.client.CompteActivity" android:exported="false" />
+        <activity android:name="fr.sio.sporteo.client.MonMagasinActivity" android:exported="false" />
         <activity android:name="fr.sio.sporteo.client.ProfilActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name="fr.sio.sporteo.client.PanierActivity" android:exported="false" />

@@ -17,8 +17,8 @@ import java.sql.SQLException;
  *     on fait l'opération pour de vrai, on vérifie, puis on ANNULE tout (rollback).
  *     La base retrouve exactement son état de départ.
  *
- * Les chiffres attendus sont ceux du jeu de test de l'équipe (sporteo_mlr1.sql),
- * SANS le fichier facultatif catalogue_enrichi.sql.
+ * Les valeurs attendues viennent des scripts de app/Script bdd (comptes.sql et les produits fixes
+ * de outils/generer_donnees.py : Road Pro et Run Light gardent toujours le même stock).
  */
 public abstract class BaseDeTest {
 
@@ -62,12 +62,27 @@ public abstract class BaseDeTest {
         return n == null ? 0 : n;
     }
 
-    // Identifiants du jeu de test (sporteo_mlr1.sql)
+    protected static int compter(String sql, Object... params) throws SQLException {
+        Integer n = Sql.premier(sql, rs -> rs.getInt(1), params);
+        return n == null ? 0 : n;
+    }
+
+    // Les comptes de test (comptes.sql)
+    protected static final int ROOT = 1;
+    protected static final int VENDEUR_PARIS = 2;     // Julien Moreau
+    protected static final int VENDEUR_LYON = 3;      // Camille Roux
+    protected static final int CLIENT_PARIS = 4;      // Léa Dubois, magasin préféré : Paris
+    protected static final int CLIENT_LYON = 5;       // Hugo Lambert, magasin préféré : Lyon
+    protected static final String MDP_VENDEUR = "Vendeur2026";
+    protected static final String MDP_CLIENT = "Client2026";
+
     protected static final int PARIS = 1;
     protected static final int LYON = 2;
-    protected static final int EMMA = 5;            // cliente
-    protected static final int SOPHIE = 3;          // vendeuse à Paris
-    protected static final int LUCAS = 4;           // vendeur à Lyon
-    protected static final int ROAD_PRO_42_NOIR = 1;
-    protected static final int RUN_LIGHT_42_BLEU = 5;
+
+    // Produits fixes (generer_donnees.py) : leur stock ne bouge jamais dans l'historique simulé
+    protected static final int ROAD_PRO = 1;
+    protected static final int RUN_LIGHT = 2;
+    protected static final int ROAD_PRO_42_NOIR = 3;     // 8 à Paris, 4 à Lyon
+    protected static final int RUN_LIGHT_41_BLEU = 9;    // 6 à Paris, 0 à Lyon
+    protected static final int RUN_LIGHT_42_BLEU = 10;   // rupture partout
 }

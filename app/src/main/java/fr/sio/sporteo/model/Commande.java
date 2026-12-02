@@ -2,7 +2,7 @@ package fr.sio.sporteo.model;
 
 import java.sql.Timestamp;
 
-/** Une commande (table COMMANDE) avec son total calculé depuis LIGNE_COMMANDE. */
+/** Une commande (table COMMANDE) avec ses totaux calculés depuis LIGNE_COMMANDE. */
 public class Commande {
     public final int id;
     public final Timestamp date;
@@ -13,12 +13,13 @@ public class Commande {
     public final Integer idClient;      // null = client de passage
     public final String nomClient;
     public final String nomVendeur;     // null = commande passée en ligne par le client
-    public final double total;
+    public final double total;          // TTC : ce que le client paie
+    public final double totalHt;
     public final int nbArticles;
 
     public Commande(int id, Timestamp date, StatutCommande statut, String modePaiement, int idMagasin,
                     String nomMagasin, Integer idClient, String nomClient, String nomVendeur,
-                    double total, int nbArticles) {
+                    double total, double totalHt, int nbArticles) {
         this.id = id;
         this.date = date;
         this.statut = statut;
@@ -29,6 +30,12 @@ public class Commande {
         this.nomClient = nomClient;
         this.nomVendeur = nomVendeur;
         this.total = total;
+        this.totalHt = totalHt;
         this.nbArticles = nbArticles;
+    }
+
+    /** Montant de TVA compris dans le total. */
+    public double tva() {
+        return total - totalHt;
     }
 }

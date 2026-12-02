@@ -19,14 +19,14 @@ import java.util.Map;
 public final class PanierDao {
 
     static final String SELECT_LIGNES =
-            "SELECT lp.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, p.PRIX_VENTE_PRODUIT, lp.QUANTITE,"
-            + " un.NOM_UNIVERS, ca.NOM_CATEGORIE,"
-            + " (SELECT COALESCE(MAX(s.QUANTITE), 0) FROM STOCK s WHERE s.ID_VARIANT = lp.ID_VARIANT)"
+            "SELECT lp.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, p.PRIX_VENTE_TTC, lp.QUANTITE,"
+            + " un.NOM_UNIVERS, sc.NOM_SOUS_CATEGORIE,"
+            + " (SELECT COALESCE(MAX(s.QUANTITE), 0) FROM STOCK s WHERE s.ID_VARIANT = lp.ID_VARIANT),"
+            + " p.IMAGE_PRODUIT"
             + " FROM LIGNE_PANIER lp"
             + " JOIN VARIANT v ON v.ID_VARIANT = lp.ID_VARIANT"
             + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
-            + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = p.ID_CATEGORIE"
-            + " JOIN UNIVERS un ON un.ID_UNIVERS = ca.ID_UNIVERS"
+            + CatalogueDao.RAYONS
             + " WHERE lp.ID_UTILISATEUR = ? ORDER BY p.NOM_PRODUIT, v.TAILLE";
 
     private PanierDao() {
@@ -34,7 +34,7 @@ public final class PanierDao {
 
     static LignePanier ligne(java.sql.ResultSet rs) throws SQLException {
         return new LignePanier(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4), rs.getString(5),
-                rs.getDouble(6), rs.getInt(7), rs.getString(8), rs.getString(9), rs.getInt(10));
+                rs.getDouble(6), rs.getInt(7), rs.getString(8), rs.getString(9), rs.getInt(10), rs.getString(11));
     }
 
     public static List<LignePanier> lister(int idClient) throws SQLException {

@@ -170,6 +170,7 @@
                         </LinearLayout>
 
                         <View
+                            android:id="@+id/trait_commandes"
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
                             android:layout_marginStart="74dp"
@@ -203,6 +204,53 @@
                         </LinearLayout>
 
                         <View
+                            android:id="@+id/trait_favoris"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="74dp"
+                            android:background="@color/sporteo_gris_ligne" />
+
+                        <LinearLayout
+                            android:id="@+id/bouton_magasin"
+                            style="@style/Sporteo.LigneMenu">
+
+                            <ImageView
+                                style="@style/Sporteo.Icone"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_boutique"
+                                app:tint="@color/sporteo_bleu" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="14dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/Sporteo.Texte.Nom"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Mon magasin" />
+
+                                <TextView
+                                    android:id="@+id/texte_mon_magasin"
+                                    style="@style/Sporteo.Texte.Secondaire"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_fleche"
+                                app:tint="@color/sporteo_gris_texte" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/trait_magasin"
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
                             android:layout_marginStart="74dp"
@@ -225,7 +273,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="14dp"
                                 android:layout_weight="1"
-                                android:text="Mon profil et mes données" />
+                                android:text="Mes informations" />
 
                             <ImageView
                                 android:layout_width="24dp"

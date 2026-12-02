@@ -26,6 +26,7 @@ public class FormatEtStockTest {
         assertEquals("+12 %", Format.evolution(100, 112));
         assertEquals("-25 %", Format.evolution(200, 150));
         assertEquals("=", Format.evolution(0, 0));            // rien avant, rien maintenant
+        assertEquals("=", Format.evolution(57.2, 57.0));      // -0,3 % s'arrondit à 0 : pas de « -0 % »
         assertEquals("nouveau", Format.evolution(0, 50));     // rien avant : pas de pourcentage possible
     }
 

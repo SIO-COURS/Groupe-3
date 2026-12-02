@@ -23,11 +23,11 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Pas encore de photo en base (IMAGE_PRODUIT vide) : illustration du rayon (ui/Visuel) -->
+                <!-- Photo du produit ; en attendant (ou sans photo) : illustration du rayon (ui/Visuel) -->
                 <FrameLayout
                     android:id="@+id/fond_visuel"
                     android:layout_width="match_parent"
-                    android:layout_height="310dp">
+                    android:layout_height="340dp">
 
                     <ImageView
                         android:layout_width="220dp"
@@ -46,6 +46,14 @@
                         android:layout_gravity="center"
                         android:layout_marginTop="6dp"
                         android:contentDescription="@null" />
+
+                    <ImageView
+                        android:id="@+id/image_photo"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -110,7 +118,48 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:textSize="25sp" />
+                        android:textSize="23sp" />
+
+                    <!-- « Running › Chaussures de running › Chaussures route · Homme · Réf. 000001 » -->
+                    <TextView
+                        android:id="@+id/texte_rayon"
+                        style="@style/Sporteo.Texte.Secondaire"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textSize="12sp" />
+
+                    <!-- Prix TTC et détail HT + TVA -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/texte_prix_grand"
+                            style="@style/Sporteo.Texte.Prix"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/fond_prix"
+                            android:includeFontPadding="false"
+                            android:paddingStart="10dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="6dp"
+                            android:textColor="@color/sporteo_navy"
+                            android:textSize="24sp" />
+
+                        <TextView
+                            android:id="@+id/texte_prix_detail"
+                            style="@style/Sporteo.Texte.Secondaire"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/texte_description"
@@ -251,6 +300,16 @@
                         android:visibility="gone"
                         app:icon="@drawable/ic_etoile"
                         app:iconGravity="textStart" />
+
+                    <!-- Auteur et licence de la photo (Wikimedia Commons) : demandé par la licence -->
+                    <TextView
+                        android:id="@+id/texte_credit"
+                        style="@style/Sporteo.Texte.Secondaire"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

@@ -75,25 +75,44 @@ public enum Periode {
         return new Intervalle(debut, fin);
     }
 
-    /** La période juste avant (hier, la semaine d'avant, le mois dernier, l'an dernier). */
+    /**
+     * La période juste avant (hier, la semaine d'avant, le mois dernier, l'an dernier), coupée
+     * AU MÊME MOMENT : le 2 décembre à 15h, « ce mois-ci » (1er au 2 à 15h) est comparé au 1er–2 novembre
+     * à 15h, et non au mois de novembre entier, sinon on afficherait « −90 % » à chaque début de mois.
+     */
     public Intervalle precedent(Calendar maintenant) {
-        Calendar decale = (Calendar) maintenant.clone();
+        Calendar memeMoment = (Calendar) maintenant.clone();
         switch (this) {
             case JOUR:
-                decale.add(Calendar.DAY_OF_MONTH, -1);
+                memeMoment.add(Calendar.DAY_OF_MONTH, -1);
                 break;
             case SEMAINE:
-                decale.add(Calendar.DAY_OF_MONTH, -7);
+                memeMoment.add(Calendar.DAY_OF_MONTH, -7);
                 break;
             case MOIS:
-                decale.set(Calendar.DAY_OF_MONTH, 1);
-                decale.add(Calendar.MONTH, -1);
+                memeMoment.add(Calendar.MONTH, -1);    // le 31 mars donne le 28 (ou 29) février
                 break;
             default:
-                decale.add(Calendar.YEAR, -1);
+                memeMoment.add(Calendar.YEAR, -1);
                 break;
         }
-        return intervalle(decale);
+        Calendar debut = Calendar.getInstance(maintenant.getTimeZone(), Locale.FRANCE);
+        debut.setTimeInMillis(intervalle(memeMoment).debut.getTime());
+        return new Intervalle(debut, memeMoment);
+    }
+
+    /** À quoi sont comparés les indicateurs (sous-titre du tableau de bord). */
+    public String comparaison() {
+        switch (this) {
+            case JOUR:
+                return "vs hier à la même heure";
+            case SEMAINE:
+                return "vs les 7 jours d'avant";
+            case MOIS:
+                return "vs le mois dernier à date";
+            default:
+                return "vs l'an dernier à date";
+        }
     }
 
     /** Format MySQL (DATE_FORMAT) qui regroupe les ventes par tranche du graphique. */

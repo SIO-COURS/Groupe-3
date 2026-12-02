@@ -2,67 +2,119 @@ package fr.sio.sporteo.data;
 
 import fr.sio.sporteo.model.Avis;
 import fr.sio.sporteo.model.DispoMagasin;
+import fr.sio.sporteo.model.Facettes;
 import fr.sio.sporteo.model.FiltreProduit;
+import fr.sio.sporteo.model.Magasin;
 import fr.sio.sporteo.model.Produit;
 import fr.sio.sporteo.model.Rubrique;
 import fr.sio.sporteo.model.Variante;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Toutes les requêtes du catalogue client (Mission 2). Chaque méthode ouvre sa connexion, lit, referme.
  * À appeler hors du thread principal (voir Requete.lancer).
  * Aucune donnée de stock n'est mise en cache : chaque appel relit la base (ENF-01, zéro survente).
+ *
+ * Rayons : UNIVERS (Cyclisme) -> CATEGORIE (Casques) -> SOUS_CATEGORIE (Casques VTT) -> PRODUIT.
  */
 public final class CatalogueDao {
 
-    /** Une carte produit : infos, rayon, stock total (toutes variantes, tous magasins) et note moyenne. */
-    static final String SELECT_PRODUIT =
-            "SELECT p.ID_PRODUIT, p.NOM_PRODUIT, m.NOM_MARQUE, p.PRIX_VENTE_PRODUIT, p.DESC_PRODUIT,"
-            + " un.NOM_UNIVERS, ca.NOM_CATEGORIE,"
-            + " (SELECT COALESCE(SUM(st.QUANTITE), 0) FROM VARIANT va JOIN STOCK st ON st.ID_VARIANT = va.ID_VARIANT"
-            + " WHERE va.ID_PRODUIT = p.ID_PRODUIT) AS STOCK_TOTAL,"
-            + " (SELECT COALESCE(AVG(av.NOTE_AVIS), 0) FROM AVIS av WHERE av.ID_PRODUIT = p.ID_PRODUIT) AS NOTE_MOYENNE,"
-            + " (SELECT COUNT(*) FROM AVIS av WHERE av.ID_PRODUIT = p.ID_PRODUIT) AS NB_AVIS"
-            + " FROM PRODUIT p"
-            + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = p.ID_CATEGORIE"
+    /** Les jointures qui relient un produit p à ses rayons (sc, ca, un) et à sa marque (m). */
+    static final String RAYONS = " JOIN SOUS_CATEGORIE sc ON sc.ID_SOUS_CATEGORIE = p.ID_SOUS_CATEGORIE"
+            + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = sc.ID_CATEGORIE"
             + " JOIN UNIVERS un ON un.ID_UNIVERS = ca.ID_UNIVERS"
             + " LEFT JOIN MARQUE m ON m.ID_MARQUE = p.ID_MARQUE ";
+
+    private static final String NOTE_MOYENNE =
+            "(SELECT COALESCE(AVG(av.NOTE_AVIS), 0) FROM AVIS av WHERE av.ID_PRODUIT = p.ID_PRODUIT)";
+
+    /** Une carte produit : infos, rayon, photo, prix, stock total (tous magasins) et note moyenne. */
+    static final String SELECT_PRODUIT =
+            "SELECT p.ID_PRODUIT, p.NOM_PRODUIT, m.NOM_MARQUE, p.PRIX_VENTE_TTC, p.PRIX_VENTE_HT, p.TAUX_TVA,"
+            + " p.DESC_PRODUIT, un.NOM_UNIVERS, ca.NOM_CATEGORIE, sc.NOM_SOUS_CATEGORIE, p.PUBLIC_PRODUIT,"
+            + " p.IMAGE_PRODUIT, p.CREDIT_IMAGE,"
+            + " (SELECT COALESCE(SUM(st.QUANTITE), 0) FROM VARIANT va JOIN STOCK st ON st.ID_VARIANT = va.ID_VARIANT"
+            + " WHERE va.ID_PRODUIT = p.ID_PRODUIT) AS STOCK_TOTAL,"
+            + " " + NOTE_MOYENNE + " AS NOTE_MOYENNE,"
+            + " (SELECT COUNT(*) FROM AVIS av WHERE av.ID_PRODUIT = p.ID_PRODUIT) AS NB_AVIS"
+            + " FROM PRODUIT p" + RAYONS;
 
     private CatalogueDao() {
     }
 
     static Produit produit(java.sql.ResultSet rs) throws SQLException {
-        return new Produit(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getDouble(4), rs.getString(5),
-                rs.getString(6), rs.getString(7), rs.getInt(8), rs.getDouble(9), rs.getInt(10));
+        return new Produit(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getDouble(4), rs.getDouble(5),
+                rs.getDouble(6), rs.getString(7), rs.getString(8), rs.getString(9), rs.getString(10),
+                rs.getString(11), rs.getString(12), rs.getString(13), rs.getInt(14), rs.getDouble(15), rs.getInt(16));
     }
 
-    // ---------------------------------------------------------------- navigation
+    // ---------------------------------------------------------------- navigation dans les rayons
 
     public static List<Rubrique> listerUnivers() throws SQLException {
-        return Sql.lister("SELECT un.ID_UNIVERS, un.NOM_UNIVERS, COUNT(p.ID_PRODUIT) FROM UNIVERS un"
+        return Sql.lister("SELECT un.ID_UNIVERS, un.NOM_UNIVERS, COUNT(p.ID_PRODUIT), un.IMAGE_UNIVERS FROM UNIVERS un"
                 + " LEFT JOIN CATEGORIE ca ON ca.ID_UNIVERS = un.ID_UNIVERS"
-                + " LEFT JOIN PRODUIT p ON p.ID_CATEGORIE = ca.ID_CATEGORIE AND p.ACTIF_PRODUIT = 1"
-                + " GROUP BY un.ID_UNIVERS, un.NOM_UNIVERS ORDER BY un.NOM_UNIVERS", CatalogueDao::rayon);
+                + " LEFT JOIN SOUS_CATEGORIE sc ON sc.ID_CATEGORIE = ca.ID_CATEGORIE"
+                + " LEFT JOIN PRODUIT p ON p.ID_SOUS_CATEGORIE = sc.ID_SOUS_CATEGORIE AND p.ACTIF_PRODUIT = 1"
+                + " GROUP BY un.ID_UNIVERS, un.NOM_UNIVERS, un.IMAGE_UNIVERS ORDER BY un.ID_UNIVERS", CatalogueDao::rayon);
     }
 
+    /** Les catégories d'un univers ; leur photo est celle de leur produit le mieux noté. */
     public static List<Rubrique> listerCategories(int idUnivers) throws SQLException {
-        return Sql.lister("SELECT ca.ID_CATEGORIE, ca.NOM_CATEGORIE, COUNT(p.ID_PRODUIT) FROM CATEGORIE ca"
-                + " LEFT JOIN PRODUIT p ON p.ID_CATEGORIE = ca.ID_CATEGORIE AND p.ACTIF_PRODUIT = 1"
-                + " WHERE ca.ID_UNIVERS = ? GROUP BY ca.ID_CATEGORIE, ca.NOM_CATEGORIE ORDER BY ca.NOM_CATEGORIE",
+        return Sql.lister("SELECT ca.ID_CATEGORIE, ca.NOM_CATEGORIE, COUNT(p.ID_PRODUIT),"
+                        + " (SELECT p2.IMAGE_PRODUIT FROM PRODUIT p2 JOIN SOUS_CATEGORIE s2"
+                        + " ON s2.ID_SOUS_CATEGORIE = p2.ID_SOUS_CATEGORIE WHERE s2.ID_CATEGORIE = ca.ID_CATEGORIE"
+                        + " AND p2.ACTIF_PRODUIT = 1 AND p2.IMAGE_PRODUIT IS NOT NULL ORDER BY p2.ID_PRODUIT LIMIT 1)"
+                        + " FROM CATEGORIE ca LEFT JOIN SOUS_CATEGORIE sc ON sc.ID_CATEGORIE = ca.ID_CATEGORIE"
+                        + " LEFT JOIN PRODUIT p ON p.ID_SOUS_CATEGORIE = sc.ID_SOUS_CATEGORIE AND p.ACTIF_PRODUIT = 1"
+                        + " WHERE ca.ID_UNIVERS = ? GROUP BY ca.ID_CATEGORIE, ca.NOM_CATEGORIE ORDER BY ca.ID_CATEGORIE",
                 CatalogueDao::rayon, idUnivers);
+    }
+
+    /** Les sous-catégories d'une catégorie (« Casques route », « Casques VTT »…). */
+    public static List<Rubrique> listerSousCategories(int idCategorie) throws SQLException {
+        return Sql.lister("SELECT sc.ID_SOUS_CATEGORIE, sc.NOM_SOUS_CATEGORIE, COUNT(p.ID_PRODUIT),"
+                        + " (SELECT p2.IMAGE_PRODUIT FROM PRODUIT p2 WHERE p2.ID_SOUS_CATEGORIE = sc.ID_SOUS_CATEGORIE"
+                        + " AND p2.ACTIF_PRODUIT = 1 AND p2.IMAGE_PRODUIT IS NOT NULL ORDER BY p2.ID_PRODUIT LIMIT 1)"
+                        + " FROM SOUS_CATEGORIE sc"
+                        + " LEFT JOIN PRODUIT p ON p.ID_SOUS_CATEGORIE = sc.ID_SOUS_CATEGORIE AND p.ACTIF_PRODUIT = 1"
+                        + " WHERE sc.ID_CATEGORIE = ? GROUP BY sc.ID_SOUS_CATEGORIE, sc.NOM_SOUS_CATEGORIE"
+                        + " ORDER BY sc.ID_SOUS_CATEGORIE",
+                CatalogueDao::rayon, idCategorie);
+    }
+
+    /**
+     * Recherche (EF-C-03) : les sous-catégories où se trouvent les produits trouvés, les plus fournies d'abord.
+     * Elles s'affichent en pastilles au-dessus des résultats pour affiner d'un geste.
+     */
+    public static List<Rubrique> listerRayonsTrouves(FiltreProduit filtre) throws SQLException {
+        FiltreProduit sansRayon = filtre.copie();
+        sansRayon.idSousCategorie = null;
+        List<Object> params = new ArrayList<>();
+        String where = where(sansRayon, params);
+        return Sql.lister("SELECT sc.ID_SOUS_CATEGORIE, sc.NOM_SOUS_CATEGORIE, COUNT(*), NULL FROM PRODUIT p" + RAYONS
+                        + where + " GROUP BY sc.ID_SOUS_CATEGORIE, sc.NOM_SOUS_CATEGORIE ORDER BY 3 DESC, 2 LIMIT 15",
+                CatalogueDao::rayon, params.toArray());
     }
 
     public static List<Rubrique> listerMarques() throws SQLException {
         return Sql.lister("SELECT ID_MARQUE, NOM_MARQUE FROM MARQUE ORDER BY NOM_MARQUE", CatalogueDao::rubrique);
     }
 
-    /** Les tailles existantes parmi les produits en vente (pour le filtre). */
+    /** Toutes les tailles en vente, dans l'ordre naturel (38 avant 40, S avant M). */
     public static List<String> listerTailles() throws SQLException {
-        return Sql.lister("SELECT DISTINCT v.TAILLE FROM VARIANT v JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
-                + " WHERE p.ACTIF_PRODUIT = 1 ORDER BY v.TAILLE", rs -> rs.getString(1));
+        List<String> tailles = Sql.lister("SELECT DISTINCT v.TAILLE FROM VARIANT v"
+                + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT WHERE p.ACTIF_PRODUIT = 1", rs -> rs.getString(1));
+        tailles.sort(ORDRE_TAILLES);
+        return tailles;
     }
 
     public static List<String> listerCouleurs() throws SQLException {
@@ -70,57 +122,181 @@ public final class CatalogueDao {
                 + " WHERE p.ACTIF_PRODUIT = 1 ORDER BY v.COULEUR", rs -> rs.getString(1));
     }
 
+    /**
+     * Les valeurs utiles dans la feuille « Filtrer » pour ce rayon ou cette recherche (filtres précis) :
+     * marques, tailles, couleurs et publics qui existent vraiment, et la fourchette de prix.
+     */
+    public static Facettes facettes(FiltreProduit rayon) throws SQLException {
+        FiltreProduit base = new FiltreProduit();
+        base.idUnivers = rayon.idUnivers;
+        base.idCategorie = rayon.idCategorie;
+        base.idSousCategorie = rayon.idSousCategorie;
+        base.texte = rayon.texte;
+        List<Object> params = new ArrayList<>();
+        String where = where(base, params);
+        Object[] p = params.toArray();
+        Facettes f = new Facettes();
+        try (Connection c = BaseDeDonnees.getConnexion()) {
+            f.marques.addAll(Sql.lister(c, "SELECT DISTINCT m.ID_MARQUE, m.NOM_MARQUE FROM PRODUIT p" + RAYONS + where
+                    + " AND m.ID_MARQUE IS NOT NULL ORDER BY m.NOM_MARQUE", CatalogueDao::rubrique, p));
+            f.tailles.addAll(Sql.lister(c, "SELECT DISTINCT v.TAILLE FROM PRODUIT p" + RAYONS
+                    + " JOIN VARIANT v ON v.ID_PRODUIT = p.ID_PRODUIT" + where, rs -> rs.getString(1), p));
+            f.tailles.sort(ORDRE_TAILLES);
+            f.couleurs.addAll(Sql.lister(c, "SELECT DISTINCT v.COULEUR FROM PRODUIT p" + RAYONS
+                    + " JOIN VARIANT v ON v.ID_PRODUIT = p.ID_PRODUIT" + where + " ORDER BY v.COULEUR", rs -> rs.getString(1), p));
+            f.publics.addAll(Sql.lister(c, "SELECT DISTINCT p.PUBLIC_PRODUIT FROM PRODUIT p" + RAYONS + where
+                    + " ORDER BY FIELD(p.PUBLIC_PRODUIT, 'Homme', 'Femme', 'Enfant', 'Mixte')", rs -> rs.getString(1), p));
+            Sql.premier(c, "SELECT COALESCE(MIN(p.PRIX_VENTE_TTC), 0), COALESCE(MAX(p.PRIX_VENTE_TTC), 0) FROM PRODUIT p"
+                    + RAYONS + where, rs -> {
+                f.prixMin = rs.getDouble(1);
+                f.prixMax = rs.getDouble(2);
+                return null;
+            }, p);
+        }
+        return f;
+    }
+
+    /** « 38 » avant « 40 », « 6 ans » avant « 10 ans », « S » avant « M » avant « XL ». */
+    static final Comparator<String> ORDRE_TAILLES = new Comparator<String>() {
+        private final Pattern nombre = Pattern.compile("^(\\d+)");
+        private final List<String> lettres = Arrays.asList("XS", "S", "M", "L", "XL", "XXL");
+
+        @Override
+        public int compare(String a, String b) {
+            Matcher ma = nombre.matcher(a);
+            Matcher mb = nombre.matcher(b);
+            boolean na = ma.find();
+            boolean nb = mb.find();
+            if (na && nb) {
+                int c = Integer.compare(Integer.parseInt(ma.group(1)), Integer.parseInt(mb.group(1)));
+                return c != 0 ? c : a.compareTo(b);
+            }
+            int la = lettres.indexOf(a.toUpperCase(Locale.ROOT));
+            int lb = lettres.indexOf(b.toUpperCase(Locale.ROOT));
+            if (la >= 0 && lb >= 0) {
+                return Integer.compare(la, lb);
+            }
+            if (na != nb) {
+                return na ? -1 : 1;
+            }
+            if ((la >= 0) != (lb >= 0)) {
+                return la >= 0 ? -1 : 1;
+            }
+            return a.compareToIgnoreCase(b);
+        }
+    };
+
     // ---------------------------------------------------------------- produits
 
-    /** Produits ACTIFS correspondant au filtre (catégorie, recherche, marque, prix, taille, couleur, dispo). */
-    public static List<Produit> listerProduits(FiltreProduit filtre) throws SQLException {
-        StringBuilder sql = new StringBuilder(SELECT_PRODUIT + "WHERE p.ACTIF_PRODUIT = 1");
-        List<Object> params = new ArrayList<>();
-
-        if (filtre.idCategorie != null) {
-            sql.append(" AND p.ID_CATEGORIE = ?");
-            params.add(filtre.idCategorie);
+    /**
+     * Le « WHERE » commun à la liste, aux pastilles de rayons et aux facettes.
+     * Chaque critère non vide ajoute une condition et son paramètre « ? » (jamais de texte collé dans le SQL).
+     */
+    private static String where(FiltreProduit f, List<Object> params) {
+        StringBuilder sql = new StringBuilder(" WHERE p.ACTIF_PRODUIT = 1");
+        if (f.idUnivers != null) {
+            sql.append(" AND un.ID_UNIVERS = ?");
+            params.add(f.idUnivers);
         }
-        if (filtre.texte != null && !filtre.texte.isEmpty()) {
-            sql.append(" AND p.NOM_PRODUIT LIKE ?");
-            params.add("%" + filtre.texte + "%");
+        if (f.idCategorie != null) {
+            sql.append(" AND ca.ID_CATEGORIE = ?");
+            params.add(f.idCategorie);
         }
-        if (filtre.idMarque != null) {
+        if (f.idSousCategorie != null) {
+            sql.append(" AND sc.ID_SOUS_CATEGORIE = ?");
+            params.add(f.idSousCategorie);
+        }
+        // Recherche : chaque mot doit se trouver dans le nom, la marque, le public ou l'un des rayons.
+        // « casque vtt » trouve donc les produits de la sous-catégorie « Casques VTT ».
+        if (f.texte != null && !f.texte.trim().isEmpty()) {
+            for (String mot : f.texte.trim().split("\\s+")) {
+                sql.append(" AND CONCAT_WS(' ', p.NOM_PRODUIT, m.NOM_MARQUE, p.PUBLIC_PRODUIT, sc.NOM_SOUS_CATEGORIE,"
+                        + " ca.NOM_CATEGORIE, un.NOM_UNIVERS) LIKE ?");
+                params.add("%" + mot + "%");
+            }
+        }
+        if (f.idMarque != null) {
             sql.append(" AND p.ID_MARQUE = ?");
-            params.add(filtre.idMarque);
+            params.add(f.idMarque);
         }
-        if (filtre.prixMax != null) {
-            sql.append(" AND p.PRIX_VENTE_PRODUIT <= ?");
-            params.add(filtre.prixMax);
+        if (f.prixMin != null) {
+            sql.append(" AND p.PRIX_VENTE_TTC >= ?");
+            params.add(f.prixMin);
+        }
+        if (f.prixMax != null) {
+            sql.append(" AND p.PRIX_VENTE_TTC <= ?");
+            params.add(f.prixMax);
+        }
+        if (f.publicCible != null) {
+            sql.append(" AND p.PUBLIC_PRODUIT = ?");
+            params.add(f.publicCible);
+        }
+        if (f.noteMin != null) {
+            sql.append(" AND ").append(NOTE_MOYENNE).append(" >= ?");
+            params.add(f.noteMin);
         }
         // Taille, couleur et disponibilité portent sur la MÊME variante : « un 42 Noir en stock »,
         // et non « un 42 quelque part et du Noir ailleurs ».
-        boolean filtreVariante = filtre.taille != null || filtre.couleur != null || filtre.disponibleSeulement;
+        boolean filtreVariante = f.taille != null || f.couleur != null || f.disponibleSeulement
+                || f.idMagasinDispo != null;
         if (filtreVariante) {
             sql.append(" AND EXISTS (SELECT 1 FROM VARIANT v WHERE v.ID_PRODUIT = p.ID_PRODUIT");
-            if (filtre.taille != null) {
+            if (f.taille != null) {
                 sql.append(" AND v.TAILLE = ?");
-                params.add(filtre.taille);
+                params.add(f.taille);
             }
-            if (filtre.couleur != null) {
+            if (f.couleur != null) {
                 sql.append(" AND v.COULEUR = ?");
-                params.add(filtre.couleur);
+                params.add(f.couleur);
             }
-            if (filtre.disponibleSeulement) {
+            if (f.idMagasinDispo != null) {
+                sql.append(" AND EXISTS (SELECT 1 FROM STOCK s WHERE s.ID_VARIANT = v.ID_VARIANT AND s.QUANTITE > 0"
+                        + " AND s.ID_MAGASIN = ?)");
+                params.add(f.idMagasinDispo);
+            } else if (f.disponibleSeulement) {
                 sql.append(" AND EXISTS (SELECT 1 FROM STOCK s WHERE s.ID_VARIANT = v.ID_VARIANT AND s.QUANTITE > 0)");
             }
             sql.append(")");
         }
-        sql.append(" ORDER BY p.NOM_PRODUIT");
-
-        return Sql.lister(sql.toString(), CatalogueDao::produit, params.toArray());
+        return sql.toString();
     }
 
-    /** Les produits les mieux notés et encore en stock, pour l'accueil. */
+    /** Produits ACTIFS correspondant au filtre, dans l'ordre demandé (tri). */
+    public static List<Produit> listerProduits(FiltreProduit filtre) throws SQLException {
+        List<Object> params = new ArrayList<>();
+        String sql = SELECT_PRODUIT + where(filtre, params) + " ORDER BY " + ordre(filtre.tri);
+        return Sql.lister(sql, CatalogueDao::produit, params.toArray());
+    }
+
+    private static String ordre(FiltreProduit.Tri tri) {
+        switch (tri == null ? FiltreProduit.Tri.PERTINENCE : tri) {
+            case PRIX_CROISSANT:
+                return "p.PRIX_VENTE_TTC, p.NOM_PRODUIT";
+            case PRIX_DECROISSANT:
+                return "p.PRIX_VENTE_TTC DESC, p.NOM_PRODUIT";
+            case MIEUX_NOTES:
+                return "NOTE_MOYENNE DESC, NB_AVIS DESC, p.NOM_PRODUIT";
+            case NOUVEAUTES:
+                return "p.DATE_AJOUT DESC, p.ID_PRODUIT DESC";
+            default:
+                // Pertinence : d'abord ce qu'on peut acheter, puis les plus populaires (nombre d'avis)
+                return "STOCK_TOTAL > 0 DESC, NB_AVIS DESC, p.NOM_PRODUIT";
+        }
+    }
+
+    /** Les produits les mieux notés (au moins 3 avis) et encore en stock, pour l'accueil. */
     public static List<Produit> listerCoupsDeCoeur(int combien) throws SQLException {
         return Sql.lister(SELECT_PRODUIT + "WHERE p.ACTIF_PRODUIT = 1 AND EXISTS (SELECT 1 FROM VARIANT v"
                 + " JOIN STOCK s ON s.ID_VARIANT = v.ID_VARIANT WHERE v.ID_PRODUIT = p.ID_PRODUIT AND s.QUANTITE > 0)"
-                + " ORDER BY NOTE_MOYENNE DESC, NB_AVIS DESC, p.NOM_PRODUIT LIMIT ?", CatalogueDao::produit, combien);
+                + " HAVING NB_AVIS >= 3 ORDER BY NOTE_MOYENNE DESC, NB_AVIS DESC, p.NOM_PRODUIT LIMIT ?",
+                CatalogueDao::produit, combien);
+    }
+
+    /** Les derniers produits arrivés au catalogue, encore en stock. */
+    public static List<Produit> listerNouveautes(int combien) throws SQLException {
+        return Sql.lister(SELECT_PRODUIT + "WHERE p.ACTIF_PRODUIT = 1 AND EXISTS (SELECT 1 FROM VARIANT v"
+                + " JOIN STOCK s ON s.ID_VARIANT = v.ID_VARIANT WHERE v.ID_PRODUIT = p.ID_PRODUIT AND s.QUANTITE > 0)"
+                + " ORDER BY p.DATE_AJOUT DESC, p.ID_PRODUIT DESC LIMIT ?", CatalogueDao::produit, combien);
     }
 
     /** Un produit complet (avec description), ou null s'il n'existe pas ou n'est plus actif. */
@@ -133,39 +309,51 @@ public final class CatalogueDao {
 
     /** Seules les combinaisons taille/couleur qui existent dans VARIANT, avec leur stock tous magasins confondus. */
     public static List<Variante> listerVariantes(int idProduit) throws SQLException {
-        return Sql.lister("SELECT v.ID_VARIANT, v.TAILLE, v.COULEUR, COALESCE(SUM(s.QUANTITE), 0) FROM VARIANT v"
-                        + " LEFT JOIN STOCK s ON s.ID_VARIANT = v.ID_VARIANT WHERE v.ID_PRODUIT = ?"
+        List<Variante> variantes = Sql.lister("SELECT v.ID_VARIANT, v.TAILLE, v.COULEUR, COALESCE(SUM(s.QUANTITE), 0)"
+                        + " FROM VARIANT v LEFT JOIN STOCK s ON s.ID_VARIANT = v.ID_VARIANT WHERE v.ID_PRODUIT = ?"
                         + " GROUP BY v.ID_VARIANT, v.TAILLE, v.COULEUR ORDER BY v.ID_VARIANT",
                 rs -> new Variante(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getInt(4)), idProduit);
+        variantes.sort((a, b) -> ORDRE_TAILLES.compare(a.getTaille(), b.getTaille()));
+        return variantes;
     }
 
     /** Stock de la variante dans CHAQUE magasin. LEFT JOIN : sans ligne dans STOCK, la quantité vaut 0. */
     public static List<DispoMagasin> listerDispo(int idVariante) throws SQLException {
-        return Sql.lister("SELECT m.NOM_MAGASIN, COALESCE(s.QUANTITE, 0) "
+        return Sql.lister("SELECT m.ID_MAGASIN, m.NOM_MAGASIN, COALESCE(s.QUANTITE, 0) "
                         + "FROM MAGASIN m LEFT JOIN STOCK s "
                         + "ON s.ID_MAGASIN = m.ID_MAGASIN AND s.ID_VARIANT = ? "
                         + "ORDER BY m.NOM_MAGASIN",
-                rs -> new DispoMagasin(rs.getString(1), rs.getInt(2)), idVariante);
+                rs -> new DispoMagasin(rs.getInt(1), rs.getString(2), rs.getInt(3)), idVariante);
+    }
+
+    /** Les magasins avec leurs coordonnées (« Mon magasin », magasin le plus proche). */
+    public static List<Magasin> listerMagasins() throws SQLException {
+        return Sql.lister("SELECT ID_MAGASIN, NOM_MAGASIN, ADRESSE_MAGASIN, CODEPOSTAL_MAGASIN, VILLE_MAGASIN,"
+                        + " TELEPHONE_MAGASIN, HORAIRES_MAGASIN, LATITUDE_MAGASIN, LONGITUDE_MAGASIN FROM MAGASIN"
+                        + " ORDER BY NOM_MAGASIN",
+                rs -> new Magasin(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
+                        rs.getString(6), rs.getString(7), rs.getDouble(8), rs.getDouble(9)));
     }
 
     // ---------------------------------------------------------------- avis (EF-C-13)
 
     /** Les avis d'un produit, du plus récent au plus ancien. Auteur affiché : « Emma L. ». */
     public static List<Avis> listerAvis(int idProduit) throws SQLException {
-        return Sql.lister("SELECT a.NOTE_AVIS, a.COMMENTAIRE_AVIS, a.DATE_AVIS,"
-                        + " CONCAT(u.PRENOM_UTILISATEUR, ' ', LEFT(u.NOM_UTILISATEUR, 1), '.'), a.ID_UTILISATEUR"
-                        + " FROM AVIS a JOIN UTILISATEUR u ON u.ID_UTILISATEUR = a.ID_UTILISATEUR"
-                        + " WHERE a.ID_PRODUIT = ? ORDER BY a.DATE_AVIS DESC",
-                rs -> new Avis(rs.getInt(1), rs.getString(2), rs.getTimestamp(3), rs.getString(4), rs.getInt(5)),
-                idProduit);
+        return Sql.lister("SELECT a.NOTE_AVIS, a.COMMENTAIRE_AVIS, a.DATE_AVIS, a.PSEUDO_AVIS, a.ID_UTILISATEUR"
+                        + " FROM AVIS a WHERE a.ID_PRODUIT = ? ORDER BY a.DATE_AVIS DESC",
+                rs -> {
+                    int id = rs.getInt(5);
+                    return new Avis(rs.getInt(1), rs.getString(2), rs.getTimestamp(3), rs.getString(4),
+                            rs.wasNull() ? null : id);
+                }, idProduit);
     }
 
     private static Rubrique rubrique(java.sql.ResultSet rs) throws SQLException {
         return new Rubrique(rs.getInt(1), rs.getString(2));
     }
 
-    /** Univers ou catégorie, avec son nombre de produits en vente. */
+    /** Univers, catégorie ou sous-catégorie, avec son nombre de produits en vente et sa photo. */
     private static Rubrique rayon(java.sql.ResultSet rs) throws SQLException {
-        return new Rubrique(rs.getInt(1), rs.getString(2), rs.getInt(3));
+        return new Rubrique(rs.getInt(1), rs.getString(2), rs.getInt(3), rs.getString(4));
     }
 }

@@ -10,6 +10,9 @@ public final class Validation {
 
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$");
     private static final Pattern CODE_POSTAL = Pattern.compile("^\\d{5}$");
+    /** Numéro français : 10 chiffres commençant par 0, ou +33 suivi de 9 chiffres. */
+    private static final Pattern TELEPHONE = Pattern.compile("^(0[1-9]\\d{8}|\\+33[1-9]\\d{8})$");
+    private static final Pattern DATE = Pattern.compile("^(\\d{2})/(\\d{2})/(\\d{4})$");
 
     /** Longueur minimale d'un mot de passe pour un nouveau compte (ENF-03). */
     public static final int LONGUEUR_MIN_MOT_DE_PASSE = 8;
@@ -52,6 +55,46 @@ public final class Validation {
             return null;
         }
         return CODE_POSTAL.matcher(cp.trim()).matches() ? null : "Le code postal doit faire 5 chiffres";
+    }
+
+    /** Téléphone : obligatoire si « obligatoire », sinon vide accepté. Espaces, points et tirets ignorés. */
+    public static String telephone(String saisie, boolean obligatoire) {
+        String chiffres = saisie == null ? "" : saisie.replaceAll("[\\s.\\-]", "");
+        if (chiffres.isEmpty()) {
+            return obligatoire ? "Le téléphone est obligatoire" : null;
+        }
+        return TELEPHONE.matcher(chiffres).matches() ? null
+                : "Le téléphone doit faire 10 chiffres. Exemple : 06 12 34 56 78";
+    }
+
+    /** Date de naissance « jj/mm/aaaa » : renvoie la date, ou null si vide ou invalide. */
+    public static java.sql.Date dateNaissance(String saisie) {
+        java.util.regex.Matcher m = DATE.matcher(saisie == null ? "" : saisie.trim());
+        if (!m.matches()) {
+            return null;
+        }
+        int jour = Integer.parseInt(m.group(1));
+        int mois = Integer.parseInt(m.group(2));
+        int annee = Integer.parseInt(m.group(3));
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setLenient(false);
+        c.clear();
+        c.set(annee, mois - 1, jour);
+        try {
+            long t = c.getTimeInMillis();
+            int anneeCourante = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+            return annee >= 1900 && annee <= anneeCourante ? new java.sql.Date(t) : null;
+        } catch (IllegalArgumentException e) {
+            return null;   // 31/02/2000, 15/13/1990…
+        }
+    }
+
+    /** Message d'erreur pour une date de naissance saisie (vide accepté). */
+    public static String verifierDateNaissance(String saisie) {
+        if (saisie == null || saisie.trim().isEmpty()) {
+            return null;
+        }
+        return dateNaissance(saisie) != null ? null : "La date de naissance doit être au format jj/mm/aaaa";
     }
 
     /** Lit un entier positif saisi par l'utilisateur ; renvoie null si la saisie n'est pas valide. */

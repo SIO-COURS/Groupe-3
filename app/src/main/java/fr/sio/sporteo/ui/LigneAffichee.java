@@ -4,7 +4,8 @@ package fr.sio.sporteo.ui;
  * Une ligne de liste prête à afficher : titre, sous-titre, valeur à droite et pastille.
  * Chaque écran transforme ses données (commande, client, stock…) en LigneAffichee :
  * une seule mise en page (item_ligne.xml) sert à toutes les listes de l'appli.
- * À gauche, au choix : une icône, les initiales d'une personne ou l'illustration d'un produit.
+ * À gauche, au choix : une icône, les initiales d'une personne ou la photo d'un produit.
+ * Une ligne peut aussi être un simple intertitre (« Aujourd'hui », « Hier »…).
  */
 public class LigneAffichee {
 
@@ -20,6 +21,8 @@ public class LigneAffichee {
     public final Object donnee;
     /** true = valeur de droite en navy (neutre) ; false = orange (prix, alerte). */
     public boolean droiteNeutre = false;
+    /** true = intertitre de section, sans carte ni clic. */
+    boolean intertitre;
 
     // À gauche de la ligne (voir les méthodes avec…)
     int icone;
@@ -28,6 +31,7 @@ public class LigneAffichee {
     String initiales;
     String univers;
     String categorie;
+    String photo;
 
     public LigneAffichee(String titre, String sousTitre, String droite, String pastille, Pastille couleur,
                          Object donnee) {
@@ -43,6 +47,13 @@ public class LigneAffichee {
         this(titre, sousTitre, droite, null, Pastille.AUCUNE, donnee);
     }
 
+    /** Un intertitre : « Aujourd'hui », « Hier »… (à droite : un petit compteur, ou rien). */
+    public static LigneAffichee intertitre(String texte, String droite) {
+        LigneAffichee l = new LigneAffichee(texte, null, droite, null);
+        l.intertitre = true;
+        return l;
+    }
+
     public LigneAffichee avecIcone(int icone, int couleurIcone, int fondIcone) {
         this.icone = icone;
         this.couleurIcone = couleurIcone;
@@ -56,11 +67,17 @@ public class LigneAffichee {
         return this;
     }
 
-    /** L'illustration du produit (voir Visuel). */
+    /** L'illustration du rayon (voir Visuel), en attendant la photo. */
     public LigneAffichee avecVisuel(String univers, String categorie) {
         this.univers = univers;
         this.categorie = categorie;
         return this;
+    }
+
+    /** La photo du produit, sur l'illustration de son rayon. */
+    public LigneAffichee avecPhoto(String url, String univers, String categorie) {
+        this.photo = url;
+        return avecVisuel(univers, categorie);
     }
 
     /** Les premières lettres des deux premiers mots, en majuscules. */

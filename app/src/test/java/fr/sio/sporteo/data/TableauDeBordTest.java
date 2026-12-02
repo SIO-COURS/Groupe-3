@@ -79,10 +79,32 @@ public class TableauDeBordTest extends BaseDeTest {
 
     @Test
     public void leTauxDeRuptureCorrespondAuStock() throws Exception {
-        // Jeu de test : 1 rupture sur 17 lignes à Paris, 1 sur 10 à Lyon.
+        // Taux de rupture = lignes de stock à 0 / toutes les lignes, recalculé ici directement en SQL.
         Periode.Intervalle mois = Periode.MOIS.intervalle(maintenant());
-        assertEquals(100.0 / 17, TableauDeBordDao.indicateurs(mois, PARIS).tauxRupture, CENTIME);
-        assertEquals(100.0 * 2 / 27, TableauDeBordDao.indicateurs(mois, null).tauxRupture, CENTIME);
+        double paris = 100.0 * compter("SELECT COUNT(*) FROM STOCK WHERE ID_MAGASIN = ? AND QUANTITE = 0", PARIS)
+                / compter("SELECT COUNT(*) FROM STOCK WHERE ID_MAGASIN = ?", PARIS);
+        double tous = 100.0 * compter("SELECT COUNT(*) FROM STOCK WHERE QUANTITE = 0") / compter("SELECT COUNT(*) FROM STOCK");
+        assertEquals(paris, TableauDeBordDao.indicateurs(mois, PARIS).tauxRupture, CENTIME);
+        assertEquals(tous, TableauDeBordDao.indicateurs(mois, null).tauxRupture, CENTIME);
+    }
+
+    @Test
+    public void leChiffreDAffairesEstHorsTaxes() throws Exception {
+        // Le CA du pilotage = somme des prix HT : il est plus petit que ce que les clients ont payé (TTC).
+        Periode.Intervalle annee = Periode.ANNEE.intervalle(maintenant());
+        Indicateurs ind = TableauDeBordDao.indicateurs(annee, null);
+        double ttc = Sql.premier("SELECT COALESCE(SUM(l.QUANTITE * l.PRIX_UNITAIRE_TTC), 0) FROM COMMANDE c"
+                + " JOIN LIGNE_COMMANDE l ON l.ID_COMMANDE = c.ID_COMMANDE WHERE c.STATUT IN ('PAYEE','PREPAREE','TERMINEE')"
+                + " AND c.DATE_COMMANDE >= ? AND c.DATE_COMMANDE < ?", rs -> rs.getDouble(1), annee.debut, annee.fin);
+        // À l'arrondi au centime près de chaque ligne
+        assertEquals("TVA à 20 % : TTC = HT × 1,2", ttc, ind.chiffreAffaires * 1.2, ttc / 10000);
+        assertTrue("la marge se calcule sur le HT", ind.marge > 0 && ind.marge < ind.chiffreAffaires);
+    }
+
+    @Test
+    public void ilYADesVentesAujourdHuiEtCetteSemaine() throws Exception {
+        assertTrue(TableauDeBordDao.indicateurs(Periode.JOUR.intervalle(maintenant()), null).nbCommandes > 0);
+        assertTrue(TableauDeBordDao.indicateurs(Periode.SEMAINE.intervalle(maintenant()), null).nbCommandes > 5);
     }
 
     @Test

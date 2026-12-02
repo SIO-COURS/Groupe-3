@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adresse de la photo attendue par une image (ui/Photo) : évite d'afficher une photo arrivée trop tard -->
+    <item name="tag_photo" type="id" />
+</resources>

@@ -1,112 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Haut de l'écran Stock : résumé en 3 chiffres et filtre -->
+<!-- Haut de l'écran Stock : état (en tension, en rupture, tout), sport, résumé et tri -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:clipChildren="false"
-    android:orientation="vertical"
-    android:paddingTop="6dp">
+    android:orientation="vertical">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/choix_etat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleLine="true"
+        app:singleSelection="true" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/choix_univers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true" />
+    </HorizontalScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clipChildren="false"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Sporteo.Bloc"
+        <TextView
+            android:id="@+id/texte_resume"
+            style="@style/Sporteo.Texte.Secondaire"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="5dp"
-            android:layout_weight="1">
+            android:layout_weight="1" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/nombre_lignes"
-                    style="@style/Sporteo.Texte.Chiffre"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false" />
-
-                <TextView
-                    style="@style/Sporteo.Texte.Secondaire"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Articles" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Sporteo.Bloc"
-            android:layout_width="0dp"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bouton_tri"
+            style="@style/Sporteo.Bouton.Lien"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:layout_marginEnd="5dp"
-            android:layout_weight="1">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/nombre_tension"
-                    style="@style/Sporteo.Texte.Chiffre"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:textColor="@color/sporteo_orange" />
-
-                <TextView
-                    style="@style/Sporteo.Texte.Secondaire"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="En tension" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Sporteo.Bloc"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:layout_weight="1">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/nombre_rupture"
-                    style="@style/Sporteo.Texte.Chiffre"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:textColor="@color/sporteo_orange" />
-
-                <TextView
-                    style="@style/Sporteo.Texte.Secondaire"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="En rupture" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            android:text="Plus urgent d'abord"
+            app:icon="@drawable/ic_tri"
+            app:iconGravity="textStart" />
     </LinearLayout>
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/case_tension"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="En tension uniquement"
-        android:textColor="@color/sporteo_navy"
-        android:textSize="14sp" />
 </LinearLayout>

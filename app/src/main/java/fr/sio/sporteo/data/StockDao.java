@@ -45,19 +45,20 @@ public final class StockDao {
     }
 
     private static final String SELECT_LIGNE =
-            "SELECT s.ID_MAGASIN, s.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, s.QUANTITE, s.SEUIL_ALERTE"
+            "SELECT s.ID_MAGASIN, s.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, s.QUANTITE, s.SEUIL_ALERTE,"
+            + " un.NOM_UNIVERS, sc.NOM_SOUS_CATEGORIE, p.IMAGE_PRODUIT"
             + " FROM STOCK s JOIN VARIANT v ON v.ID_VARIANT = s.ID_VARIANT"
-            + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT ";
+            + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT" + CatalogueDao.RAYONS;
 
     private static LigneStock ligne(java.sql.ResultSet rs) throws SQLException {
         return new LigneStock(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getString(4), rs.getString(5),
-                rs.getString(6), rs.getInt(7), rs.getInt(8));
+                rs.getString(6), rs.getInt(7), rs.getInt(8), rs.getString(9), rs.getString(10), rs.getString(11));
     }
 
     /** Toutes les lignes de stock d'UN magasin : un vendeur ne voit que le sien. */
     public static List<LigneStock> listerStockMagasin(int idMagasin) throws SQLException {
-        return Sql.lister(SELECT_LIGNE + "WHERE s.ID_MAGASIN = ? ORDER BY p.NOM_PRODUIT, v.TAILLE, v.COULEUR",
-                StockDao::ligne, idMagasin);
+        return Sql.lister(SELECT_LIGNE + "WHERE s.ID_MAGASIN = ? AND p.ACTIF_PRODUIT = 1"
+                + " ORDER BY p.NOM_PRODUIT, v.COULEUR, v.ID_VARIANT", StockDao::ligne, idMagasin);
     }
 
     /** Les variantes d'un produit et leur stock dans un magasin (pour la vente en magasin). */
@@ -74,10 +75,10 @@ public final class StockDao {
     /** Lignes en tension (quantité <= seuil), d'un magasin ou de tous (idMagasin null). */
     public static List<LigneStock> listerEnTension(Integer idMagasin) throws SQLException {
         if (idMagasin == null) {
-            return Sql.lister(SELECT_LIGNE + "WHERE s.QUANTITE <= s.SEUIL_ALERTE ORDER BY s.QUANTITE, p.NOM_PRODUIT",
-                    StockDao::ligne);
+            return Sql.lister(SELECT_LIGNE + "WHERE s.QUANTITE <= s.SEUIL_ALERTE AND p.ACTIF_PRODUIT = 1"
+                    + " ORDER BY s.QUANTITE, p.NOM_PRODUIT", StockDao::ligne);
         }
-        return Sql.lister(SELECT_LIGNE + "WHERE s.ID_MAGASIN = ? AND s.QUANTITE <= s.SEUIL_ALERTE"
+        return Sql.lister(SELECT_LIGNE + "WHERE s.ID_MAGASIN = ? AND s.QUANTITE <= s.SEUIL_ALERTE AND p.ACTIF_PRODUIT = 1"
                 + " ORDER BY s.QUANTITE, p.NOM_PRODUIT", StockDao::ligne, idMagasin);
     }
 

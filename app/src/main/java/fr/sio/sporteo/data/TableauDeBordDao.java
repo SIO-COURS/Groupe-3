@@ -18,7 +18,8 @@ import java.util.Map;
  *
  * Règle commune : une vente compte dans le chiffre d'affaires (CA) si sa commande est
  * PAYEE, PREPAREE ou TERMINEE (ni en attente, ni annulée).
- * CA = somme(quantité × prix de vente) ; marge = somme(quantité × (prix de vente - prix d'achat)).
+ * Tout est HORS TAXES, comme dans une vraie comptabilité : la TVA n'appartient pas à l'entreprise.
+ * CA HT = somme(quantité × prix de vente HT) ; marge = somme(quantité × (prix de vente HT - prix d'achat HT)).
  * idMagasin null = tous les magasins (direction) ; sinon un seul magasin.
  */
 public final class TableauDeBordDao {
@@ -52,8 +53,8 @@ public final class TableauDeBordDao {
     public static Indicateurs indicateurs(Periode.Intervalle p, Integer idMagasin) throws SQLException {
         try (Connection c = BaseDeDonnees.getConnexion()) {
             Indicateurs ind = new Indicateurs();
-            Sql.premier(c, "SELECT COALESCE(SUM(l.QUANTITE * l.PRIX_UNITAIRE), 0),"
-                            + " COALESCE(SUM(l.QUANTITE * (l.PRIX_UNITAIRE - l.PRIX_ACHAT_UNITAIRE)), 0),"
+            Sql.premier(c, "SELECT COALESCE(SUM(l.QUANTITE * l.PRIX_UNITAIRE_HT), 0),"
+                            + " COALESCE(SUM(l.QUANTITE * (l.PRIX_UNITAIRE_HT - l.PRIX_ACHAT_UNITAIRE)), 0),"
                             + " COUNT(DISTINCT c.ID_COMMANDE), COUNT(DISTINCT c.ID_CLIENT)"
                             + " FROM COMMANDE c JOIN LIGNE_COMMANDE l ON l.ID_COMMANDE = c.ID_COMMANDE"
                             + " WHERE" + VENTES_VALIDES + filtreMagasin(idMagasin),
@@ -90,8 +91,8 @@ public final class TableauDeBordDao {
     public static List<Point> evolution(Periode periode, Calendar maintenant, Integer idMagasin) throws SQLException {
         Periode.Intervalle p = periode.intervalle(maintenant);
         Map<String, double[]> parCle = new HashMap<>();
-        for (Object[] ligne : Sql.lister("SELECT DATE_FORMAT(c.DATE_COMMANDE, ?), SUM(l.QUANTITE * l.PRIX_UNITAIRE),"
-                        + " SUM(l.QUANTITE * (l.PRIX_UNITAIRE - l.PRIX_ACHAT_UNITAIRE))"
+        for (Object[] ligne : Sql.lister("SELECT DATE_FORMAT(c.DATE_COMMANDE, ?), SUM(l.QUANTITE * l.PRIX_UNITAIRE_HT),"
+                        + " SUM(l.QUANTITE * (l.PRIX_UNITAIRE_HT - l.PRIX_ACHAT_UNITAIRE))"
                         + " FROM COMMANDE c JOIN LIGNE_COMMANDE l ON l.ID_COMMANDE = c.ID_COMMANDE"
                         + " WHERE" + VENTES_VALIDES + filtreMagasin(idMagasin) + " GROUP BY 1",
                 rs -> new Object[]{rs.getString(1), rs.getDouble(2), rs.getDouble(3)},
@@ -110,11 +111,12 @@ public final class TableauDeBordDao {
 
     /** CA (valeur) et marge (valeur2) de chaque univers sportif, du plus gros au plus petit. */
     public static List<Point> parUnivers(Periode.Intervalle p, Integer idMagasin) throws SQLException {
-        return Sql.lister("SELECT un.NOM_UNIVERS, SUM(l.QUANTITE * l.PRIX_UNITAIRE),"
-                        + " SUM(l.QUANTITE * (l.PRIX_UNITAIRE - l.PRIX_ACHAT_UNITAIRE))"
+        return Sql.lister("SELECT un.NOM_UNIVERS, SUM(l.QUANTITE * l.PRIX_UNITAIRE_HT),"
+                        + " SUM(l.QUANTITE * (l.PRIX_UNITAIRE_HT - l.PRIX_ACHAT_UNITAIRE))"
                         + " FROM COMMANDE c JOIN LIGNE_COMMANDE l ON l.ID_COMMANDE = c.ID_COMMANDE"
                         + " JOIN VARIANT v ON v.ID_VARIANT = l.ID_VARIANT JOIN PRODUIT pr ON pr.ID_PRODUIT = v.ID_PRODUIT"
-                        + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = pr.ID_CATEGORIE JOIN UNIVERS un ON un.ID_UNIVERS = ca.ID_UNIVERS"
+                        + " JOIN SOUS_CATEGORIE sc ON sc.ID_SOUS_CATEGORIE = pr.ID_SOUS_CATEGORIE"
+                        + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = sc.ID_CATEGORIE JOIN UNIVERS un ON un.ID_UNIVERS = ca.ID_UNIVERS"
                         + " WHERE" + VENTES_VALIDES + filtreMagasin(idMagasin)
                         + " GROUP BY un.ID_UNIVERS, un.NOM_UNIVERS ORDER BY 2 DESC",
                 rs -> new Point(rs.getString(1), rs.getDouble(2), rs.getDouble(3)), params(p, idMagasin));
@@ -124,7 +126,7 @@ public final class TableauDeBordDao {
 
     /** Les produits les plus vendus : unités (valeur) et CA (valeur2). */
     public static List<Point> meilleuresVentes(Periode.Intervalle p, Integer idMagasin, int combien) throws SQLException {
-        return Sql.lister("SELECT pr.NOM_PRODUIT, SUM(l.QUANTITE), SUM(l.QUANTITE * l.PRIX_UNITAIRE)"
+        return Sql.lister("SELECT pr.NOM_PRODUIT, SUM(l.QUANTITE), SUM(l.QUANTITE * l.PRIX_UNITAIRE_HT)"
                         + " FROM COMMANDE c JOIN LIGNE_COMMANDE l ON l.ID_COMMANDE = c.ID_COMMANDE"
                         + " JOIN VARIANT v ON v.ID_VARIANT = l.ID_VARIANT JOIN PRODUIT pr ON pr.ID_PRODUIT = v.ID_PRODUIT"
                         + " WHERE" + VENTES_VALIDES + filtreMagasin(idMagasin)
@@ -148,9 +150,9 @@ public final class TableauDeBordDao {
     /** CA (valeur) et marge (valeur2) de chaque magasin, pour les comparer. */
     public static List<Point> parMagasin(Periode.Intervalle p) throws SQLException {
         return Sql.lister("SELECT m.NOM_MAGASIN,"
-                        + " COALESCE(SUM(CASE WHEN" + VENTES_VALIDES + " THEN l.QUANTITE * l.PRIX_UNITAIRE END), 0),"
+                        + " COALESCE(SUM(CASE WHEN" + VENTES_VALIDES + " THEN l.QUANTITE * l.PRIX_UNITAIRE_HT END), 0),"
                         + " COALESCE(SUM(CASE WHEN" + VENTES_VALIDES
-                        + " THEN l.QUANTITE * (l.PRIX_UNITAIRE - l.PRIX_ACHAT_UNITAIRE) END), 0)"
+                        + " THEN l.QUANTITE * (l.PRIX_UNITAIRE_HT - l.PRIX_ACHAT_UNITAIRE) END), 0)"
                         + " FROM MAGASIN m LEFT JOIN COMMANDE c ON c.ID_MAGASIN = m.ID_MAGASIN"
                         + " LEFT JOIN LIGNE_COMMANDE l ON l.ID_COMMANDE = c.ID_COMMANDE"
                         + " GROUP BY m.ID_MAGASIN, m.NOM_MAGASIN ORDER BY 2 DESC",

@@ -44,7 +44,8 @@ import fr.sio.sporteo.ui.graphique.Palette;
  * Tableau de bord (EF-D-01 à EF-D-08, EF-V-10) : « en un regard, comprendre comment se porte l'entreprise ».
  *  - Direction : tous les magasins, ou un seul au choix, + comparaison des magasins.
  *  - Responsable : uniquement son magasin.
- * Chaque indicateur est comparé à la période précédente (ex. ce mois-ci contre le mois dernier).
+ * Chaque indicateur est comparé à la période précédente arrêtée au même moment
+ * (ex. du 1er au 2 décembre contre du 1er au 2 novembre) : voir Periode.precedent.
  */
 public class TableauDeBordActivity extends EcranSporteo {
 
@@ -125,7 +126,7 @@ public class TableauDeBordActivity extends EcranSporteo {
         message.setVisibility(View.VISIBLE);
         message.setText("Calcul des indicateurs…");
         ((TextView) findViewById(R.id.texte_contexte)).setText((direction ? "Vue direction" : "Vue responsable")
-                + " · " + p.libelle);
+                + " · " + p.libelle + "\nÉvolution " + p.comparaison());
         charger(() -> {
             Periode.Intervalle courant = p.intervalle(maintenant);
             Periode.Intervalle avant = p.precedent(maintenant);
@@ -226,11 +227,11 @@ public class TableauDeBordActivity extends EcranSporteo {
         zone.removeAllViews();
         LinearLayout ligne = null;
         String[][] cartes = {
-                {"Chiffre d'affaires", Format.montantRond(ind.chiffreAffaires), Format.evolution(avant.chiffreAffaires, ind.chiffreAffaires)},
-                {"Panier moyen", Format.montantRond(ind.panierMoyen()), Format.evolution(avant.panierMoyen(), ind.panierMoyen())},
+                {"Chiffre d'affaires HT", Format.montantRond(ind.chiffreAffaires), Format.evolution(avant.chiffreAffaires, ind.chiffreAffaires)},
+                {"Panier moyen HT", Format.montantRond(ind.panierMoyen()), Format.evolution(avant.panierMoyen(), ind.panierMoyen())},
                 {"Commandes", String.valueOf(ind.nbCommandes), Format.evolution(avant.nbCommandes, ind.nbCommandes)},
                 {"Taux de rupture", Format.pourcent(ind.tauxRupture), "aujourd'hui"},
-                {"Marge", Format.montantRond(ind.marge), Format.pourcent(ind.tauxMarge()) + " du CA"},
+                {"Marge HT", Format.montantRond(ind.marge), Format.pourcent(ind.tauxMarge()) + " du CA"},
                 {"Clients actifs", String.valueOf(ind.clientsActifs), Format.evolution(avant.clientsActifs, ind.clientsActifs)},
                 {"Clients fidèles", String.valueOf(ind.clientsFideles), "déjà venus"},
                 {"Nouveaux clients", String.valueOf(ind.nouveauxClients), Format.evolution(avant.nouveauxClients, ind.nouveauxClients)},

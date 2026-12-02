@@ -116,6 +116,15 @@
                 android:textSize="24sp" />
         </LinearLayout>
 
+        <!-- « dont 108,25 € HT + 21,65 € de TVA » -->
+        <TextView
+            android:id="@+id/texte_detail_tva"
+            style="@style/Sporteo.Texte.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textSize="12sp" />
+
         <!-- Boutons de changement de statut (vendeur uniquement) -->
         <LinearLayout
             android:id="@+id/zone_actions"

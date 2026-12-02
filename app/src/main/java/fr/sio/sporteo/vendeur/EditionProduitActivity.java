@@ -1,10 +1,14 @@
 package fr.sio.sporteo.vendeur;
 
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 import com.example.groupe3sporteo.R;
 import com.google.android.material.chip.Chip;
@@ -13,11 +17,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 import fr.sio.sporteo.data.CatalogueDao;
 import fr.sio.sporteo.data.GestionCatalogueDao;
+import fr.sio.sporteo.metier.Format;
 import fr.sio.sporteo.metier.Validation;
 import fr.sio.sporteo.model.ProduitGestion;
 import fr.sio.sporteo.model.Rubrique;
@@ -25,23 +31,32 @@ import fr.sio.sporteo.model.Variante;
 import fr.sio.sporteo.ui.EcranSporteo;
 
 /**
- * Créer ou modifier un produit (EF-V-09). Un produit vendu n'est jamais supprimé : on le retire
- * de la vente (interrupteur « En vente »), il disparaît alors du catalogue client.
+ * Créer ou modifier un produit (EF-V-09). On saisit le prix de vente HORS TAXES et le taux de TVA :
+ * le prix TTC payé par le client est calculé (ici pour information, et par MySQL en base).
+ * Un produit vendu n'est jamais supprimé : on le retire de la vente (interrupteur « En vente »).
  */
 public class EditionProduitActivity extends EcranSporteo {
 
     public static final String EXTRA_ID_PRODUIT = "ID_PRODUIT";
 
-    private final List<Rubrique> categories = new ArrayList<>();
+    /** Taux de TVA français ; les articles de sport sont au taux normal (20 %). */
+    private static final double[] TAUX_TVA = {20, 10, 5.5, 2.1, 0};
+    private static final List<String> PUBLICS = Arrays.asList("Mixte", "Homme", "Femme", "Enfant");
+
+    private final List<Rubrique> rayons = new ArrayList<>();
     private final List<Rubrique> marques = new ArrayList<>();
     private Integer idProduit;   // null = nouveau produit
 
     private EditText nom;
-    private EditText prixVente;
+    private EditText prixHt;
     private EditText prixAchat;
     private EditText description;
-    private Spinner choixCategorie;
+    private EditText image;
+    private Spinner choixRayon;
     private Spinner choixMarque;
+    private Spinner choixTva;
+    private Spinner choixPublic;
+    private TextView calcul;
     private MaterialSwitch actif;
 
     @Override
@@ -54,24 +69,62 @@ public class EditionProduitActivity extends EcranSporteo {
         idProduit = id > 0 ? id : null;
         installerEcran(R.layout.activity_edition_produit, idProduit == null ? "Nouveau produit" : "Modifier le produit");
         nom = findViewById(R.id.champ_nom);
-        prixVente = findViewById(R.id.champ_prix_vente);
+        prixHt = findViewById(R.id.champ_prix_vente);
         prixAchat = findViewById(R.id.champ_prix_achat);
         description = findViewById(R.id.champ_description);
-        choixCategorie = findViewById(R.id.choix_categorie);
+        image = findViewById(R.id.champ_image);
+        choixRayon = findViewById(R.id.choix_categorie);
         choixMarque = findViewById(R.id.choix_marque);
+        choixTva = findViewById(R.id.choix_tva);
+        choixPublic = findViewById(R.id.choix_public);
+        calcul = findViewById(R.id.texte_prix_calcule);
         actif = findViewById(R.id.interrupteur_actif);
         findViewById(R.id.bouton_enregistrer).setOnClickListener(v -> enregistrer());
         findViewById(R.id.bouton_variante).setOnClickListener(v -> ajouterVariante());
 
-        // Listes déroulantes d'abord, puis le produit (pour pouvoir sélectionner sa catégorie).
+        List<String> taux = new ArrayList<>();
+        for (double t : TAUX_TVA) {
+            taux.add(Format.taux(t) + (t == 20 ? " (taux normal)" : ""));
+        }
+        choixTva.setAdapter(adapterChoix(taux));
+        choixPublic.setAdapter(adapterChoix(PUBLICS));
+        TextWatcher recalcul = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                recalculer();
+            }
+        };
+        prixHt.addTextChangedListener(recalcul);
+        prixAchat.addTextChangedListener(recalcul);
+        choixTva.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> p, View v, int position, long i) {
+                recalculer();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> p) {
+            }
+        });
+        recalculer();
+
+        // Listes déroulantes d'abord, puis le produit (pour pouvoir sélectionner son rayon).
         Integer aCharger = idProduit;
-        charger(() -> new Object[]{GestionCatalogueDao.listerCategories(), CatalogueDao.listerMarques(),
+        charger(() -> new Object[]{GestionCatalogueDao.listerSousCategories(), CatalogueDao.listerMarques(),
                 aCharger == null ? null : GestionCatalogueDao.getProduit(aCharger)}, r -> {
             @SuppressWarnings("unchecked") List<Rubrique> c = (List<Rubrique>) r[0];
             @SuppressWarnings("unchecked") List<Rubrique> m = (List<Rubrique>) r[1];
-            categories.addAll(c);
+            rayons.addAll(c);
             marques.addAll(m);
-            remplir(choixCategorie, categories, null);
+            remplir(choixRayon, rayons, null);
             remplir(choixMarque, marques, "Sans marque");
             ProduitGestion p = (ProduitGestion) r[2];
             if (p != null) {
@@ -91,15 +144,44 @@ public class EditionProduitActivity extends EcranSporteo {
         spinner.setAdapter(adapterChoix(noms));
     }
 
+    private double tauxChoisi() {
+        return TAUX_TVA[Math.max(0, choixTva.getSelectedItemPosition())];
+    }
+
+    /** Prix TTC (arrondi au centime, comme MySQL) et marge, mis à jour à chaque frappe. */
+    private void recalculer() {
+        Double ht = Validation.prix(prixHt.getText().toString());
+        Double achat = Validation.prix(prixAchat.getText().toString());
+        if (ht == null) {
+            calcul.setText("Saisis le prix HT : le prix TTC payé par le client s'affichera ici.");
+            return;
+        }
+        double ttc = Math.round(ht * (100 + tauxChoisi())) / 100.0;
+        String texte = "Prix TTC payé par le client : " + Format.prix(ttc) + "\ndont TVA " + Format.taux(tauxChoisi())
+                + " : " + Format.prix(ttc - ht);
+        if (achat != null && ht > 0) {
+            texte += "\nMarge par article : " + Format.prixHt(ht - achat) + " ("
+                    + String.format(Locale.FRANCE, "%.0f %%", 100 * (ht - achat) / ht) + " du prix HT)";
+        }
+        calcul.setText(texte);
+    }
+
     private void afficher(ProduitGestion p) {
         nom.setText(p.nom);
-        prixVente.setText(String.format(Locale.FRANCE, "%.2f", p.prixVente));
+        prixHt.setText(String.format(Locale.FRANCE, "%.2f", p.prixHt));
         prixAchat.setText(String.format(Locale.FRANCE, "%.2f", p.prixAchat));
         description.setText(p.description);
+        image.setText(p.image);
         actif.setChecked(p.actif);
-        for (int i = 0; i < categories.size(); i++) {
-            if (categories.get(i).getId() == p.idCategorie) {
-                choixCategorie.setSelection(i);
+        for (int i = 0; i < TAUX_TVA.length; i++) {
+            if (Math.abs(TAUX_TVA[i] - p.tauxTva) < 0.001) {
+                choixTva.setSelection(i);
+            }
+        }
+        choixPublic.setSelection(Math.max(0, PUBLICS.indexOf(p.publicCible)));
+        for (int i = 0; i < rayons.size(); i++) {
+            if (rayons.get(i).getId() == p.idSousCategorie) {
+                choixRayon.setSelection(i);
             }
         }
         for (int i = 0; i < marques.size(); i++) {
@@ -107,6 +189,7 @@ public class EditionProduitActivity extends EcranSporteo {
                 choixMarque.setSelection(i + 1);
             }
         }
+        recalculer();
         chargerVariantes();
     }
 
@@ -131,28 +214,34 @@ public class EditionProduitActivity extends EcranSporteo {
     }
 
     private void enregistrer() {
-        Double vente = Validation.prix(prixVente.getText().toString());
+        Double ht = Validation.prix(prixHt.getText().toString());
         Double achat = Validation.prix(prixAchat.getText().toString());
         String probleme = Validation.obligatoire(nom.getText().toString(), "Le nom");
-        if (probleme == null && categories.isEmpty()) {
-            probleme = "Les catégories ne sont pas encore chargées";
+        if (probleme == null && rayons.isEmpty()) {
+            probleme = "Les rayons ne sont pas encore chargés";
         }
-        if (probleme == null && (vente == null || achat == null)) {
+        if (probleme == null && (ht == null || achat == null)) {
             probleme = "Saisis des prix valides, par exemple 49,90";
         }
-        if (probleme == null && achat > vente) {
-            probleme = "Attention : le prix d'achat est supérieur au prix de vente";
+        if (probleme == null && achat > ht) {
+            probleme = "Attention : le prix d'achat HT est supérieur au prix de vente HT";
+        }
+        String photo = image.getText().toString().trim();
+        if (probleme == null && !photo.isEmpty() && !photo.startsWith("https://")) {
+            probleme = "L'adresse de la photo doit commencer par https://";
         }
         if (probleme != null) {
             toast(probleme);
             return;
         }
-        int categorie = categories.get(choixCategorie.getSelectedItemPosition()).getId();
+        int rayon = rayons.get(choixRayon.getSelectedItemPosition()).getId();
         int posMarque = choixMarque.getSelectedItemPosition();
         Integer marque = posMarque <= 0 ? null : marques.get(posMarque - 1).getId();
+        String pourQui = PUBLICS.get(Math.max(0, choixPublic.getSelectedItemPosition()));
+        double tva = tauxChoisi();
         Integer id = idProduit;
-        charger(() -> GestionCatalogueDao.enregistrer(id, nom.getText().toString(), categorie, marque, vente, achat,
-                description.getText().toString(), actif.isChecked()), nouvelId -> {
+        charger(() -> GestionCatalogueDao.enregistrer(id, nom.getText().toString(), rayon, marque, ht, tva, achat,
+                description.getText().toString(), actif.isChecked(), pourQui, photo), nouvelId -> {
             boolean creation = idProduit == null;
             idProduit = nouvelId;
             changerTitre("Modifier le produit");

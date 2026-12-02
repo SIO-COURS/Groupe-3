@@ -39,6 +39,7 @@ import fr.sio.sporteo.model.Variante;
 import fr.sio.sporteo.ui.EcranSporteo;
 import fr.sio.sporteo.ui.LigneAffichee;
 import fr.sio.sporteo.ui.ListeAdapter;
+import fr.sio.sporteo.ui.Photo;
 import fr.sio.sporteo.ui.Visuel;
 
 /**
@@ -114,10 +115,21 @@ public class FicheProduitActivity extends EcranSporteo {
             return;
         }
         Visuel.doux(findViewById(R.id.fond_visuel), (ImageView) findViewById(R.id.image_visuel),
-                produit.getUnivers(), produit.getCategorie(), 0, produit.enRupture());
+                produit.getUnivers(), produit.getSousCategorie(), 0, produit.enRupture());
+        Photo.afficher(findViewById(R.id.image_photo), Photo.grande(produit.getImage()));
         texteNom.setText(produit.getNom());
         ((TextView) findViewById(R.id.texte_marque)).setText(produit.getMarque());
+        String pourQui = Format.publicCible(produit.getPublic());
+        ((TextView) findViewById(R.id.texte_rayon)).setText(produit.getUnivers() + " › " + produit.getCategorie()
+                + " › " + produit.getSousCategorie() + (pourQui.isEmpty() ? "" : " · " + pourQui)
+                + " · Réf. " + Format.numeroClient(produit.getId()));
         ((TextView) findViewById(R.id.texte_prix)).setText(Format.prix(produit.getPrix()));
+        ((TextView) findViewById(R.id.texte_prix_grand)).setText(Format.prix(produit.getPrix()));
+        ((TextView) findViewById(R.id.texte_prix_detail)).setText("TTC, soit " + Format.prixHt(produit.getPrixHt())
+                + "\n+ " + Format.prix(produit.getMontantTva()) + " de TVA (" + Format.taux(produit.getTauxTva()) + ")");
+        TextView credit = findViewById(R.id.texte_credit);
+        credit.setText(produit.getCredit() == null ? "" : "Photo : " + produit.getCredit());
+        credit.setVisibility(produit.getCredit() == null ? View.GONE : View.VISIBLE);
         TextView description = findViewById(R.id.texte_description);
         description.setText(produit.getDescription());
         description.setVisibility(produit.getDescription() == null ? View.GONE : View.VISIBLE);
@@ -231,13 +243,32 @@ public class FicheProduitActivity extends EcranSporteo {
         });
     }
 
-    /** Une ligne par magasin. Panier actif si au moins un magasin a du stock. */
-    private void afficherDispo(Variante variante, List<DispoMagasin> dispos) {
+    /**
+     * Une ligne par magasin, « ton magasin » en premier. Un vendeur ne voit que le stock de SON magasin.
+     * Panier actif si au moins un magasin a du stock.
+     */
+    private void afficherDispo(Variante variante, List<DispoMagasin> tous) {
         zoneDispo.removeAllViews();
+        Integer mien = Session.monMagasin();
+        boolean seulementLeMien = Session.estEmploye() && mien != null;
+        List<DispoMagasin> dispos = new ArrayList<>();
+        for (DispoMagasin d : tous) {
+            if (mien != null && d.getIdMagasin() == mien) {
+                dispos.add(0, d);
+            } else if (!seulementLeMien) {
+                dispos.add(d);
+            }
+        }
         boolean disponible = false;
         for (DispoMagasin d : dispos) {
             View vue = LayoutInflater.from(this).inflate(R.layout.item_dispo, zoneDispo, false);
-            ((TextView) vue.findViewById(R.id.texte_magasin)).setText(d.getNomMagasin());
+            boolean leMien = mien != null && d.getIdMagasin() == mien;
+            TextView nom = vue.findViewById(R.id.texte_magasin);
+            nom.setText(leMien ? (Session.estEmploye() ? "Mon magasin · " : "Ton magasin · ") + d.getNomMagasin()
+                    : d.getNomMagasin());
+            if (leMien) {
+                nom.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(this, R.font.poppins_semibold));
+            }
             TextView quantite = vue.findViewById(R.id.texte_quantite);
             int n = d.getQuantite();
             if (n == 0) {

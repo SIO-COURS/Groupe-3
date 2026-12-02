@@ -17,6 +17,8 @@ import java.util.List;
  * Si deux clients achètent le dernier article en même temps, MySQL traite les deux UPDATE
  * l'un après l'autre : le premier réussit, le second ne trouve plus « QUANTITE >= n » et touche
  * 0 ligne -> on annule toute sa commande et on lui dit « stock insuffisant ».
+ *
+ * Prix : chaque ligne garde le prix HT et le taux de TVA du jour de la vente ; le TTC est calculé par MySQL.
  */
 public final class CommandeDao {
 
@@ -28,7 +30,8 @@ public final class CommandeDao {
             "SELECT c.ID_COMMANDE, c.DATE_COMMANDE, c.STATUT, c.MODE_PAIEMENT, c.ID_MAGASIN, m.NOM_MAGASIN,"
             + " c.ID_CLIENT, CONCAT(uc.PRENOM_UTILISATEUR, ' ', uc.NOM_UTILISATEUR),"
             + " CONCAT(uv.PRENOM_UTILISATEUR, ' ', uv.NOM_UTILISATEUR),"
-            + " COALESCE(SUM(l.QUANTITE * l.PRIX_UNITAIRE), 0), COALESCE(SUM(l.QUANTITE), 0)"
+            + " COALESCE(SUM(l.QUANTITE * l.PRIX_UNITAIRE_TTC), 0), COALESCE(SUM(l.QUANTITE * l.PRIX_UNITAIRE_HT), 0),"
+            + " COALESCE(SUM(l.QUANTITE), 0)"
             + " FROM COMMANDE c"
             + " JOIN MAGASIN m ON m.ID_MAGASIN = c.ID_MAGASIN"
             + " LEFT JOIN UTILISATEUR uc ON uc.ID_UTILISATEUR = c.ID_CLIENT"
@@ -43,25 +46,40 @@ public final class CommandeDao {
         Integer client = rs.wasNull() ? null : idClient;
         return new Commande(rs.getInt(1), rs.getTimestamp(2), StatutCommande.depuis(rs.getString(3)),
                 rs.getString(4), rs.getInt(5), rs.getString(6), client, rs.getString(8), rs.getString(9),
-                rs.getDouble(10), rs.getInt(11));
+                rs.getDouble(10), rs.getDouble(11), rs.getInt(12));
     }
 
     // ------------------------------------------------------------------ lecture
 
     /** Historique d'achats d'un client (EF-C-11), du plus récent au plus ancien. */
     public static List<Commande> listerCommandesClient(int idClient) throws SQLException {
-        return Sql.lister(SELECT_COMMANDE + "WHERE c.ID_CLIENT = ? GROUP BY c.ID_COMMANDE ORDER BY c.DATE_COMMANDE DESC",
-                CommandeDao::commande, idClient);
+        return Sql.lister(SELECT_COMMANDE + "WHERE c.ID_CLIENT = ? GROUP BY c.ID_COMMANDE"
+                + " ORDER BY c.DATE_COMMANDE DESC, c.ID_COMMANDE DESC", CommandeDao::commande, idClient);
     }
 
-    /** Commandes d'un magasin (EF-V-05/06), filtrées par statut si statut != null. */
+    /** Les achats d'un client dans UN magasin (ce que voit le vendeur de ce magasin). */
+    public static List<Commande> listerCommandesClient(int idClient, Integer idMagasin) throws SQLException {
+        return Sql.lister(SELECT_COMMANDE + "WHERE c.ID_CLIENT = ? AND (? IS NULL OR c.ID_MAGASIN = ?)"
+                        + " GROUP BY c.ID_COMMANDE ORDER BY c.DATE_COMMANDE DESC, c.ID_COMMANDE DESC",
+                CommandeDao::commande, idClient, idMagasin, idMagasin);
+    }
+
+    /**
+     * Commandes d'un magasin (EF-V-05/06), dans l'ordre chronologique choisi,
+     * filtrées par statut si statut != null.
+     */
+    public static List<Commande> listerCommandesMagasin(int idMagasin, StatutCommande statut, boolean recentesDabord)
+            throws SQLException {
+        String sens = recentesDabord ? " DESC" : "";
+        return Sql.lister(SELECT_COMMANDE + "WHERE c.ID_MAGASIN = ? AND (? IS NULL OR c.STATUT = ?)"
+                        + " GROUP BY c.ID_COMMANDE ORDER BY c.DATE_COMMANDE" + sens + ", c.ID_COMMANDE" + sens,
+                CommandeDao::commande, idMagasin, statut == null ? null : statut.name(),
+                statut == null ? null : statut.name());
+    }
+
+    /** Commandes d'un magasin, les plus récentes d'abord. */
     public static List<Commande> listerCommandesMagasin(int idMagasin, StatutCommande statut) throws SQLException {
-        if (statut == null) {
-            return Sql.lister(SELECT_COMMANDE + "WHERE c.ID_MAGASIN = ? GROUP BY c.ID_COMMANDE ORDER BY c.DATE_COMMANDE DESC",
-                    CommandeDao::commande, idMagasin);
-        }
-        return Sql.lister(SELECT_COMMANDE + "WHERE c.ID_MAGASIN = ? AND c.STATUT = ? GROUP BY c.ID_COMMANDE"
-                + " ORDER BY c.DATE_COMMANDE DESC", CommandeDao::commande, idMagasin, statut.name());
+        return listerCommandesMagasin(idMagasin, statut, true);
     }
 
     public static Commande getCommande(int idCommande) throws SQLException {
@@ -71,14 +89,13 @@ public final class CommandeDao {
 
     public static List<LigneCommande> listerLignes(int idCommande) throws SQLException {
         return Sql.lister("SELECT l.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, l.QUANTITE,"
-                        + " l.PRIX_UNITAIRE, un.NOM_UNIVERS, ca.NOM_CATEGORIE"
+                        + " l.PRIX_UNITAIRE_TTC, un.NOM_UNIVERS, sc.NOM_SOUS_CATEGORIE, p.IMAGE_PRODUIT"
                         + " FROM LIGNE_COMMANDE l JOIN VARIANT v ON v.ID_VARIANT = l.ID_VARIANT"
-                        + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
-                        + " JOIN CATEGORIE ca ON ca.ID_CATEGORIE = p.ID_CATEGORIE"
-                        + " JOIN UNIVERS un ON un.ID_UNIVERS = ca.ID_UNIVERS"
+                        + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT" + CatalogueDao.RAYONS
                         + " WHERE l.ID_COMMANDE = ? ORDER BY p.NOM_PRODUIT",
                 rs -> new LigneCommande(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4),
-                        rs.getString(5), rs.getInt(6), rs.getDouble(7), rs.getString(8), rs.getString(9)), idCommande);
+                        rs.getString(5), rs.getInt(6), rs.getDouble(7), rs.getString(8), rs.getString(9),
+                        rs.getString(10)), idCommande);
     }
 
     // ------------------------------------------------------------------ commande en ligne (client)
@@ -142,7 +159,7 @@ public final class CommandeDao {
 
     /**
      * Une ligne vendue : retire le stock (sans jamais passer sous 0), enregistre la ligne au prix
-     * du jour (prix de vente ET prix d'achat, pour calculer la marge exacte) et l'historique.
+     * du jour (prix HT, taux de TVA ET prix d'achat, pour calculer la marge exacte) et l'historique.
      */
     private static void vendre(Connection c, int idCommande, int idMagasin, LignePanier article,
                                Integer idEmploye, String commentaire) throws SQLException {
@@ -152,9 +169,9 @@ public final class CommandeDao {
         StockDao.retirerOuRefuser(c, idMagasin, article.idVariante, article.quantite,
                 article.nomProduit + " · " + article.taille + " · " + article.couleur);
         // Prix relus en base (et non pris à l'écran) : le client paie le prix réel du moment.
-        int lignes = Sql.executer(c, "INSERT INTO LIGNE_COMMANDE (ID_COMMANDE, ID_VARIANT, QUANTITE, PRIX_UNITAIRE,"
-                        + " PRIX_ACHAT_UNITAIRE) SELECT ?, v.ID_VARIANT, ?, p.PRIX_VENTE_PRODUIT, p.PRIX_ACHAT_PRODUIT"
-                        + " FROM VARIANT v JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
+        int lignes = Sql.executer(c, "INSERT INTO LIGNE_COMMANDE (ID_COMMANDE, ID_VARIANT, QUANTITE, PRIX_UNITAIRE_HT,"
+                        + " TAUX_TVA, PRIX_ACHAT_UNITAIRE) SELECT ?, v.ID_VARIANT, ?, p.PRIX_VENTE_HT, p.TAUX_TVA,"
+                        + " p.PRIX_ACHAT_HT FROM VARIANT v JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
                         + " WHERE v.ID_VARIANT = ? AND p.ACTIF_PRODUIT = 1",
                 idCommande, article.quantite, article.idVariante);
         if (lignes != 1) {
@@ -196,9 +213,8 @@ public final class CommandeDao {
         }
         if (nouveau == StatutCommande.ANNULEE) {
             int idMagasin = (Integer) actuelle[1];
-            for (LigneCommande ligne : Sql.lister(c, "SELECT ID_VARIANT, 0, '', '', '', QUANTITE, 0"
-                            + " FROM LIGNE_COMMANDE WHERE ID_COMMANDE = ?",
-                    rs -> new LigneCommande(rs.getInt(1), 0, "", "", "", rs.getInt(6), 0), idCommande)) {
+            for (LigneCommande ligne : Sql.lister(c, "SELECT ID_VARIANT, QUANTITE FROM LIGNE_COMMANDE WHERE ID_COMMANDE = ?",
+                    rs -> new LigneCommande(rs.getInt(1), 0, "", "", "", rs.getInt(2), 0), idCommande)) {
                 StockDao.remettre(c, idMagasin, ligne.idVariante, ligne.quantite);
                 StockDao.journaliser(c, idMagasin, ligne.idVariante, idEmploye, "ANNULATION", ligne.quantite,
                         "Annulation commande n°" + idCommande);

@@ -47,6 +47,12 @@ public class Connexion extends AppCompatActivity {
     private static final String PERMISSION_RESEAU_LOCAL = "android.permission.ACCESS_LOCAL_NETWORK";
     private static final int API_ANDROID_17 = 37;
 
+    /** Après une inscription : l'email à préremplir et le petit message de bienvenue. */
+    public static final String EXTRA_EMAIL = "EMAIL";
+    public static final String EXTRA_MESSAGE = "MESSAGE";
+
+    private TextView texteMessage;
+
     private EditText champEmail;
     private EditText champMotDePasse;
     private TextView texteErreur;
@@ -70,9 +76,57 @@ public class Connexion extends AppCompatActivity {
         ScrollView racine = (ScrollView) ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
         LinearLayout formulaire = (LinearLayout) racine.getChildAt(0);
         habiller(racine, formulaire);
+        ajouterMessage(formulaire);
         ajouterLiens(formulaire);
+        lireMessage(getIntent());
 
         demanderAccesReseauLocal();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        lireMessage(intent);
+    }
+
+    /**
+     * Bandeau vert « Ton compte est créé », ajouté sous le logo sans modifier connexion.xml.
+     * Il reste caché tant qu'aucun message n'est passé à l'écran.
+     */
+    private void ajouterMessage(LinearLayout formulaire) {
+        float dp = getResources().getDisplayMetrics().density;
+        texteMessage = new TextView(this);
+        texteMessage.setTextAppearance(R.style.Sporteo_Texte_Normal);
+        texteMessage.setTextSize(14);
+        texteMessage.setTextColor(ContextCompat.getColor(this, R.color.sporteo_navy));
+        texteMessage.setBackgroundResource(R.drawable.fond_alerte);
+        texteMessage.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sporteo_vert_pale)));
+        texteMessage.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_valide, 0, 0, 0);
+        TextViewCompat.setCompoundDrawableTintList(texteMessage,
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sporteo_vert)));
+        texteMessage.setCompoundDrawablePadding((int) (10 * dp));
+        texteMessage.setGravity(Gravity.CENTER_VERTICAL);
+        int marge = (int) (12 * dp);
+        texteMessage.setPadding(marge, marge, marge, marge);
+        texteMessage.setVisibility(View.GONE);
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        place.topMargin = (int) (18 * dp);
+        formulaire.addView(texteMessage, 2, place);
+    }
+
+    private void lireMessage(Intent intent) {
+        String message = intent.getStringExtra(EXTRA_MESSAGE);
+        String email = intent.getStringExtra(EXTRA_EMAIL);
+        if (email != null) {
+            champEmail.setText(email);
+            champMotDePasse.setText("");
+            champMotDePasse.requestFocus();
+        }
+        if (message != null) {
+            texteMessage.setText(message);
+            texteMessage.setVisibility(View.VISIBLE);
+        }
     }
 
     /**
@@ -161,6 +215,7 @@ public class Connexion extends AppCompatActivity {
                         return;
                     }
                     Session.ouvrir(utilisateur);
+                    texteMessage.setVisibility(View.GONE);
                     Toast.makeText(this, "Bienvenue " + utilisateur.prenom, Toast.LENGTH_LONG).show();
                     ouvrirEspace(this, utilisateur);
                 });

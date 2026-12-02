@@ -7,10 +7,10 @@ public class Avis {
     public final int note;
     public final String commentaire;
     public final Timestamp date;
-    public final String auteur;      // prénom + initiale du nom (respect de la vie privée)
-    public final int idUtilisateur;
+    public final String auteur;           // « Emma L. » : prénom + initiale (respect de la vie privée)
+    public final Integer idUtilisateur;   // null = compte supprimé depuis, l'avis reste
 
-    public Avis(int note, String commentaire, Timestamp date, String auteur, int idUtilisateur) {
+    public Avis(int note, String commentaire, Timestamp date, String auteur, Integer idUtilisateur) {
         this.note = note;
         this.commentaire = commentaire;
         this.date = date;

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Profil complet (client ou employé) : identité, coordonnées, magasin, identifiants, données personnelles -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/racine"
@@ -20,12 +21,19 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- Numéro de client (ou rôle de l'employé) -->
+            <TextView
+                android:id="@+id/texte_numero"
+                style="@style/Sporteo.Pastille"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
             <TextView
                 style="@style/Sporteo.Texte.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Mes informations" />
+                android:text="Mes informations personnelles" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Sporteo.Bloc"
@@ -37,26 +45,11 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/texte_email"
-                        style="@style/Sporteo.Texte.Normal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/fond_icone"
-                        android:drawablePadding="10dp"
-                        android:ellipsize="end"
-                        android:gravity="center_vertical"
-                        android:maxLines="1"
-                        android:padding="12dp"
-                        android:textSize="14sp"
-                        app:drawableStartCompat="@drawable/ic_mail"
-                        app:drawableTint="@color/sporteo_bleu" />
-
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Sporteo.ChampTexte"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Prénom"
+                        android:hint="Prénom *"
                         app:startIconDrawable="@drawable/ic_nav_compte">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -66,12 +59,11 @@
                             android:autofillHints="givenName"
                             android:inputType="textPersonName|textCapWords" />
                     </com.google.android.material.textfield.TextInputLayout>
-
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Sporteo.ChampTexte"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Nom"
+                        android:hint="Nom *"
                         app:startIconDrawable="@drawable/ic_nav_compte">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -81,6 +73,43 @@
                             android:autofillHints="familyName"
                             android:inputType="textPersonName|textCapWords" />
                     </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Sporteo.ChampTexte"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Téléphone"
+                        app:startIconDrawable="@drawable/ic_telephone">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/champ_telephone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="phoneNumber"
+                            android:maxLength="20"
+                            android:inputType="phone" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Sporteo.ChampTexte"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Date de naissance (jj/mm/aaaa)"
+                        app:startIconDrawable="@drawable/ic_calendrier">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/champ_naissance"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="birthDateFull"
+                            android:maxLength="10"
+                            android:inputType="date" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        style="@style/Sporteo.Texte.Nom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Mon adresse" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Sporteo.ChampTexte"
@@ -96,7 +125,6 @@
                             android:autofillHints="postalAddress"
                             android:inputType="textPostalAddress" />
                     </com.google.android.material.textfield.TextInputLayout>
-
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Sporteo.ChampTexte"
                         android:layout_width="match_parent"
@@ -111,6 +139,20 @@
                             android:autofillHints="postalCode"
                             android:maxLength="5"
                             android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Sporteo.ChampTexte"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Ville"
+                        app:startIconDrawable="@drawable/ic_lieu">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/champ_ville"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="postalAddress"
+                            android:inputType="textPostalAddress|textCapWords" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -127,7 +169,64 @@
                 style="@style/Sporteo.Texte.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Changer mon mot de passe" />
+                android:text="Mon magasin" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/carte_magasin"
+                style="@style/Sporteo.Bloc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        style="@style/Sporteo.Icone"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_boutique"
+                        app:tint="@color/sporteo_bleu" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/texte_magasin"
+                            style="@style/Sporteo.Texte.Nom"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
+                        <TextView
+                            android:id="@+id/texte_magasin_detail"
+                            style="@style/Sporteo.Texte.Secondaire"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/fleche_magasin"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="Changer de magasin"
+                        android:src="@drawable/ic_fleche"
+                        app:tint="@color/sporteo_gris_texte" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/Sporteo.Texte.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mes identifiants" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Sporteo.Bloc"
@@ -138,6 +237,43 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/fond_icone"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp">
+
+                        <TextView
+                            android:id="@+id/texte_email"
+                            style="@style/Sporteo.Texte.Normal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:drawablePadding="10dp"
+                            android:ellipsize="end"
+                            android:gravity="center_vertical"
+                            android:maxLines="1"
+                            android:textSize="14sp"
+                            app:drawableStartCompat="@drawable/ic_mail"
+                            app:drawableTint="@color/sporteo_bleu" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/bouton_email"
+                            style="@style/Sporteo.Bouton.Lien"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Modifier" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Sporteo.Texte.Nom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Changer mon mot de passe" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Sporteo.ChampTexte"
@@ -161,6 +297,7 @@
                         android:layout_height="wrap_content"
                         android:hint="Nouveau mot de passe"
                         app:endIconMode="password_toggle"
+                        app:helperText="8 caractères minimum, dont une lettre et un chiffre"
                         app:startIconDrawable="@drawable/ic_cadenas">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -197,41 +334,48 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                style="@style/Sporteo.Texte.Section"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Mes données personnelles" />
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Sporteo.Bloc"
+            <LinearLayout
+                android:id="@+id/zone_suppression"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    style="@style/Sporteo.Texte.Section"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:text="Mes données personnelles" />
 
-                    <TextView
-                        style="@style/Sporteo.Texte.Secondaire"
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Sporteo.Bloc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Tu peux supprimer ton compte à tout moment. Ton panier, tes envies et tes avis sont effacés. Tes anciennes commandes restent pour la comptabilité, mais ne sont plus reliées à toi." />
+                        android:orientation="vertical">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/bouton_supprimer"
-                        style="@style/Sporteo.Bouton.Lien"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Supprimer mon compte"
-                        android:textColor="@color/sporteo_orange"
-                        app:iconTint="@color/sporteo_orange"
-                        app:icon="@drawable/ic_supprimer"
-                        app:iconGravity="textStart" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        <TextView
+                            style="@style/Sporteo.Texte.Secondaire"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tu peux supprimer ton compte à tout moment. Ton panier et tes envies sont effacés. Tes anciennes commandes et tes avis restent, mais ne sont plus reliés à toi." />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/bouton_supprimer"
+                            style="@style/Sporteo.Bouton.Lien"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Supprimer mon compte"
+                            android:textColor="@color/sporteo_orange"
+                            app:icon="@drawable/ic_supprimer"
+                            app:iconGravity="textStart"
+                            app:iconTint="@color/sporteo_orange" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

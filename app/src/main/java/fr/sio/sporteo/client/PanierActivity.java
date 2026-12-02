@@ -35,6 +35,7 @@ import fr.sio.sporteo.ui.EcranSporteo;
 import fr.sio.sporteo.ui.Etat;
 import fr.sio.sporteo.ui.LigneAffichee;
 import fr.sio.sporteo.ui.ListeAdapter;
+import fr.sio.sporteo.ui.Photo;
 import fr.sio.sporteo.ui.Visuel;
 
 /**
@@ -78,10 +79,17 @@ public class PanierActivity extends EcranSporteo {
             magasins.clear();
             magasins.addAll(liste2);
             List<String> noms = new ArrayList<>();
-            for (Rubrique m : liste2) {
-                noms.add(m.getNom());
+            int prefere = 0;
+            for (int i = 0; i < liste2.size(); i++) {
+                Rubrique m = liste2.get(i);
+                boolean leMien = moi().idMagasinPrefere != null && m.getId() == moi().idMagasinPrefere;
+                noms.add(m.getNom() + (leMien ? " (mon magasin)" : ""));
+                if (leMien) {
+                    prefere = i;   // on propose d'abord le magasin préféré du client
+                }
             }
             choixMagasin.setAdapter(adapterChoix(noms));
+            choixMagasin.setSelection(prefere);
             choixMagasin.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> p, View v, int position, long id) {
@@ -213,6 +221,7 @@ public class PanierActivity extends EcranSporteo {
         public void onBindViewHolder(@NonNull Vue v, int position) {
             LignePanier l = lignes.get(position);
             Visuel.doux(v.fond, v.image, l.univers, l.categorie, 16, l.enRupture());
+            Photo.afficher(v.photo, l.image);
             v.nom.setText(l.nomProduit);
             v.variante.setText(l.taille + " · " + l.couleur + "\n" + Format.prix(l.prix) + " l'unité");
             v.quantite.setText(String.valueOf(l.quantite));
@@ -249,6 +258,7 @@ public class PanierActivity extends EcranSporteo {
         class Vue extends RecyclerView.ViewHolder {
             final View fond;
             final ImageView image;
+            final ImageView photo;
             final TextView nom;
             final TextView variante;
             final TextView dispo;
@@ -262,6 +272,7 @@ public class PanierActivity extends EcranSporteo {
                 super(v);
                 fond = v.findViewById(R.id.fond_visuel);
                 image = v.findViewById(R.id.image_visuel);
+                photo = v.findViewById(R.id.image_photo);
                 nom = v.findViewById(R.id.texte_nom);
                 variante = v.findViewById(R.id.texte_variante);
                 dispo = v.findViewById(R.id.texte_dispo);

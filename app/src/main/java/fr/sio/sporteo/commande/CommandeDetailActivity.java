@@ -93,7 +93,8 @@ public class CommandeDetailActivity extends EcranSporteo {
         info(infos, R.drawable.ic_carte, "Paiement", c.modePaiement == null ? "Pas encore payé"
                 : CommandeDao.PAIEMENT_CB.equals(c.modePaiement) ? "Carte bancaire" : "Espèces");
         if (vendeur) {
-            info(infos, R.drawable.ic_nav_compte, "Client", c.nomClient == null ? "Client de passage" : c.nomClient);
+            info(infos, R.drawable.ic_nav_compte, "Client", c.idClient == null ? "Client de passage"
+                    : "N° " + Format.numeroClient(c.idClient) + " · " + c.nomClient);
         }
 
         LinearLayout zone = findViewById(R.id.zone_lignes);
@@ -102,7 +103,7 @@ public class CommandeDetailActivity extends EcranSporteo {
             View vue = LayoutInflater.from(this).inflate(R.layout.item_ligne, zone, false);
             ListeAdapter.remplir(vue, new LigneAffichee(l.nomProduit, l.taille + " · " + l.couleur + "\n"
                     + l.quantite + " × " + Format.prix(l.prixUnitaire), Format.prix(l.total()), l)
-                    .avecVisuel(l.univers, l.categorie));
+                    .avecPhoto(l.image, l.univers, l.categorie));
             vue.setOnClickListener(v -> {
                 Intent intent = new Intent(this, FicheProduitActivity.class);
                 intent.putExtra(FicheProduitActivity.EXTRA_ID_PRODUIT, l.idProduit);
@@ -111,6 +112,8 @@ public class CommandeDetailActivity extends EcranSporteo {
             zone.addView(vue);
         }
         ((TextView) findViewById(R.id.texte_total)).setText(Format.prix(c.total));
+        ((TextView) findViewById(R.id.texte_detail_tva)).setText("dont " + Format.prixHt(c.totalHt) + " + "
+                + Format.prix(c.tva()) + " de TVA");
 
         LinearLayout actions = findViewById(R.id.zone_actions);
         actions.removeAllViews();

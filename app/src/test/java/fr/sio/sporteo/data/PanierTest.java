@@ -22,17 +22,17 @@ public class PanierTest extends BaseDeTest {
 
     private static int dansLePanier(Connection c, int idVariante) throws SQLException {
         Integer n = Sql.premier(c, "SELECT QUANTITE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ? AND ID_VARIANT = ?",
-                rs -> rs.getInt(1), EMMA, idVariante);
+                rs -> rs.getInt(1), CLIENT_PARIS, idVariante);
         return n == null ? 0 : n;
     }
 
     private static void viderPanier(Connection c) throws SQLException {
-        Sql.executer(c, "DELETE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ?", EMMA);
+        Sql.executer(c, "DELETE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ?", CLIENT_PARIS);
     }
 
     private static void ajoutRefuse(Connection c, int idVariante, int quantite, String debutDuMessage) throws SQLException {
         try {
-            PanierDao.ajouter(c, EMMA, idVariante, quantite);
+            PanierDao.ajouter(c, CLIENT_PARIS, idVariante, quantite);
             fail("L'ajout aurait dû être refusé");
         } catch (StockInsuffisantException attendu) {
             assertTrue(attendu.getMessage(), attendu.getMessage().startsWith(debutDuMessage));
@@ -53,8 +53,8 @@ public class PanierTest extends BaseDeTest {
     public void unArticleEnStockEntreDansLePanier() throws Exception {
         enTransactionAnnulee(c -> {
             viderPanier(c);
-            PanierDao.ajouter(c, EMMA, ROAD_PRO_42_NOIR, 1);
-            PanierDao.ajouter(c, EMMA, ROAD_PRO_42_NOIR, 1);
+            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 1);
+            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 1);
             assertEquals("les quantités s'additionnent", 2, dansLePanier(c, ROAD_PRO_42_NOIR));
         });
     }
@@ -64,7 +64,7 @@ public class PanierTest extends BaseDeTest {
         enTransactionAnnulee(c -> {
             viderPanier(c);
             int max = PanierDao.stockMaximum(c, ROAD_PRO_42_NOIR);
-            PanierDao.ajouter(c, EMMA, ROAD_PRO_42_NOIR, max);
+            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, max);
             ajoutRefuse(c, ROAD_PRO_42_NOIR, 1, "Stock insuffisant");
             assertEquals(max, dansLePanier(c, ROAD_PRO_42_NOIR));
         });
@@ -74,20 +74,20 @@ public class PanierTest extends BaseDeTest {
     public void leBoutonPlusEstAussiLimiteMaisOnPeutToujoursDiminuer() throws Exception {
         enTransactionAnnulee(c -> {
             viderPanier(c);
-            PanierDao.ajouter(c, EMMA, ROAD_PRO_42_NOIR, 3);
+            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 3);
             // Entre-temps, tout le stock est vendu.
             Sql.executer(c, "UPDATE STOCK SET QUANTITE = 0 WHERE ID_VARIANT = ?", ROAD_PRO_42_NOIR);
             try {
-                PanierDao.modifierQuantite(c, EMMA, ROAD_PRO_42_NOIR, 4);
+                PanierDao.modifierQuantite(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 4);
                 fail("Augmenter aurait dû être refusé");
             } catch (StockInsuffisantException attendu) {
                 // c'est le comportement voulu
             }
-            PanierDao.modifierQuantite(c, EMMA, ROAD_PRO_42_NOIR, 2);
+            PanierDao.modifierQuantite(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 2);
             assertEquals("diminuer reste possible", 2, dansLePanier(c, ROAD_PRO_42_NOIR));
-            List<LignePanier> panier = PanierDao.lister(c, EMMA);
+            List<LignePanier> panier = PanierDao.lister(c, CLIENT_PARIS);
             assertTrue("la ligne est signalée en rupture", panier.get(0).enRupture());
-            PanierDao.modifierQuantite(c, EMMA, ROAD_PRO_42_NOIR, 0);
+            PanierDao.modifierQuantite(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 0);
             assertEquals("0 retire l'article", 0, dansLePanier(c, ROAD_PRO_42_NOIR));
         });
     }

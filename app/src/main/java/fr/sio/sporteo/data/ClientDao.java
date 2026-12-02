@@ -9,6 +9,9 @@ import java.util.List;
 /**
  * Ce qui touche à un client : sa liste d'envies (EF-C-12), ses avis (EF-C-13)
  * et sa fiche vue par le vendeur (EF-V-08).
+ *
+ * Un vendeur ne voit que les clients rattachés à SON magasin (magasin préféré du client),
+ * et seulement leurs achats dans ce magasin. idMagasin null = direction : tous les clients.
  */
 public final class ClientDao {
 
@@ -49,46 +52,68 @@ public final class ClientDao {
                 rs -> true, idClient, idProduit) != null;
     }
 
-    /** Un seul avis par client et par produit : s'il existe déjà, il est remplacé. */
+    /**
+     * Un seul avis par client et par produit : s'il existe déjà, il est remplacé.
+     * Le pseudo (« Emma L. ») est enregistré avec l'avis : il reste lisible si le compte est supprimé.
+     */
     public static void enregistrerAvis(int idClient, int idProduit, int note, String commentaire)
             throws SQLException {
         if (note < 1 || note > 5) {
             throw new SQLException("La note doit être comprise entre 1 et 5");
         }
-        Sql.executer("INSERT INTO AVIS (ID_PRODUIT, ID_UTILISATEUR, NOTE_AVIS, COMMENTAIRE_AVIS)"
-                        + " VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE NOTE_AVIS = VALUES(NOTE_AVIS),"
+        Sql.executer("INSERT INTO AVIS (ID_PRODUIT, ID_UTILISATEUR, PSEUDO_AVIS, NOTE_AVIS, COMMENTAIRE_AVIS)"
+                        + " SELECT ?, u.ID_UTILISATEUR, CONCAT(u.PRENOM_UTILISATEUR, ' ', LEFT(u.NOM_UTILISATEUR, 1), '.'),"
+                        + " ?, ? FROM UTILISATEUR u WHERE u.ID_UTILISATEUR = ?"
+                        + " ON DUPLICATE KEY UPDATE NOTE_AVIS = VALUES(NOTE_AVIS),"
                         + " COMMENTAIRE_AVIS = VALUES(COMMENTAIRE_AVIS), DATE_AVIS = NOW()",
-                idProduit, idClient, note, commentaire == null || commentaire.trim().isEmpty() ? null : commentaire.trim());
+                idProduit, note, commentaire == null || commentaire.trim().isEmpty() ? null : commentaire.trim(),
+                idClient);
     }
 
     // ------------------------------------------------------------------ fiche client (vendeur)
 
+    /** Le nombre de commandes et la dernière commande ne comptent que le magasin du vendeur (? = magasin ou NULL). */
     private static final String SELECT_RESUME =
             "SELECT u.ID_UTILISATEUR, u.NOM_UTILISATEUR, u.PRENOM_UTILISATEUR, u.EMAIL_UTILISATEUR,"
-            + " u.CODEPOSTAL_UTILISATEUR, u.DATE_INSCRIPTION,"
-            + " COUNT(DISTINCT CASE WHEN c.STATUT <> 'ANNULEE' THEN c.ID_COMMANDE END),"
-            + " COALESCE(SUM(CASE WHEN c.STATUT IN ('PAYEE','PREPAREE','TERMINEE') THEN l.QUANTITE * l.PRIX_UNITAIRE END), 0),"
-            + " MAX(c.DATE_COMMANDE)"
+            + " u.TELEPHONE_UTILISATEUR, u.ADRESSE_UTILISATEUR, u.CODEPOSTAL_UTILISATEUR, u.VILLE_UTILISATEUR,"
+            + " cl.ID_MAGASIN_PREFERE, mg.NOM_MAGASIN, u.DATE_INSCRIPTION,"
+            + " (SELECT COUNT(*) FROM COMMANDE c WHERE c.ID_CLIENT = cl.ID_UTILISATEUR AND c.STATUT <> 'ANNULEE'"
+            + " AND (? IS NULL OR c.ID_MAGASIN = ?)),"
+            + " (SELECT MAX(c.DATE_COMMANDE) FROM COMMANDE c WHERE c.ID_CLIENT = cl.ID_UTILISATEUR"
+            + " AND (? IS NULL OR c.ID_MAGASIN = ?))"
             + " FROM CLIENT cl JOIN UTILISATEUR u ON u.ID_UTILISATEUR = cl.ID_UTILISATEUR"
-            + " LEFT JOIN COMMANDE c ON c.ID_CLIENT = cl.ID_UTILISATEUR"
-            + " LEFT JOIN LIGNE_COMMANDE l ON l.ID_COMMANDE = c.ID_COMMANDE ";
+            + " LEFT JOIN MAGASIN mg ON mg.ID_MAGASIN = cl.ID_MAGASIN_PREFERE ";
 
     private static ClientResume resume(java.sql.ResultSet rs) throws SQLException {
+        int idMagasin = rs.getInt(9);
+        Integer magasin = rs.wasNull() ? null : idMagasin;
         return new ClientResume(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
-                rs.getTimestamp(6), rs.getInt(7), rs.getDouble(8), rs.getTimestamp(9));
+                rs.getString(6), rs.getString(7), rs.getString(8), magasin, rs.getString(10), rs.getTimestamp(11),
+                rs.getInt(12), rs.getTimestamp(13));
     }
 
-    /** Recherche d'un client par nom, prénom ou email (texte vide = tous les clients). */
-    public static List<ClientResume> rechercherClients(String texte) throws SQLException {
-        String motif = "%" + (texte == null ? "" : texte.trim()) + "%";
+    /**
+     * Les clients du magasin, retrouvés par leur numéro (« 4 » ou « 000004 »), leur nom, leur email
+     * ou leur téléphone. Texte vide = tous les clients du magasin. idMagasin null = tous les magasins.
+     */
+    public static List<ClientResume> rechercherClients(Integer idMagasin, String texte) throws SQLException {
+        String saisie = texte == null ? "" : texte.trim();
+        int numero = saisie.matches("\\d{1,9}") ? Integer.parseInt(saisie) : -1;
+        String motif = "%" + saisie + "%";
+        String chiffres = "%" + saisie.replaceAll("[^0-9]", "") + "%";
         return Sql.lister(SELECT_RESUME
-                        + "WHERE u.NOM_UTILISATEUR LIKE ? OR u.PRENOM_UTILISATEUR LIKE ? OR u.EMAIL_UTILISATEUR LIKE ?"
-                        + " GROUP BY u.ID_UTILISATEUR ORDER BY u.NOM_UTILISATEUR, u.PRENOM_UTILISATEUR",
-                ClientDao::resume, motif, motif, motif);
+                        + "WHERE (? IS NULL OR cl.ID_MAGASIN_PREFERE = ?)"
+                        + " AND (? = '' OR u.ID_UTILISATEUR = ? OR CONCAT(u.PRENOM_UTILISATEUR, ' ', u.NOM_UTILISATEUR) LIKE ?"
+                        + " OR CONCAT(u.NOM_UTILISATEUR, ' ', u.PRENOM_UTILISATEUR) LIKE ? OR u.EMAIL_UTILISATEUR LIKE ?"
+                        + " OR (? <> '%%' AND REPLACE(u.TELEPHONE_UTILISATEUR, ' ', '') LIKE ?))"
+                        + " ORDER BY u.ID_UTILISATEUR",
+                ClientDao::resume, idMagasin, idMagasin, idMagasin, idMagasin, idMagasin, idMagasin,
+                saisie, numero, motif, motif, motif, chiffres, chiffres);
     }
 
-    public static ClientResume ficheClient(int idClient) throws SQLException {
-        return Sql.premier(SELECT_RESUME + "WHERE cl.ID_UTILISATEUR = ? GROUP BY u.ID_UTILISATEUR",
-                ClientDao::resume, idClient);
+    /** La fiche d'un client, ou null s'il n'existe pas OU s'il n'est pas client de ce magasin. */
+    public static ClientResume ficheClient(int idClient, Integer idMagasin) throws SQLException {
+        return Sql.premier(SELECT_RESUME + "WHERE cl.ID_UTILISATEUR = ? AND (? IS NULL OR cl.ID_MAGASIN_PREFERE = ?)",
+                ClientDao::resume, idMagasin, idMagasin, idMagasin, idMagasin, idClient, idMagasin, idMagasin);
     }
 }
