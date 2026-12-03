@@ -52,7 +52,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:contentDescription="@null"
-                        android:scaleType="centerCrop"
+                        android:background="@color/white"
+                        android:padding="24dp"
+                        android:scaleType="fitCenter"
                         android:visibility="gone" />
                 </FrameLayout>
 
@@ -301,7 +303,7 @@
                         app:icon="@drawable/ic_etoile"
                         app:iconGravity="textStart" />
 
-                    <!-- Auteur et licence de la photo (Wikimedia Commons) : demandé par la licence -->
+                    <!-- Crédit de la photo officielle : « © Marque · photo officielle · site d origine » -->
                     <TextView
                         android:id="@+id/texte_credit"
                         style="@style/Sporteo.Texte.Secondaire"

@@ -30,7 +30,7 @@ public class CatalogueDemoTest extends BaseDeTest {
         throw new AssertionError("Rayon introuvable : " + nom);
     }
 
-    /** La sous-catégorie d'un produit (« Chaussures route » pour Run Light). */
+    /** La sous-catégorie d'un produit (« Chaussures route » pour Gel-Nimbus 28). */
     private static int rayonDe(int idProduit) throws Exception {
         return compter("SELECT ID_SOUS_CATEGORIE FROM PRODUIT WHERE ID_PRODUIT = ?", idProduit);
     }
@@ -105,9 +105,9 @@ public class CatalogueDemoTest extends BaseDeTest {
     }
 
     @Test
-    public void roadPro42NoirEstEnStockAParisEtALyon() throws Exception {
+    public void pegasus42NoirEstEnStockAParisEtALyon() throws Exception {
         // Attendu : « Lyon : 4 en stock · Paris : 8 en stock »
-        List<DispoMagasin> dispo = CatalogueDao.listerDispo(ROAD_PRO_42_NOIR);
+        List<DispoMagasin> dispo = CatalogueDao.listerDispo(PEGASUS_42_NOIR);
         assertEquals(2, dispo.size());
         assertTrue(dispo.get(0).getNomMagasin().contains("Lyon"));
         assertEquals(LYON, dispo.get(0).getIdMagasin());
@@ -117,18 +117,18 @@ public class CatalogueDemoTest extends BaseDeTest {
     }
 
     @Test
-    public void runLight42BleuEstEnRupturePartout() throws Exception {
-        for (DispoMagasin d : CatalogueDao.listerDispo(RUN_LIGHT_42_BLEU)) {
+    public void nimbus42BleuEstEnRupturePartout() throws Exception {
+        for (DispoMagasin d : CatalogueDao.listerDispo(NIMBUS_42_BLEU)) {
             assertEquals("rupture attendue à " + d.getNomMagasin(), 0, d.getQuantite());
         }
     }
 
     @Test
     public void lesFiltresTailleCouleurEtDisponibilitePortentSurLaMemeVariante() throws Exception {
-        // Run Light existe en 42 Bleu (rupture partout) et en 41 Bleu (en stock à Paris seulement).
+        // Gel-Nimbus 28 existe en 42 Bleu (rupture partout) et en 41 Bleu (en stock à Paris seulement).
         FiltreProduit filtre = new FiltreProduit();
-        filtre.idSousCategorie = rayonDe(RUN_LIGHT);
-        filtre.texte = "Run Light";
+        filtre.idSousCategorie = rayonDe(NIMBUS);
+        filtre.texte = "Gel-Nimbus 28";
         filtre.taille = "42";
         filtre.couleur = "Bleu";
         assertEquals("le 42 Bleu existe", 1, CatalogueDao.listerProduits(filtre).size());
@@ -159,7 +159,7 @@ public class CatalogueDemoTest extends BaseDeTest {
         FiltreProduit nike = new FiltreProduit();
         nike.texte = "running route";
         nike.idMarque = compter("SELECT ID_MARQUE FROM MARQUE WHERE NOM_MARQUE = 'Nike'");
-        assertTrue(noms(CatalogueDao.listerProduits(nike)).contains("Chaussures de running route homme Road Pro"));
+        assertTrue(noms(CatalogueDao.listerProduits(nike)).contains("Chaussures de running route homme Nike Pegasus 42"));
         for (Produit p : CatalogueDao.listerProduits(nike)) {
             assertEquals("Nike", p.getMarque());
         }
@@ -182,22 +182,23 @@ public class CatalogueDemoTest extends BaseDeTest {
     @Test
     public void lesFiltresProposesExistentDansLeRayon() throws Exception {
         FiltreProduit rayon = new FiltreProduit();
-        rayon.idSousCategorie = rayonDe(RUN_LIGHT);
-        rayon.texte = "Run Light";
+        rayon.idSousCategorie = rayonDe(NIMBUS);
+        rayon.texte = "Gel-Nimbus 28";
         Facettes f = CatalogueDao.facettes(rayon);
         assertEquals("Asics", f.marques.get(0).getNom());
         assertEquals("tailles dans l'ordre", "40", f.tailles.get(0));
         assertEquals(1, f.couleurs.size());
-        assertEquals(99.90, f.prixMax, 0.001);
+        assertEquals(134.99, f.prixMax, 0.001);
     }
 
     @Test
     public void lePrixTtcEstCalculeDepuisLePrixHtEtLaTva() throws Exception {
-        Produit roadPro = CatalogueDao.getProduit(ROAD_PRO);
-        assertEquals(108.25, roadPro.getPrixHt(), 0.001);
-        assertEquals(20.0, roadPro.getTauxTva(), 0.001);
-        assertEquals(129.90, roadPro.getPrix(), 0.001);
-        assertEquals(21.65, roadPro.getMontantTva(), 0.001);
+        Produit pegasus = CatalogueDao.getProduit(PEGASUS);
+        // HT gardé à 4 décimales pour retomber exactement sur le TTC officiel : 139,99 / 1,2 = 116,6583
+        assertEquals(116.6583, pegasus.getPrixHt(), 0.00001);
+        assertEquals(20.0, pegasus.getTauxTva(), 0.001);
+        assertEquals(139.99, pegasus.getPrix(), 0.001);
+        assertEquals(23.33, pegasus.getMontantTva(), 0.001);
         assertEquals("aucun prix TTC faux dans toute la base", 0, compter("SELECT COUNT(*) FROM PRODUIT"
                 + " WHERE PRIX_VENTE_TTC <> ROUND(PRIX_VENTE_HT * (1 + TAUX_TVA / 100), 2)"));
     }

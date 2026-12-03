@@ -34,8 +34,8 @@ public class Commande {
         this.nbArticles = nbArticles;
     }
 
-    /** Montant de TVA compris dans le total. */
+    /** Montant de TVA compris dans le total (sur le HT arrondi au centime, pour que HT + TVA = total affiché). */
     public double tva() {
-        return total - totalHt;
+        return Math.round((total - Math.round(totalHt * 100) / 100.0) * 100) / 100.0;
     }
 }

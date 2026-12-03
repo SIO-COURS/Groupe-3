@@ -149,12 +149,12 @@ CREATE TABLE PRODUIT (
     NOM_PRODUIT       VARCHAR(120)  NOT NULL,
     DESC_PRODUIT      TEXT          NULL,
     PUBLIC_PRODUIT    ENUM('Homme','Femme','Enfant','Mixte') NOT NULL DEFAULT 'Mixte',
-    PRIX_VENTE_HT     DECIMAL(10,2) NOT NULL,
+    PRIX_VENTE_HT     DECIMAL(10,4) NOT NULL,   -- 4 décimales : le TTC retombe toujours juste (159,99 €)
     TAUX_TVA          DECIMAL(4,2)  NOT NULL DEFAULT 20.00,
     PRIX_VENTE_TTC    DECIMAL(10,2) AS (ROUND(PRIX_VENTE_HT * (1 + TAUX_TVA / 100), 2)) STORED,
     PRIX_ACHAT_HT     DECIMAL(10,2) NOT NULL,   -- sert au calcul de la marge [EF-D-05]
     IMAGE_PRODUIT     VARCHAR(500)  NULL,       -- adresse de la photo
-    CREDIT_IMAGE      VARCHAR(255)  NULL,       -- auteur et licence de la photo
+    CREDIT_IMAGE      VARCHAR(255)  NULL,       -- crédit de la photo officielle (© marque · site d'origine)
     DATE_AJOUT        DATE          NOT NULL DEFAULT (CURRENT_DATE),
     ACTIF_PRODUIT     TINYINT(1)    NOT NULL DEFAULT 1,
                       -- 0 = retiré du catalogue. On ne supprime pas un produit déjà vendu
@@ -267,7 +267,7 @@ CREATE TABLE LIGNE_COMMANDE (
     ID_COMMANDE         INT UNSIGNED  NOT NULL,
     ID_VARIANT          INT UNSIGNED  NOT NULL,
     QUANTITE            INT UNSIGNED  NOT NULL,
-    PRIX_UNITAIRE_HT    DECIMAL(10,2) NOT NULL,
+    PRIX_UNITAIRE_HT    DECIMAL(10,4) NOT NULL,
     TAUX_TVA            DECIMAL(4,2)  NOT NULL,
     PRIX_UNITAIRE_TTC   DECIMAL(10,2) AS (ROUND(PRIX_UNITAIRE_HT * (1 + TAUX_TVA / 100), 2)) STORED,
     PRIX_ACHAT_UNITAIRE DECIMAL(10,2) NOT NULL,   -- coût HT au moment de la vente (marge exacte) [EF-D-05]

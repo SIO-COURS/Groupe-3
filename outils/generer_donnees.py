@@ -14,10 +14,9 @@ pour « aujourd'hui », « cette semaine », « ce mois-ci ». Deux ans d'histor
 être comparée à l'an dernier à la même date, avec une croissance d'environ 10 % par an.
 
 Lancer :  python outils/generer_donnees.py   (même résultat à chaque fois : graine fixe)
-Prérequis : outils/photos_commons.json (créé par chercher_photos.py).
+Les produits viennent de outils/produits_reels.py (vrais produits, photo officielle de la marque).
 """
 import datetime
-import json
 import math
 import os
 import random
@@ -26,12 +25,11 @@ from decimal import Decimal, ROUND_HALF_UP
 
 sys.path.insert(0, os.path.dirname(__file__))
 from taxonomie import UNIVERS, TAILLES  # noqa: E402
+from produits_reels import PRODUITS  # noqa: E402
 
 random.seed(2026)
 ICI = os.path.dirname(os.path.abspath(__file__))
 BDD = os.path.join(ICI, '..', 'app', 'Script bdd')
-with open(os.path.join(ICI, 'photos_commons.json'), encoding='utf-8') as f:
-    PHOTOS = json.load(f)
 
 TVA = Decimal('20.00')
 JOURS = 730                                  # deux ans : « cette année » contre « l'an dernier à date »
@@ -85,22 +83,10 @@ def ttc_de(ht):
 
 
 def ht_pour(ttc):
-    """Le prix HT (2 décimales) qui redonne exactement ce prix TTC, ou None."""
-    base = (ttc / (1 + TVA / 100)).quantize(Decimal('0.01'), ROUND_HALF_UP)
-    for ecart in (Decimal('0'), Decimal('-0.01'), Decimal('0.01')):
-        if ttc_de(base + ecart) == ttc:
-            return base + ecart
-    return None
-
-
-def prix_rond(mini, maxi):
-    """Un prix « commercial » (xx,99) entre mini et maxi, tiré au hasard (plus souvent vers le bas)."""
-    p = math.exp(random.uniform(math.log(mini), math.log(maxi)))
-    pas = 1 if p < 20 else 5 if p < 100 else 10 if p < 1000 else 50
-    ttc = Decimal(max(pas, round(p / pas) * pas)) - Decimal('0.01')
-    while ht_pour(ttc) is None:
-        ttc -= 1
-    return ttc
+    """Le prix HT, à 4 décimales comme en base, qui redonne exactement ce prix TTC (159,99 € -> 133,3250 € HT)."""
+    ht = (ttc / (1 + TVA / 100)).quantize(Decimal('0.0001'), ROUND_HALF_UP)
+    assert ttc_de(ht) == ttc
+    return ht
 
 
 # ============================================================================ catalogue
@@ -118,15 +104,35 @@ def marque(nom):
     return marques[nom]
 
 
-def adresse(photo):
-    """L'adresse de la miniature, sans les paramètres de suivi ajoutés par Commons."""
-    url = photo['url'].split('?')[0]
+NIKE_FOND = 'u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply'
+SOURCES = {   # préfixe de la référence -> (adresse de la miniature 500 px, site d'origine)
+    'dk': ('https://contents.mediadecathlon.com/{}/picture.jpg?format=jpg&f=500x500', 'decathlon.fr'),
+    'is': ('https://media.intersport.fr/is/image/intersportfr/{}?wid=500&hei=500&fmt=jpg', 'intersport.fr'),
+    'nk': ('https://static.nike.com/a/images/c_limit,w_500,f_auto/t_product_v1/' + NIKE_FOND + '/{}', 'nike.com'),
+    'ar': ('https://www.arenasport.com/media/catalog/product/cache/{}', 'arenasport.com'),
+    'gr': ('https://vault.widen.net/content/{}?w=500&h=500', 'giro.com'),
+}
+
+
+def photo(ref, nom_marque):
+    """L'adresse de la photo officielle du produit et son crédit : la photo appartient à la marque."""
+    source, code = ref.split(':', 1)
+    modele, site = SOURCES[source]
+    url = modele.format(code)
     assert len(url) <= 500, url
-    return url
+    return url, f'© {nom_marque} · photo officielle · {site}'
 
 
-def credit(photo):
-    return f"{photo['auteur']} · {photo['licence']} · Wikimedia Commons"[:255]
+def prix_ttc(texte):
+    """« 129,99 » -> Decimal('129.99'), le prix TTC affiché sur le site d'origine."""
+    return Decimal(texte.replace(',', '.'))
+
+
+def cle_tailles(cle, public):
+    """Les enfants ont leurs propres pointures et tailles."""
+    if public == 'Enfant':
+        return {'pointures': 'pointures_enfant', 'vetements': 'enfant', 'cadre': 'cadre_enfant'}.get(cle, cle)
+    return cle
 
 
 def choisir_tailles(cle, public):
@@ -149,82 +155,69 @@ def description(sc, nom_marque, points):
     return f"{sc['base']} signé {nom_marque}. Points forts : {liste}. Testé et approuvé par nos vendeurs en magasin."
 
 
+# Les 2 premiers produits (Chaussures route) servent aux tests automatiques et aux démos du README :
+#   n° 1 Nike Pegasus 42 : 40 à 44 en Noir, 43 et 44 en Blanc ; n° 2 Asics Gel-Nimbus 28 : 40 à 43 en Bleu.
+FIXES = {1, 2}
+
 id_produit = 0
 id_variante = 0
 id_categorie = 0
 id_sous_categorie = 0
-for id_univers, (nom_univers, _, categories) in enumerate(UNIVERS, start=1):
-    photo_univers = PHOTOS['univers'].get(nom_univers)
-    univers_sql.append((id_univers, nom_univers, photo_univers and adresse(photo_univers),
-                        photo_univers and credit(photo_univers)))
+for id_univers, (nom_univers, categories) in enumerate(UNIVERS, start=1):
+    photo_univers = None
     for nom_categorie, sous_categories in categories:
         id_categorie += 1
         categories_sql.append((id_categorie, id_univers, nom_categorie))
         for sc in sous_categories:
             id_sous_categorie += 1
             sous_categories_sql.append((id_sous_categorie, id_categorie, sc['nom']))
-            photos = PHOTOS['rayons'].get(nom_univers + ' / ' + sc['nom'], [])
-            combinaisons = [(m, p) for m in sc['modeles'] for p in sc['public']]
-            if sc['nom'] == 'Chaussures route':
-                # Les 2 produits fixes des tests passent en premier (leur nom est donné plus bas)
-                combinaisons = [('Road Pro', 'Homme'), ('Run Light', 'Homme')] + combinaisons
-            # Jusqu'à 8 produits par sous-catégorie ; s'il y a moins de photos, elles resservent.
-            combien = min(len(combinaisons), 8)
-            for rang, (modele, public) in enumerate(combinaisons[:combien]):
+            assert PRODUITS.get(sc['nom']), 'aucun produit pour ' + sc['nom']
+            for entree in PRODUITS[sc['nom']]:
+                nom_marque, nom, texte_prix, note, nb_avis, ref, public, couleur = entree[:8]
+                tailles = entree[8] if len(entree) > 8 else sc['tailles']   # une taille propre au produit
                 id_produit += 1
                 p = Produit()
                 p.id, p.univers, p.sous_categorie, p.sc = id_produit, nom_univers, id_sous_categorie, sc
-                p.public = public
-                genre = f' {public.lower()}' if len(sc['public']) > 1 and public != 'Mixte' else ''
-                p.nom = f"{sc['base']}{genre} {modele}"
-                nom_marque = random.choice(sc['marques'])
-                p.ttc = prix_rond(*sc['prix'])
-                p.actif = 1
-                p.age = random.randint(0, 420)
-                # Produits fixes, utilisés par les tests automatiques et les démos (README)
-                if sc['nom'] == 'Chaussures route' and rang == 0:
-                    p.nom, nom_marque, p.ttc, p.public, p.age = \
-                        'Chaussures de running route homme Road Pro', 'Nike', Decimal('129.90'), 'Homme', 400
-                if sc['nom'] == 'Chaussures route' and rang == 1:
-                    p.nom, nom_marque, p.ttc, p.public, p.age = \
-                        'Chaussures de running route homme Run Light', 'Asics', Decimal('99.90'), 'Homme', 400
+                p.nom, p.public, p.actif = nom, public, 1
+                p.ttc = prix_ttc(texte_prix)
                 p.marque = marque(nom_marque)
                 p.ht = ht_pour(p.ttc)
                 p.achat = (p.ht * Decimal(random.uniform(0.42, 0.6))).quantize(Decimal('0.01'))
                 p.description = description(sc, nom_marque, sc['points'])
-                photo = photos[rang % len(photos)] if photos else None
-                p.image, p.credit = (adresse(photo), credit(photo)) if photo else (None, None)
-                p.popularite = random.uniform(0.4, 1.6) / math.sqrt(float(p.ttc))
-                p.qualite = random.uniform(3.4, 4.8)
+                p.image, p.credit = photo(ref, nom_marque)
+                photo_univers = photo_univers or (p.image, p.credit)   # le 1er produit représente son sport
+                p.age = 400 if p.id in FIXES else random.randint(0, 420)
+                # Le nombre d'avis et la note du site d'origine guident la popularité et les notes simulées
+                p.popularite = math.log(10 + nb_avis) * random.uniform(0.6, 1.4) / math.sqrt(float(p.ttc))
+                p.qualite = note or random.uniform(3.8, 4.6)
                 p.variantes = []
-                if p.nom.endswith('Road Pro'):
+                if p.id == 1:
                     combis = [(t, 'Noir') for t in ['40', '41', '42', '43', '44']] + [('43', 'Blanc'), ('44', 'Blanc')]
-                elif p.nom.endswith('Run Light'):
+                elif p.id == 2:
                     combis = [(t, 'Bleu') for t in ['40', '41', '42', '43']]
                 else:
-                    couleurs = random.sample(sc['couleurs'], min(len(sc['couleurs']),
-                                                                 random.choices([1, 2, 3], [5, 4, 2])[0]))
-                    combis = [(t, c) for c in couleurs for t in choisir_tailles(sc['tailles'], public)]
-                for taille, couleur in combis:
+                    cle = cle_tailles(tailles, public)
+                    combis = [(t, couleur) for t in choisir_tailles(cle, public)]
+                for taille, c in combis:
                     id_variante += 1
-                    v = {'id': id_variante, 'produit': p, 'taille': taille, 'couleur': couleur}
+                    v = {'id': id_variante, 'produit': p, 'taille': taille, 'couleur': c}
                     p.variantes.append(v)
                     variantes.append(v)
                 produits.append(p)
+    univers_sql.append((id_univers, nom_univers) + (photo_univers or (None, None)))
 
 # Un produit retiré de la vente (il reste en base pour les anciennes commandes) [EF-V-09]
 retire = Produit()
 id_produit += 1
 retire.id, retire.univers, retire.public = id_produit, 'Running', 'Mixte'
 retire.sous_categorie = next(s[0] for s in sous_categories_sql if s[2] == 'Vestes et coupe-vent')
-retire.nom, retire.marque, retire.ttc = 'Veste coupe-vent de running 2024', marque('Stride'), Decimal('49.90')
+retire.nom, retire.marque, retire.ttc = 'Veste coupe-vent de running 2024', marque('Kiprun'), Decimal('49.90')
 retire.ht, retire.achat, retire.actif, retire.age = ht_pour(retire.ttc), Decimal('20.00'), 0, 600
 retire.description, retire.image, retire.credit = 'Ancienne collection, retirée du catalogue.', None, None
 id_variante += 1
 retire.variantes = [{'id': id_variante, 'produit': retire, 'taille': 'M', 'couleur': 'Jaune'}]
 produits.append(retire)
 
-FIXES = {p.id for p in produits if p.nom.endswith(('Road Pro', 'Run Light'))}
 noms = [p.nom for p in produits]
 assert len(noms) == len(set(noms)), 'deux produits ont le même nom'
 en_vente = [p for p in produits if p.actif and p.id not in FIXES]
@@ -382,17 +375,17 @@ for jours in range(JOURS, -1, -1):
 
 # ============================================================================ produits fixes des tests
 
-# Road Pro 42 Noir : 8 à Paris, 4 à Lyon. Run Light 42 Bleu : rupture partout ; 41 Bleu : 6 à Paris seulement.
+# Pegasus 42 en 42 Noir : 8 à Paris, 4 à Lyon. Gel-Nimbus 28 en 42 Bleu : rupture partout ; 41 Bleu : 6 à Paris seulement.
 for p in produits:
     if p.id in FIXES:
         for v in p.variantes:
             for m in MAGASINS:
                 q = 6 if m == 1 else 3
-                if p.nom.endswith('Road Pro') and v['taille'] == '42':
+                if p.id == 1 and v['taille'] == '42':
                     q = 8 if m == 1 else 4
-                if p.nom.endswith('Run Light') and v['taille'] == '42':
+                if p.id == 2 and v['taille'] == '42':
                     q = 0
-                if p.nom.endswith('Run Light') and v['taille'] == '41':
+                if p.id == 2 and v['taille'] == '41':
                     q = 6 if m == 1 else 0
                 mouvements.append((m, v['id'], VENDEUR[m], 'INVENTAIRE', q - stock[m, v['id']],
                                    quand(30, 9 * 60), 'Inventaire tournant'))
@@ -495,8 +488,8 @@ catalogue = ENTETE.format(titre='Script 3/4 : le catalogue', lignes='\n'.join([
     f'--  {len(univers_sql)} univers, {len(categories_sql)} catégories, {len(sous_categories_sql)} sous-catégories,',
     f'--  {len(produits)} produits, {nb_variantes} variantes, stock dans les {len(MAGASINS)} magasins, {len(avis)} avis.',
     '--  Prix : HT + taux de TVA ; le TTC est calculé par MySQL (colonne PRIX_VENTE_TTC).',
-    '--  Photos : Wikimedia Commons, licences libres. L\'auteur et la licence sont dans CREDIT_IMAGE',
-    '--  et s\'affichent sous chaque photo dans l\'appli.',
+    '--  Vrais produits, avec la photo officielle publiée par la marque (nike.com, decathlon.fr,',
+    '--  intersport.fr) : seule l\'adresse est enregistrée, le crédit est dans CREDIT_IMAGE.',
 ]))
 catalogue += inserts('UNIVERS', ['ID_UNIVERS', 'NOM_UNIVERS', 'IMAGE_UNIVERS', 'CREDIT_IMAGE_UNIVERS'], univers_sql)
 catalogue += '\n' + inserts('CATEGORIE', ['ID_CATEGORIE', 'ID_UNIVERS', 'NOM_CATEGORIE'], categories_sql)

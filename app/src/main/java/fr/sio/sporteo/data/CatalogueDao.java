@@ -279,8 +279,9 @@ public final class CatalogueDao {
             case NOUVEAUTES:
                 return "p.DATE_AJOUT DESC, p.ID_PRODUIT DESC";
             default:
-                // Pertinence : d'abord ce qu'on peut acheter, puis les plus populaires (nombre d'avis)
-                return "STOCK_TOTAL > 0 DESC, NB_AVIS DESC, p.NOM_PRODUIT";
+                // Pertinence : d'abord ce qu'on peut acheter, rayon par rayon dans l'ordre du catalogue
+                // (route avant trail avant enfant), puis les plus populaires (nombre d'avis)
+                return "STOCK_TOTAL > 0 DESC, p.ID_SOUS_CATEGORIE, NB_AVIS DESC, p.NOM_PRODUIT";
         }
     }
 

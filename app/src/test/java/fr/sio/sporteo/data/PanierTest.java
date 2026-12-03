@@ -41,11 +41,11 @@ public class PanierTest extends BaseDeTest {
 
     @Test
     public void unArticleEnRuptureNEntrePasDansLePanier() throws Exception {
-        // Run Light 42 Bleu est à 0 dans tous les magasins.
+        // Gel-Nimbus 28 en 42 Bleu est à 0 dans tous les magasins.
         enTransactionAnnulee(c -> {
             viderPanier(c);
-            ajoutRefuse(c, RUN_LIGHT_42_BLEU, 1, "Rupture de stock");
-            assertEquals("rien n'a été ajouté", 0, dansLePanier(c, RUN_LIGHT_42_BLEU));
+            ajoutRefuse(c, NIMBUS_42_BLEU, 1, "Rupture de stock");
+            assertEquals("rien n'a été ajouté", 0, dansLePanier(c, NIMBUS_42_BLEU));
         });
     }
 
@@ -53,9 +53,9 @@ public class PanierTest extends BaseDeTest {
     public void unArticleEnStockEntreDansLePanier() throws Exception {
         enTransactionAnnulee(c -> {
             viderPanier(c);
-            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 1);
-            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 1);
-            assertEquals("les quantités s'additionnent", 2, dansLePanier(c, ROAD_PRO_42_NOIR));
+            PanierDao.ajouter(c, CLIENT_PARIS, PEGASUS_42_NOIR, 1);
+            PanierDao.ajouter(c, CLIENT_PARIS, PEGASUS_42_NOIR, 1);
+            assertEquals("les quantités s'additionnent", 2, dansLePanier(c, PEGASUS_42_NOIR));
         });
     }
 
@@ -63,10 +63,10 @@ public class PanierTest extends BaseDeTest {
     public void onNePeutPasDepasserLeStockDuMagasinLeMieuxFourni() throws Exception {
         enTransactionAnnulee(c -> {
             viderPanier(c);
-            int max = PanierDao.stockMaximum(c, ROAD_PRO_42_NOIR);
-            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, max);
-            ajoutRefuse(c, ROAD_PRO_42_NOIR, 1, "Stock insuffisant");
-            assertEquals(max, dansLePanier(c, ROAD_PRO_42_NOIR));
+            int max = PanierDao.stockMaximum(c, PEGASUS_42_NOIR);
+            PanierDao.ajouter(c, CLIENT_PARIS, PEGASUS_42_NOIR, max);
+            ajoutRefuse(c, PEGASUS_42_NOIR, 1, "Stock insuffisant");
+            assertEquals(max, dansLePanier(c, PEGASUS_42_NOIR));
         });
     }
 
@@ -74,31 +74,31 @@ public class PanierTest extends BaseDeTest {
     public void leBoutonPlusEstAussiLimiteMaisOnPeutToujoursDiminuer() throws Exception {
         enTransactionAnnulee(c -> {
             viderPanier(c);
-            PanierDao.ajouter(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 3);
+            PanierDao.ajouter(c, CLIENT_PARIS, PEGASUS_42_NOIR, 3);
             // Entre-temps, tout le stock est vendu.
-            Sql.executer(c, "UPDATE STOCK SET QUANTITE = 0 WHERE ID_VARIANT = ?", ROAD_PRO_42_NOIR);
+            Sql.executer(c, "UPDATE STOCK SET QUANTITE = 0 WHERE ID_VARIANT = ?", PEGASUS_42_NOIR);
             try {
-                PanierDao.modifierQuantite(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 4);
+                PanierDao.modifierQuantite(c, CLIENT_PARIS, PEGASUS_42_NOIR, 4);
                 fail("Augmenter aurait dû être refusé");
             } catch (StockInsuffisantException attendu) {
                 // c'est le comportement voulu
             }
-            PanierDao.modifierQuantite(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 2);
-            assertEquals("diminuer reste possible", 2, dansLePanier(c, ROAD_PRO_42_NOIR));
+            PanierDao.modifierQuantite(c, CLIENT_PARIS, PEGASUS_42_NOIR, 2);
+            assertEquals("diminuer reste possible", 2, dansLePanier(c, PEGASUS_42_NOIR));
             List<LignePanier> panier = PanierDao.lister(c, CLIENT_PARIS);
             assertTrue("la ligne est signalée en rupture", panier.get(0).enRupture());
-            PanierDao.modifierQuantite(c, CLIENT_PARIS, ROAD_PRO_42_NOIR, 0);
-            assertEquals("0 retire l'article", 0, dansLePanier(c, ROAD_PRO_42_NOIR));
+            PanierDao.modifierQuantite(c, CLIENT_PARIS, PEGASUS_42_NOIR, 0);
+            assertEquals("0 retire l'article", 0, dansLePanier(c, PEGASUS_42_NOIR));
         });
     }
 
     @Test
     public void laFicheProduitSaitQuellesTaillesSontEpuisees() throws Exception {
-        // Run Light : le 42 Bleu est épuisé, le 41 Bleu est en stock à Paris.
+        // Gel-Nimbus 28 : le 42 Bleu est épuisé, le 41 Bleu est en stock à Paris.
         boolean trouveEpuise = false;
         boolean trouveEnStock = false;
         for (Variante v : CatalogueDao.listerVariantes(2)) {
-            trouveEpuise |= v.getId() == RUN_LIGHT_42_BLEU && v.enRupture();
+            trouveEpuise |= v.getId() == NIMBUS_42_BLEU && v.enRupture();
             trouveEnStock |= v.getTaille().equals("41") && !v.enRupture();
         }
         assertTrue("42 Bleu barré", trouveEpuise);

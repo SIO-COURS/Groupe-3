@@ -57,15 +57,17 @@ création de compte confirmée puis retour à la connexion, choix du magasin.</i
 1. **Connexion** ou **« Continuer sans compte »** (un visiteur peut tout parcourir).
 2. **Accueil** façon grande enseigne de sport : carte « Ton magasin » (horaires, bouton Changer), les 7 sports
    en photo, les produits les mieux notés et les nouveautés.
-3. **Catalogue en 3 niveaux** : sport (univers) → catégorie → **sous-catégorie** (ex. *Cyclisme › Casques ›
-   Casques VTT*), soit 7 univers, 26 catégories, 84 sous-catégories, **349 produits avec photo**.
+3. **Catalogue de vrais produits** en 3 niveaux : sport (univers) → catégorie → **sous-catégorie**
+   (ex. *Cyclisme › Casques › Casques VTT*), soit 7 univers, 25 catégories, 68 sous-catégories et
+   **354 produits réels de 69 marques** (Nike, Asics, Hoka, Kiprun, Garmin, Nakamura, Van Rysel, Giro, Arena,
+   Wilson, Babolat, The North Face…), chacun avec **sa photo officielle** sur fond blanc.
 4. **Recherche** sur plusieurs mots à la fois (« casque vtt », « running femme ») dans le nom, la marque, le public
    et les rayons, avec la liste des rayons trouvés.
 5. **Filtres précis** (bouton à droite de la recherche, avec le nombre de filtres actifs) : **prix mini et maxi**
    (curseur), public (homme, femme, enfant, mixte), marque, taille, couleur, note minimum, « en stock »,
    « dispo dans mon magasin ». Seules les valeurs qui existent dans le rayon sont proposées.
    **Tri** : pertinence, prix croissant, prix décroissant, mieux notés, nouveautés.
-6. **Fiche produit** : grande photo (avec son auteur et sa licence), rayon complet et référence, **prix TTC
+6. **Fiche produit** : grande photo officielle (créditée à la marque), rayon complet et référence, **prix TTC
    détaillé en HT + TVA**, choix taille puis couleur (seules les combinaisons qui existent),
    **disponibilité par magasin relue en base** (« Ton magasin » en premier), avis clients, bouton ♡ « envie ».
 7. **Panier** : photos, quantités modifiables, **magasin préféré proposé d'office** pour le retrait, disponibilité de
@@ -147,7 +149,8 @@ numéro, catalogue HT / TVA, pilotage.</i></p>
 | Prix de vente HT + TVA | `PRIX_VENTE_HT` + `TAUX_TVA`, le TTC est une colonne calculée par MySQL |
 | Images par lien internet | colonne `IMAGE_PRODUIT` (adresse https), chargées et mises en cache par l'appli |
 | Données cohérentes dans le pilotage | indicateurs HT, comparaison à date, 2 ans d'historique simulé cohérent avec le stock |
-| Plus d'images que d'icônes | photos pour les sports, les catégories, les sous-catégories et chaque produit |
+| Plus d'images que d'icônes | photo officielle pour chaque produit ; sports, catégories et sous-catégories illustrés par leur produit phare |
+| Vrais produits, belles photos, « comme Decathlon » | 354 modèles réels de 69 marques, avec la photo officielle de la marque sur fond blanc et le vrai prix |
 | Filtrer par prix | curseur prix mini / maxi + tri par prix |
 | Après l'inscription, pas de connexion automatique | confirmation puis retour à la connexion avec un message |
 | Magasin préféré / proche dans le compte client | proposé selon le code postal, modifiable dans « Mon magasin » |
@@ -245,7 +248,7 @@ numéro, catalogue HT / TVA, pilotage.</i></p>
 | **Turquoise** `#11C2C2` | accents, marge dans les graphiques |
 | **Orange** `#FF6B2C` | actions (boutons), prix, alertes de stock |
 | **Fond clair** `#F7F9FC`, gris `#E3E9F2` / `#5A6B80` | fonds, séparateurs, textes secondaires |
-| **Photos** | une photo par produit, sport, catégorie et sous-catégorie, chargée depuis son adresse web (`ui/Photo.java`, cache mémoire et disque) ; en attendant la photo ou sans réseau, l'icône du rayon sur le dégradé de son univers (`ui/Visuel.java`) ; icônes Material de Google (licence Apache 2.0) |
+| **Photos** | la photo officielle de chaque produit, montrée entière sur fond blanc comme sur les sites des marques, chargée depuis son adresse web (`ui/Photo.java`, cache mémoire et disque) ; chaque sport et chaque rayon est illustré par son produit phare ; en attendant la photo ou sans réseau, l'icône du rayon sur le dégradé de son univers (`ui/Visuel.java`) ; icônes Material de Google (licence Apache 2.0) |
 | **Police Poppins** (Annexe 1) | partout : textes, boutons et titres (SemiBold, Bold), graphiques du tableau de bord ; les 5 graisses de la charte sont dans `res/font` (licence libre OFL, `docs/polices/`) |
 | **Ton** | proche, clair, honnête : « Connecte-toi pour garder tes envies », « Tes articles t'attendent au magasin » |
 
@@ -290,10 +293,8 @@ app/Script bdd/            scripts SQL (voir § 6)
 app/src/test/              tests automatiques (voir § 8)
 docker/ · docker-compose.yml   base MySQL + phpMyAdmin
 outils/                    génération des données (voir § 6) :
-  taxonomie.py               les sports, catégories, sous-catégories, modèles, tailles, prix
-  chercher_photos.py         recherche des photos libres sur Wikimedia Commons
-  photos_commons.json        la sélection de photos retenue (après tri à la main)
-  photos_ecartees.txt        les photos écartées (hors sujet, floues, textures…)
+  taxonomie.py               les sports, catégories, sous-catégories et leurs tailles
+  produits_reels.py          les 354 vrais produits : marque, modèle, prix, photo officielle, coloris
   generer_donnees.py         écrit catalogue.sql et historique_ventes.sql
 ```
 
@@ -321,7 +322,7 @@ voir `docker/import_sporteo.sh`) :
 | 1 | `sporteo_mlr1.sql` | structure complète (18 tables) + référentiel : rôles, les 2 magasins (adresse, téléphone, horaires, position) ; crée le compte MySQL `sporteo_app` |
 | 2 | `comptes.sql` | les **5 comptes de test** (voir ci-dessous), mots de passe hachés bcrypt |
 | 2 bis | `codes_vendeur.local.sql` | **codes vendeur des comptes de test. Fichier non versionné** (`.gitignore`) : il reste sur le PC et se transmet au groupe en main propre |
-| 3 | `catalogue.sql` | *généré* : 7 univers, 26 catégories, 84 sous-catégories, 23 marques, 349 produits avec photo, 1 839 variantes, le stock des 2 magasins, les avis |
+| 3 | `catalogue.sql` | *généré* : 7 univers, 25 catégories, 68 sous-catégories, 69 marques, 354 vrais produits avec leur photo officielle, 1 015 variantes, le stock des 2 magasins, les avis |
 | 4 | `historique_ventes.sql` | *généré* : **2 ans de ventes** simulées jour après jour (dates relatives au jour de l'import), mouvements de stock, envies, paniers |
 
 Ce qui a changé dans la structure :
@@ -330,7 +331,7 @@ Ce qui a changé dans la structure :
 - **Prix** : `PRIX_VENTE_HT` + `TAUX_TVA` ; `PRIX_VENTE_TTC` est une **colonne calculée** par MySQL
   (`ROUND(HT × (1 + TVA / 100), 2)`), impossible à désynchroniser. Les lignes de commande gardent le prix HT,
   la TVA et le prix d'achat du jour de la vente.
-- **Produit** : public (homme, femme, enfant, mixte), adresse web de la photo, auteur et licence de la photo,
+- **Produit** : public (homme, femme, enfant, mixte), adresse web de la photo officielle et son crédit,
   date d'ajout (pour les nouveautés).
 - **Comptes** : téléphone et ville de l'utilisateur, **magasin préféré du client** (`CLIENT.ID_MAGASIN_PREFERE`),
   magasin et **code vendeur** de l'employé (`EMPLOYE.ID_MAGASIN`, `EMPLOYE.CODE_VENDEUR`).
@@ -345,10 +346,17 @@ donne toujours le même résultat (graine fixe) :
 python outils/generer_donnees.py
 ```
 
-**Photos** : toutes viennent de **Wikimedia Commons** et sont sous licence libre ; l'auteur et la licence sont
-enregistrés avec chaque produit et affichés sous la photo de la fiche. Elles ont été cherchées par
-`outils/chercher_photos.py` puis triées à la main ; la sélection est figée dans `outils/photos_commons.json`,
-il n'est pas utile de relancer la recherche.
+**Vrais produits et photos officielles** : chaque produit de `outils/produits_reels.py` est un modèle réel,
+relevé en décembre 2026 avec son prix et sa photo sur le site de la marque ou de son distributeur officiel :
+decathlon.fr (Kiprun, Van Rysel, Triban, Domyos…), intersport.fr (Nakamura, McKinley, Energetics…), nike.com,
+arenasport.com et giro.com. **Seule l'adresse de la photo est enregistrée** : l'image reste chez la marque, qui en
+garde les droits ; elle est créditée sous la photo de la fiche (« © Nike · photo officielle · nike.com »).
+Usage pédagogique uniquement : avant toute diffusion publique de l'appli, il faudrait l'accord des marques
+ou des photos propres à l'enseigne.
+
+**Prix** : le prix HT est gardé à **4 décimales** pour que le TTC calculé par MySQL retombe exactement sur le
+prix officiel (159,99 € TTC = 133,3250 € HT) ; l'appli l'affiche au centime, et la TVA affichée est calculée
+sur ce HT arrondi : « 133,33 € HT + 26,66 € de TVA ».
 
 ### Comptes de test
 
@@ -465,7 +473,7 @@ Ils sont écrits pour être compris sans être développeur : chaque test porte 
 | `metier/FormatEtStockTest` | affichage des prix et évolutions (jamais « −0 % »), inventaire, tension / rupture, règle du panier |
 | `metier/ProximiteEtFormatTest` | magasin le plus proche selon le code postal, distance Paris–Lyon, n° client sur 6 chiffres, téléphone, date de naissance, commandes rangées par jour, prix HT et taux de TVA |
 | `model/ReglesMetierTest` | droits de chaque rôle, étapes d'une commande, périodes du tableau de bord et **comparaison à date** |
-| `data/CatalogueDemoTest` | 7 univers avec photo, sous-catégories de *Cyclisme › Casques*, tout le catalogue a des photos, recherche dans les rayons, produit retiré invisible, Road Pro 42 Noir (Paris 8 / Lyon 4), Run Light 42 Bleu en rupture, filtres prix / public / marque / note / taille / couleur, tri par prix, **TTC = HT + TVA** |
+| `data/CatalogueDemoTest` | 7 univers avec photo, sous-catégories de *Cyclisme › Casques*, tout le catalogue a des photos, recherche dans les rayons, produit retiré invisible, Nike Pegasus 42 en 42 Noir (Paris 8 / Lyon 4), Asics Gel-Nimbus 28 en 42 Bleu en rupture, filtres prix / public / marque / note / taille / couleur, tri par prix, **TTC = HT + TVA** |
 | `data/StockDemoTest` | un vendeur ne voit que le stock de son magasin, **une centaine de lignes en tension par magasin**, somme des mouvements = stock, réassort, inventaire, « Stock insuffisant » |
 | `data/ClientVendeurTest` | le vendeur de Paris ne voit que les clients et les achats de Paris, recherche par n° client, fiche d'un client de Lyon refusée, ordre chronologique, choix du magasin préféré |
 | `data/CommandeTest` | commande en ligne, vente en magasin, **zéro survente**, tout ou rien, annulation qui remet en stock, étapes de statut |
@@ -481,17 +489,17 @@ modifient des données le font dans une transaction **annulée à la fin** : la 
 | Action | Résultat attendu |
 |---|---|
 | « Continuer sans compte » | accueil avec les 7 sports en photo, les mieux notés, les nouveautés |
-| Cyclisme › Casques | puces « Casques route », « Casques VTT », « Casques urbains »… ; filtres et tri par prix |
+| Cyclisme › Casques | casques Giro avec leur photo officielle, puces « Casques route », « Casques VTT », « Casques urbains et enfant » ; filtres et tri par prix |
 | Recherche « casque vtt » | seulement les casques de VTT |
 | « Veste coupe-vent de running 2024 » | introuvable (produit retiré de la vente) |
-| Chaussures Road Pro, 42, Noir | prix 129,90 € TTC, soit 108,25 € HT + TVA ; « Sporteo Paris Centre : 8 en stock · Sporteo Lyon Part-Dieu : 4 en stock » |
-| Chaussures Run Light, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
-| Road Pro 42 Noir, ajouter 9 fois | le 9e ajout est refusé : 8 au maximum (stock de Paris) |
+| Nike Pegasus 42, 42, Noir | prix 139,99 € TTC, soit 116,66 € HT + 23,33 € de TVA ; « Sporteo Paris Centre : 8 en stock · Sporteo Lyon Part-Dieu : 4 en stock » |
+| Asics Gel-Nimbus 28, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
+| Pegasus 42 en 42 Noir, ajouter 9 fois | le 9e ajout est refusé : 8 au maximum (stock de Paris) |
 | Créer un compte | fenêtre de confirmation, puis retour à la connexion avec « Ton compte est créé (n° client …) », **sans être connecté** |
 | Vendeur de Paris sur « Se connecter » | refusé : passer par « Se connecter en tant que vendeur » |
 | Vendeur de Paris, un code faux puis son code | refusé, puis accès à l'espace vendeur de **Paris uniquement** |
 | Vendeur de Paris : Stock | une centaine de lignes en tension, plus urgentes d'abord, quantité à commander |
-| Vendeur de Paris : réassort +5 sur Run Light 42 Bleu | la rupture disparaît, la fiche produit affiche 5 à Paris |
+| Vendeur de Paris : réassort +5 sur Gel-Nimbus 28 en 42 Bleu | la rupture disparaît, la fiche produit affiche 5 à Paris |
 | Retirer plus que le stock | « Stock insuffisant », stock inchangé |
 | Vendeur de Paris : Clients, chercher « 000004 » puis « 000005 » | Léa Dubois, puis aucun résultat : le client n° 000005 est rattaché à Lyon |
 | Vendeur de Paris : Commandes | rangées par jour, sans montant, puce « À traiter » |
@@ -519,7 +527,7 @@ Après une démo, `docker compose down -v` puis `docker compose up -d` remet la 
 |---|---|---|
 | Paiement | simulé (hors périmètre du cahier des charges) | prestataire de paiement réel |
 | Email du code « mot de passe oublié » | affiché à l'écran (envoi simulé) | envoi par un serveur de mail |
-| Photos produits | photos libres de Wikimedia Commons, partagées entre les produits d'un même rayon ; la couleur de la photo ne suit pas la variante choisie | une photo par produit et par couleur, hébergée par l'enseigne |
+| Photos produits | photos officielles des marques, liées depuis leurs sites (elles peuvent changer d'adresse) et réservées à un usage pédagogique ; un produit = un coloris, sauf les 2 produits des tests | photos hébergées par l'enseigne, avec l'accord des marques |
 | Magasin le plus proche | estimé à partir du département (préfecture), d'où « < 15 km » plutôt qu'une distance exacte | géolocalisation du téléphone ou adresse complète |
 | Connexion directe à MySQL | choix du cours, adapté au réseau local | API serveur pour un usage sur Internet |
 | Version ordinateur | hors périmètre | site web de l'enseigne (encadré séparément) |

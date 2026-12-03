@@ -46,6 +46,8 @@ public class EditionProduitActivity extends EcranSporteo {
     private final List<Rubrique> rayons = new ArrayList<>();
     private final List<Rubrique> marques = new ArrayList<>();
     private Integer idProduit;   // null = nouveau produit
+    private String htAffiche;    // le prix HT tel qu'affiché au chargement du produit
+    private double htExact;      // et sa valeur exacte en base
 
     private EditText nom;
     private EditText prixHt;
@@ -148,9 +150,15 @@ public class EditionProduitActivity extends EcranSporteo {
         return TAUX_TVA[Math.max(0, choixTva.getSelectedItemPosition())];
     }
 
+    /** Le prix HT saisi, ou la valeur exacte en base si le champ n'a pas été modifié. */
+    private Double htSaisi() {
+        String texte = prixHt.getText().toString();
+        return texte.equals(htAffiche) ? Double.valueOf(htExact) : Validation.prix(texte);
+    }
+
     /** Prix TTC (arrondi au centime, comme MySQL) et marge, mis à jour à chaque frappe. */
     private void recalculer() {
-        Double ht = Validation.prix(prixHt.getText().toString());
+        Double ht = htSaisi();
         Double achat = Validation.prix(prixAchat.getText().toString());
         if (ht == null) {
             calcul.setText("Saisis le prix HT : le prix TTC payé par le client s'affichera ici.");
@@ -158,7 +166,7 @@ public class EditionProduitActivity extends EcranSporteo {
         }
         double ttc = Math.round(ht * (100 + tauxChoisi())) / 100.0;
         String texte = "Prix TTC payé par le client : " + Format.prix(ttc) + "\ndont TVA " + Format.taux(tauxChoisi())
-                + " : " + Format.prix(ttc - ht);
+                + " : " + Format.prix(ttc - Math.round(ht * 100) / 100.0);
         if (achat != null && ht > 0) {
             texte += "\nMarge par article : " + Format.prixHt(ht - achat) + " ("
                     + String.format(Locale.FRANCE, "%.0f %%", 100 * (ht - achat) / ht) + " du prix HT)";
@@ -168,7 +176,11 @@ public class EditionProduitActivity extends EcranSporteo {
 
     private void afficher(ProduitGestion p) {
         nom.setText(p.nom);
-        prixHt.setText(String.format(Locale.FRANCE, "%.2f", p.prixHt));
+        // Le HT est gardé à 4 décimales en base (pour retomber sur un TTC rond comme 159,99) : on l'affiche
+        // au centime, et on garde la valeur exacte tant que le responsable ne touche pas au champ.
+        htAffiche = String.format(Locale.FRANCE, "%.2f", p.prixHt);
+        htExact = p.prixHt;
+        prixHt.setText(htAffiche);
         prixAchat.setText(String.format(Locale.FRANCE, "%.2f", p.prixAchat));
         description.setText(p.description);
         image.setText(p.image);
@@ -214,7 +226,7 @@ public class EditionProduitActivity extends EcranSporteo {
     }
 
     private void enregistrer() {
-        Double ht = Validation.prix(prixHt.getText().toString());
+        Double ht = htSaisi();
         Double achat = Validation.prix(prixAchat.getText().toString());
         String probleme = Validation.obligatoire(nom.getText().toString(), "Le nom");
         if (probleme == null && rayons.isEmpty()) {

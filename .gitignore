@@ -22,4 +22,3 @@ local.properties
 # Secrets : codes vendeur des comptes de test (app/Script bdd/codes_vendeur.local.sql)
 *.local.sql
 !.env.example
-outils/.cache_commons.json

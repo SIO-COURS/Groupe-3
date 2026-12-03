@@ -70,9 +70,12 @@ public class Produit {
         return tauxTva;
     }
 
-    /** Montant de la TVA compris dans le prix TTC. */
+    /**
+     * Montant de la TVA compris dans le prix TTC, calculé sur le HT arrondi au centime : l'écran affiche
+     * « 133,33 € HT + 26,66 € de TVA » et la somme retombe bien sur 159,99 € (le HT est gardé à 4 décimales).
+     */
     public double getMontantTva() {
-        return prixTtc - prixHt;
+        return Math.round((prixTtc - Math.round(prixHt * 100) / 100.0) * 100) / 100.0;
     }
 
     public String getDescription() {

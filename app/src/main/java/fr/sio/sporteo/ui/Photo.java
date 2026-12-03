@@ -26,7 +26,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Les photos des produits, téléchargées depuis leur adresse (colonne IMAGE_PRODUIT, Wikimedia Commons).
+ * Les photos des produits, téléchargées depuis leur adresse (colonne IMAGE_PRODUIT) : la photo officielle
+ * du produit, sur fond blanc, telle que la publie le site de la marque (Nike, Decathlon, Intersport…).
  *
  * L'image « photo » reste cachée tant que la photo n'est pas arrivée : on voit en dessous l'illustration
  * du rayon (ui/Visuel). Sans réseau ou sans photo, l'illustration reste : l'appli marche toujours.
@@ -37,7 +38,7 @@ import java.util.concurrent.Executors;
  */
 public final class Photo {
 
-    /** Wikimedia demande que chaque application se présente. */
+    /** L'application se présente aux serveurs de photos. */
     private static final String AGENT = "Sporteo/1.0 (application Android, projet BTS SIO)";
     private static final int TAILLE_CACHE_DISQUE = 50 * 1024 * 1024;
 
@@ -89,9 +90,19 @@ public final class Photo {
         });
     }
 
-    /** La même photo en 960 px de large (fiche produit). Les miniatures Commons existent en 500 et 960 px. */
+    /**
+     * La même photo en 1000 px (fiche produit). Les sites des marques redimensionnent à la demande :
+     * on remplace la taille 500 de la miniature (Decathlon « f=500x500 », Intersport « wid=500&hei=500 »,
+     * Nike « w_500 », Giro « w=500&h=500 »). Les photos Arena n'existent qu'en une taille.
+     */
     public static String grande(String url) {
-        return url == null ? null : url.replace("/500px-", "/960px-");
+        if (url == null) {
+            return null;
+        }
+        return url.replace("f=500x500", "f=1000x1000")
+                .replace("wid=500&hei=500", "wid=1000&hei=1000")
+                .replace("c_limit,w_500,", "c_limit,w_1000,")
+                .replace("w=500&h=500", "w=1000&h=1000");
     }
 
     private static synchronized void preparerCacheDisque(Context contexte) {

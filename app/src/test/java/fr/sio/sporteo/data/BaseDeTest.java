@@ -18,7 +18,7 @@ import java.sql.SQLException;
  *     La base retrouve exactement son état de départ.
  *
  * Les valeurs attendues viennent des scripts de app/Script bdd (comptes.sql et les produits fixes
- * de outils/generer_donnees.py : Road Pro et Run Light gardent toujours le même stock).
+ * de outils/generer_donnees.py : Pegasus 42 et Gel-Nimbus 28 gardent toujours le même stock).
  */
 public abstract class BaseDeTest {
 
@@ -79,10 +79,11 @@ public abstract class BaseDeTest {
     protected static final int PARIS = 1;
     protected static final int LYON = 2;
 
-    // Produits fixes (generer_donnees.py) : leur stock ne bouge jamais dans l'historique simulé
-    protected static final int ROAD_PRO = 1;
-    protected static final int RUN_LIGHT = 2;
-    protected static final int ROAD_PRO_42_NOIR = 3;     // 8 à Paris, 4 à Lyon
-    protected static final int RUN_LIGHT_41_BLEU = 9;    // 6 à Paris, 0 à Lyon
-    protected static final int RUN_LIGHT_42_BLEU = 10;   // rupture partout
+    // Produits fixes (outils/produits_reels.py, en tête) : leur stock ne bouge jamais dans l'historique simulé
+    // n° 1 Nike Pegasus 42 : 139,99 € TTC = 116,66 € HT ; n° 2 Asics Gel-Nimbus 28 : 134,99 € TTC
+    protected static final int PEGASUS = 1;
+    protected static final int NIMBUS = 2;
+    protected static final int PEGASUS_42_NOIR = 3;     // 8 à Paris, 4 à Lyon
+    protected static final int NIMBUS_41_BLEU = 9;    // 6 à Paris, 0 à Lyon
+    protected static final int NIMBUS_42_BLEU = 10;   // rupture partout
 }

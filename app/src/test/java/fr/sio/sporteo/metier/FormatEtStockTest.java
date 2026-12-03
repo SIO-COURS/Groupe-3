@@ -52,9 +52,9 @@ public class FormatEtStockTest {
 
     @Test
     public void tensionEtRuptureSuiventLeSeuil() {
-        LigneStock rupture = new LigneStock(1, 5, 2, "Chaussures Run Light", "42", "Bleu", 0, 3);
-        LigneStock tension = new LigneStock(1, 3, 1, "Chaussures Road Pro", "43", "Blanc", 2, 3);
-        LigneStock ok = new LigneStock(1, 1, 1, "Chaussures Road Pro", "42", "Noir", 8, 3);
+        LigneStock rupture = new LigneStock(1, 5, 2, "Asics Gel-Nimbus 28", "42", "Bleu", 0, 3);
+        LigneStock tension = new LigneStock(1, 3, 1, "Nike Pegasus 42", "43", "Blanc", 2, 3);
+        LigneStock ok = new LigneStock(1, 1, 1, "Nike Pegasus 42", "42", "Noir", 8, 3);
         assertTrue(rupture.enRupture());
         assertTrue("la rupture est aussi une tension", rupture.enTension());
         assertTrue(tension.enTension());
