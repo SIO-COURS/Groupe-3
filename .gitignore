@@ -22,3 +22,5 @@ local.properties
 # Secrets : codes vendeur des comptes de test (app/Script bdd/codes_vendeur.local.sql)
 *.local.sql
 !.env.example
+# Secrets : aide-mémoire de tous les identifiants, gardé sur le PC
+/admin.txt
