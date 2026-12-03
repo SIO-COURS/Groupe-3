@@ -20,6 +20,7 @@ public final class ClientDao {
 
     // ------------------------------------------------------------------ favoris
 
+    /** Vrai si le produit est dans les envies du client (cœur plein sur la fiche produit). */
     public static boolean estFavori(int idClient, int idProduit) throws SQLException {
         return Sql.premier("SELECT 1 FROM FAVORI WHERE ID_UTILISATEUR = ? AND ID_PRODUIT = ?",
                 rs -> true, idClient, idProduit) != null;
@@ -30,6 +31,7 @@ public final class ClientDao {
         Sql.executer("INSERT IGNORE INTO FAVORI (ID_UTILISATEUR, ID_PRODUIT) VALUES (?, ?)", idClient, idProduit);
     }
 
+    /** Retire le produit des envies du client. */
     public static void retirerFavori(int idClient, int idProduit) throws SQLException {
         Sql.executer("DELETE FROM FAVORI WHERE ID_UTILISATEUR = ? AND ID_PRODUIT = ?", idClient, idProduit);
     }
@@ -84,6 +86,7 @@ public final class ClientDao {
             + " FROM CLIENT cl JOIN UTILISATEUR u ON u.ID_UTILISATEUR = cl.ID_UTILISATEUR"
             + " LEFT JOIN MAGASIN mg ON mg.ID_MAGASIN = cl.ID_MAGASIN_PREFERE ";
 
+    /** Une ligne SQL -> le résumé d'un client pour le vendeur (son magasin préféré peut être NULL). */
     private static ClientResume resume(java.sql.ResultSet rs) throws SQLException {
         int idMagasin = rs.getInt(9);
         Integer magasin = rs.wasNull() ? null : idMagasin;

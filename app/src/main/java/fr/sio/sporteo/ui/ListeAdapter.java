@@ -31,6 +31,7 @@ public class ListeAdapter extends RecyclerView.Adapter<ListeAdapter.Vue> {
         this.surClic = surClic;
     }
 
+    /** Remplace les lignes affichées et redessine la liste. */
     public void remplacer(List<LigneAffichee> nouvelles) {
         lignes.clear();
         lignes.addAll(nouvelles);
@@ -49,6 +50,7 @@ public class ListeAdapter extends RecyclerView.Adapter<ListeAdapter.Vue> {
         return new Vue(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
 
+    /** Remplit une ligne de liste (ou un intertitre) à partir de sa LigneAffichee. */
     @Override
     public void onBindViewHolder(@NonNull Vue vue, int position) {
         LigneAffichee l = lignes.get(position);
@@ -115,6 +117,7 @@ public class ListeAdapter extends RecyclerView.Adapter<ListeAdapter.Vue> {
         pastille.setTextColor(ContextCompat.getColor(pastille.getContext(), texte));
     }
 
+    /** Écrit le texte, ou cache la zone s'il est vide. */
     private static void texte(TextView vue, String texte) {
         vue.setVisibility(texte == null || texte.isEmpty() ? View.GONE : View.VISIBLE);
         vue.setText(texte);

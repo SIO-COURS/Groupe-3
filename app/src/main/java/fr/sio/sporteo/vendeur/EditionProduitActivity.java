@@ -61,6 +61,7 @@ public class EditionProduitActivity extends EcranSporteo {
     private TextView calcul;
     private MaterialSwitch actif;
 
+    /** Création ou modification d'un produit : listes déroulantes, calcul du TTC en direct, puis lecture du produit. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -107,6 +108,7 @@ public class EditionProduitActivity extends EcranSporteo {
         prixHt.addTextChangedListener(recalcul);
         prixAchat.addTextChangedListener(recalcul);
         choixTva.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            /** Nouveau taux de TVA choisi : le TTC et la marge sont recalculés. */
             @Override
             public void onItemSelected(AdapterView<?> p, View v, int position, long i) {
                 recalculer();
@@ -135,6 +137,7 @@ public class EditionProduitActivity extends EcranSporteo {
         });
     }
 
+    /** Remplit une liste déroulante (rayons, marques), avec un premier choix facultatif. */
     private void remplir(Spinner spinner, List<Rubrique> valeurs, String premiere) {
         List<String> noms = new ArrayList<>();
         if (premiere != null) {
@@ -146,6 +149,7 @@ public class EditionProduitActivity extends EcranSporteo {
         spinner.setAdapter(adapterChoix(noms));
     }
 
+    /** Le taux de TVA choisi dans la liste déroulante. */
     private double tauxChoisi() {
         return TAUX_TVA[Math.max(0, choixTva.getSelectedItemPosition())];
     }
@@ -174,6 +178,7 @@ public class EditionProduitActivity extends EcranSporteo {
         calcul.setText(texte);
     }
 
+    /** Remplit le formulaire avec le produit lu en base. */
     private void afficher(ProduitGestion p) {
         nom.setText(p.nom);
         // Le HT est gardé à 4 décimales en base (pour retomber sur un TTC rond comme 159,99) : on l'affiche
@@ -205,6 +210,7 @@ public class EditionProduitActivity extends EcranSporteo {
         chargerVariantes();
     }
 
+    /** Affiche les tailles et couleurs qui existent déjà pour ce produit. */
     private void chargerVariantes() {
         if (idProduit == null) {
             return;
@@ -225,6 +231,7 @@ public class EditionProduitActivity extends EcranSporteo {
         });
     }
 
+    /** Contrôle le formulaire puis enregistre le produit (création ou mise à jour). */
     private void enregistrer() {
         Double ht = htSaisi();
         Double achat = Validation.prix(prixAchat.getText().toString());
@@ -262,6 +269,7 @@ public class EditionProduitActivity extends EcranSporteo {
         });
     }
 
+    /** Ajoute une taille et une couleur ; elle est créée à 0 dans chaque magasin. */
     private void ajouterVariante() {
         if (idProduit == null) {
             return;

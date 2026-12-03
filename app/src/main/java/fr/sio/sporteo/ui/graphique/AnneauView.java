@@ -37,6 +37,7 @@ public class AnneauView extends View {
         gras = Palette.police(context, true);
     }
 
+    /** Nouvelles parts à dessiner (CA par univers), puis on redessine. */
     public void afficher(List<Point> nouvelles) {
         parts.clear();
         parts.addAll(nouvelles);
@@ -44,12 +45,14 @@ public class AnneauView extends View {
         invalidate();
     }
 
+    /** Le graphique est un carré de 170 dp. */
     @Override
     protected void onMeasure(int largeur, int hauteur) {
         int cote = (int) (170 * dp);
         setMeasuredDimension(cote, cote);
     }
 
+    /** Dessine l'anneau : un arc par univers, proportionnel à sa part du CA, et le total au centre. */
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);

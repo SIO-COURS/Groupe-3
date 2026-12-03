@@ -133,6 +133,7 @@ public class CatalogueActivity extends AppCompatActivity {
     private MaterialSwitch caseDispo;
     private MaterialSwitch caseMonMagasin;
 
+    /** Écran principal du client : recherche, puces des sports, accueil, rayons, produits et onglets du bas. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -184,6 +185,7 @@ public class CatalogueActivity extends AppCompatActivity {
         });
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            /** Bouton retour d'Android : on remonte d'un niveau (produits -> catégories -> accueil). */
             @Override
             public void handleOnBackPressed() {
                 surRetour(this);
@@ -232,6 +234,7 @@ public class CatalogueActivity extends AppCompatActivity {
         liste.setLayoutManager(grille);
     }
 
+    /** Une bande de produits qui défile de gauche à droite (mieux notés, nouveautés). */
     private VueUniqueAdapter carrousel(ProduitAdapter contenu) {
         return new VueUniqueAdapter(R.layout.accueil_carrousel, vue -> {
             RecyclerView bande = vue.findViewById(R.id.carrousel);
@@ -242,6 +245,7 @@ public class CatalogueActivity extends AppCompatActivity {
         });
     }
 
+    /** Un titre de section de l'accueil (« Les sports », « Les mieux notés »…). */
     private static VueUniqueAdapter titreDeSection(String texte) {
         return new VueUniqueAdapter(R.layout.accueil_titre,
                 vue -> ((TextView) vue.findViewById(R.id.titre_section)).setText(texte));
@@ -369,6 +373,7 @@ public class CatalogueActivity extends AppCompatActivity {
                 erreur -> { /* l'erreur de connexion est déjà affichée par la liste principale */ });
     }
 
+    /** Lit les magasins pour la carte « Ton magasin » (affichée seulement pour un client). */
     private void chargerMagasins() {
         Requete.lancer(this, CatalogueDao::listerMagasins, resultat -> {
             magasins.clear();
@@ -387,6 +392,7 @@ public class CatalogueActivity extends AppCompatActivity {
         vue.setOnClickListener(v -> startActivity(new Intent(this, MonMagasinActivity.class)));
     }
 
+    /** Le magasin qui a cet identifiant, ou null. */
     private Magasin magasin(Integer id) {
         for (Magasin m : magasins) {
             if (id != null && m.id == id) {
@@ -396,6 +402,7 @@ public class CatalogueActivity extends AppCompatActivity {
         return null;
     }
 
+    /** Clic sur un sport : on affiche ses catégories. */
     private void ouvrirUnivers(Rubrique univers) {
         universCourant = univers;
         niveau = Niveau.CATEGORIES;
@@ -403,6 +410,7 @@ public class CatalogueActivity extends AppCompatActivity {
         viderRechercheOuAfficher();
     }
 
+    /** Clic sur une catégorie : on affiche ses produits, tous rayons confondus. */
     private void ouvrirCategorie(Rubrique categorie) {
         categorieCourante = categorie;
         sousCategorie = null;
@@ -434,6 +442,7 @@ public class CatalogueActivity extends AppCompatActivity {
         }
     }
 
+    /** Retour : vide d'abord la recherche, sinon remonte d'un niveau, sinon retour normal d'Android (on quitte l'écran). */
     private void surRetour(OnBackPressedCallback callback) {
         if (!texteRecherche().isEmpty()) {
             champRecherche.setText(""); // le TextWatcher rappelle afficher()
@@ -449,6 +458,7 @@ public class CatalogueActivity extends AppCompatActivity {
         }
     }
 
+    /** Ouvre la fiche du produit touché. */
     private void ouvrirFiche(Produit produit) {
         Intent intent = new Intent(this, FicheProduitActivity.class);
         intent.putExtra(FicheProduitActivity.EXTRA_ID_PRODUIT, produit.getId());
@@ -457,6 +467,7 @@ public class CatalogueActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ chargement des listes
 
+    /** Accueil : les 7 sports, puis les mieux notés et les nouveautés. */
     private void chargerAccueil() {
         charger(CatalogueDao::listerUnivers, univers -> {
             adapterUnivers.remplacer(univers, null);
@@ -477,6 +488,7 @@ public class CatalogueActivity extends AppCompatActivity {
                 }, erreur -> { /* l'erreur de connexion est déjà affichée par la liste principale */ });
     }
 
+    /** Les catégories du sport choisi, en tuiles avec photo. */
     private void chargerCategories() {
         Rubrique univers = universCourant;
         titre.setText(univers.getNom());
@@ -490,6 +502,7 @@ public class CatalogueActivity extends AppCompatActivity {
         });
     }
 
+    /** Les produits de la catégorie ou de la recherche, avec les filtres et le tri choisis. */
     private void chargerProduits() {
         String texte = texteRecherche();
         boolean recherche = !texte.isEmpty();
@@ -549,6 +562,7 @@ public class CatalogueActivity extends AppCompatActivity {
         }
     }
 
+    /** Une puce de sous-catégorie (« Casques route 6 ») qui filtre la liste. */
     private Chip pastilleRayon(String texte, Integer id) {
         Chip pastille = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
         pastille.setId(View.generateViewId());
@@ -592,6 +606,7 @@ public class CatalogueActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ tri
 
+    /** Fenêtre de choix du tri : pertinence, prix, notes, nouveautés. */
     private void choisirTri() {
         FiltreProduit.Tri[] tris = FiltreProduit.Tri.values();
         String[] libelles = new String[tris.length];
@@ -609,6 +624,7 @@ public class CatalogueActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ filtres
 
+    /** Prépare la feuille « Filtrer » : prix, marque, taille, couleur, public, note, stock. */
     private void installerFiltres() {
         zoneFiltres = findViewById(R.id.zone_filtres);
         nombreFiltres = findViewById(R.id.nombre_filtres);
@@ -741,6 +757,7 @@ public class CatalogueActivity extends AppCompatActivity {
                 ? Session.monMagasin() : null;
     }
 
+    /** Affiche la fourchette de prix choisie avec le curseur (« de 30 € à 120 € »). */
     private void majTextePrix() {
         List<Float> v = choixPrix.getValues();
         textePrixChoisi.setText(String.format(Locale.FRANCE, "de %.0f € à %.0f €", v.get(0), v.get(v.size() - 1)));
@@ -754,6 +771,7 @@ public class CatalogueActivity extends AppCompatActivity {
         ((MaterialButton) boutonTri).setText(choix.tri == FiltreProduit.Tri.PERTINENCE ? "Trier" : choix.tri.libelle);
     }
 
+    /** Remplit une liste déroulante de filtre : « Toutes » puis les valeurs disponibles. */
     private void remplir(Spinner spinner, String tous, List<String> valeurs, int position) {
         List<String> noms = new ArrayList<>();
         noms.add(tous);
@@ -772,6 +790,7 @@ public class CatalogueActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ erreurs et lecture des champs
 
+    /** Base injoignable : message clair et bouton « Réessayer ». */
     private void afficherErreur(Exception erreur) {
         liste.setAdapter(null);
         String clair = EcranSporteo.messageClair(erreur);
@@ -786,6 +805,7 @@ public class CatalogueActivity extends AppCompatActivity {
         }
     }
 
+    /** Le texte tapé dans la barre de recherche. */
     private String texteRecherche() {
         return champRecherche.getText().toString().trim();
     }

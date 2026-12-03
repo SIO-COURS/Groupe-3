@@ -52,6 +52,7 @@ public class InscriptionActivity extends EcranSporteo {
     /** true tant que le client n'a pas choisi lui-même : on suit alors le code postal. */
     private boolean magasinAutomatique = true;
 
+    /** Formulaire de création de compte ; le magasin le plus proche est proposé selon le code postal. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -116,6 +117,10 @@ public class InscriptionActivity extends EcranSporteo {
         }
     }
 
+    /**
+     * Contrôle chaque champ, demande confirmation, crée le compte, puis renvoie vers la connexion (pas de
+     * connexion automatique).
+     */
     private void valider() {
         // On contrôle tout sur le téléphone avant d'interroger la base : message immédiat.
         String probleme = premierProbleme(
@@ -163,10 +168,12 @@ public class InscriptionActivity extends EcranSporteo {
         }, () -> findViewById(R.id.bouton_valider).setEnabled(true)); // erreur (email déjà pris…) : on peut corriger
     }
 
+    /** Le texte saisi dans un champ, sans espaces autour. */
     private static String texte(EditText champ) {
         return champ.getText().toString().trim();
     }
 
+    /** Le premier message d'erreur de la liste (null si tout est bon). */
     private static String premierProbleme(String... messages) {
         for (String m : messages) {
             if (m != null) {

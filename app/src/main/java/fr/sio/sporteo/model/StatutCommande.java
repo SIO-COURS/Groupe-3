@@ -25,10 +25,12 @@ public enum StatutCommande {
         this.libelle = libelle;
     }
 
+    /** Le statut écrit en base (« PAYEE »…) -> la valeur Java correspondante. */
     public static StatutCommande depuis(String valeurBase) {
         return valueOf(valeurBase);
     }
 
+    /** Une commande remise ou annulée ne change plus de statut. */
     public boolean estFinal() {
         return this == TERMINEE || this == ANNULEE;
     }
@@ -53,6 +55,7 @@ public enum StatutCommande {
         return liste;
     }
 
+    /** Vrai si on a le droit de passer directement à ce statut (pas de saut d'étape). */
     public boolean peutPasserA(StatutCommande cible) {
         return suivants().contains(cible);
     }

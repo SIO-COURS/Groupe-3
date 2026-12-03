@@ -49,6 +49,7 @@ public class RubriqueAdapter extends RecyclerView.Adapter<RubriqueAdapter.Ligne>
                 .inflate(univers ? R.layout.item_univers : R.layout.item_rubrique, parent, false));
     }
 
+    /** Remplit une tuile : nom, nombre de produits, couleur du sport et photo du produit phare. */
     @Override
     public void onBindViewHolder(@NonNull Ligne ligne, int position) {
         Rubrique rubrique = rubriques.get(position);

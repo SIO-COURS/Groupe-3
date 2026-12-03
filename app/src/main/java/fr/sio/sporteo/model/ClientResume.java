@@ -39,6 +39,7 @@ public class ClientResume {
         this.derniereCommande = derniereCommande;
     }
 
+    /** « Prénom Nom ». */
     public String nomComplet() {
         return prenom + " " + nom;
     }

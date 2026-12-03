@@ -24,6 +24,7 @@ public final class Affichage {
         }
     }
 
+    /** Une commande dans une liste, avec la date complète. */
     public static LigneAffichee commande(Commande c, boolean vueVendeur) {
         return commande(c, vueVendeur, false);
     }

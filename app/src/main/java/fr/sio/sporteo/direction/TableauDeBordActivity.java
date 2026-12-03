@@ -57,6 +57,7 @@ public class TableauDeBordActivity extends EcranSporteo {
     private boolean direction;
     private int numero = 0;
 
+    /** Pilotage : choix de la période et, pour la direction, du magasin ; puis calcul des indicateurs. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -87,6 +88,7 @@ public class TableauDeBordActivity extends EcranSporteo {
         recharger();
     }
 
+    /** Liste déroulante « Tous les magasins / Paris / Lyon », réservée à la direction. */
     private void installerChoixMagasin() {
         Spinner choix = findViewById(R.id.choix_magasin);
         choix.setVisibility(View.VISIBLE);
@@ -100,6 +102,7 @@ public class TableauDeBordActivity extends EcranSporteo {
             }
             choix.setAdapter(adapterChoix(noms));
             choix.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                /** Nouveau magasin choisi : on recalcule seulement s'il a vraiment changé. */
                 @Override
                 public void onItemSelected(AdapterView<?> p, View v, int position, long id) {
                     Integer avant = magasinFiltre;
@@ -149,6 +152,7 @@ public class TableauDeBordActivity extends EcranSporteo {
         });
     }
 
+    /** Affiche tout le tableau de bord à partir des résultats des requêtes (indicateurs, graphiques). */
     @SuppressWarnings("unchecked")
     private void afficher(Object[] r) {
         if (magasins.isEmpty()) {
@@ -192,6 +196,7 @@ public class TableauDeBordActivity extends EcranSporteo {
                 ? "Aucun produit en tension : bravo !" : tension.size() + " produit" + (tension.size() > 1 ? "s" : "") + " en tension\n\n" + stocks.toString().trim());
     }
 
+    /** Le nom d'un magasin à partir de son identifiant. */
     private String nomMagasin(int id) {
         for (Rubrique m : magasins) {
             if (m.getId() == id) {
@@ -222,6 +227,7 @@ public class TableauDeBordActivity extends EcranSporteo {
         return texte;
     }
 
+    /** Les cartes d'indicateurs (CA HT, panier moyen, commandes…), deux par ligne, avec leur évolution. */
     private void afficherKpi(Indicateurs ind, Indicateurs avant) {
         LinearLayout zone = findViewById(R.id.zone_kpi);
         zone.removeAllViews();

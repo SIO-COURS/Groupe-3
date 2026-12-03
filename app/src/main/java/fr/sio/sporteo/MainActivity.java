@@ -9,8 +9,13 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.example.groupe3sporteo.R;
 
+/**
+ * Écran vide créé par Android Studio avec le projet, gardé mais plus utilisé.
+ * L'appli démarre sur auth/Connexion (voir AndroidManifest.xml, « LAUNCHER »).
+ */
 public class MainActivity extends AppCompatActivity {
 
+    /** Affiche la mise en page vide d'origine (activity_main.xml). */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

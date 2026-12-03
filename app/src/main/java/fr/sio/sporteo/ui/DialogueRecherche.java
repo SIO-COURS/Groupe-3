@@ -38,6 +38,7 @@ public final class DialogueRecherche<T> {
     private DialogueRecherche() {
     }
 
+    /** Ouvre une fenêtre de recherche : chaque frappe relance la requête, un clic choisit le résultat. */
     public static <T> void ouvrir(Activity ecran, String titre, String indice, Requeteur<T> requeteur,
                                   Function<T, String> libelle, Consumer<T> choix) {
         new DialogueRecherche<T>().afficher(ecran, titre, indice, requeteur, libelle, choix);

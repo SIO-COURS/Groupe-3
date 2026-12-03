@@ -18,6 +18,7 @@ import fr.sio.sporteo.ui.LigneAffichee;
 /** Historique d'achats (EF-C-11) et suivi du statut de chaque commande (EF-C-10). */
 public class MesCommandesActivity extends EcranListe {
 
+    /** Historique des commandes du client ; un clic ouvre le détail. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,6 +32,7 @@ public class MesCommandesActivity extends EcranListe {
         });
     }
 
+    /** Relit les commandes à chaque retour (le statut a pu changer côté vendeur). */
     @Override
     protected void onResume() {
         super.onResume();

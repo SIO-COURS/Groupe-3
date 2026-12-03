@@ -15,6 +15,7 @@ public final class Requete {
     private Requete() {
     }
 
+    /** Lance le travail SQL en arrière-plan, puis revient sur l'écran avec le résultat (succes) ou l'erreur (echec). */
     public static <T> void lancer(Activity ecran, Callable<T> travail,
                                   Consumer<T> succes, Consumer<Exception> echec) {
         BaseDeDonnees.EXECUTEUR.execute(() -> {

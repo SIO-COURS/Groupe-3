@@ -40,6 +40,7 @@ public class CommandeDetailActivity extends EcranSporteo {
 
     private int idCommande;
 
+    /** Détail d'une commande, partagé entre le client et le vendeur. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,6 +52,7 @@ public class CommandeDetailActivity extends EcranSporteo {
         recharger();
     }
 
+    /** Relit la commande et ses articles ; refuse si l'utilisateur n'a pas le droit de la voir. */
     private void recharger() {
         charger(() -> new Object[]{CommandeDao.getCommande(idCommande), CommandeDao.listerLignes(idCommande)}, r -> {
             Commande c = (Commande) r[0];
@@ -73,6 +75,7 @@ public class CommandeDetailActivity extends EcranSporteo {
         return u.role.choisitSonMagasin() || (u.idMagasin != null && u.idMagasin == c.idMagasin);
     }
 
+    /** Statut, étapes, infos, articles et total ; le vendeur voit en plus les boutons d'action. */
     private void afficher(Commande c, List<LigneCommande> lignes) {
         boolean vendeur = Session.estEmploye();
         TextView statut = findViewById(R.id.texte_statut);
@@ -124,6 +127,7 @@ public class CommandeDetailActivity extends EcranSporteo {
         }
     }
 
+    /** Ajoute une ligne « icône · intitulé · valeur » (date, magasin, client…). */
     private void info(LinearLayout zone, int icone, String intitule, String valeur) {
         View vue = LayoutInflater.from(this).inflate(R.layout.item_info, zone, false);
         ((ImageView) vue.findViewById(R.id.image_info)).setImageResource(icone);
@@ -173,6 +177,7 @@ public class CommandeDetailActivity extends EcranSporteo {
         }
     }
 
+    /** Crée le bouton qui fait passer la commande à l'étape suivante (ou qui l'annule). */
     private MaterialButton bouton(Commande c, StatutCommande suivant) {
         boolean annulation = suivant == StatutCommande.ANNULEE;
         MaterialButton b = new MaterialButton(this, null, annulation
@@ -193,6 +198,7 @@ public class CommandeDetailActivity extends EcranSporteo {
         return b;
     }
 
+    /** Passage à l'étape suivante ; pour encaisser, le vendeur choisit d'abord CB ou espèces. */
     private void changer(Commande c, StatutCommande suivant) {
         int idEmploye = moi().id;
         if (c.statut == StatutCommande.EN_ATTENTE && suivant == StatutCommande.PAYEE) {
@@ -210,6 +216,7 @@ public class CommandeDetailActivity extends EcranSporteo {
         }
     }
 
+    /** Enregistre le nouveau statut en base (l'annulation remet les articles en stock). */
     private void appliquer(StatutCommande suivant, int idEmploye, String modePaiement) {
         executer(() -> {
             CommandeDao.changerStatut(idCommande, suivant, idEmploye, modePaiement);

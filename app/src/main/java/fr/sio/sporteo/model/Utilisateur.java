@@ -39,6 +39,7 @@ public class Utilisateur {
         this.inscription = inscription;
     }
 
+    /** « Prénom Nom ». */
     public String nomComplet() {
         return prenom + " " + nom;
     }

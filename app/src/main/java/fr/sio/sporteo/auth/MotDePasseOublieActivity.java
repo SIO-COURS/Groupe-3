@@ -25,6 +25,7 @@ public class MotDePasseOublieActivity extends EcranSporteo {
     private EditText confirmation;
     private TextView erreur;
 
+    /** Mot de passe oublié en deux temps : demander un code, puis le saisir avec le nouveau mot de passe. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -38,6 +39,7 @@ public class MotDePasseOublieActivity extends EcranSporteo {
         findViewById(R.id.bouton_valider).setOnClickListener(v -> changer());
     }
 
+    /** Crée un code à 6 chiffres valable 24 h (l'envoi par email est simulé : il est affiché). */
     private void demanderCode() {
         String probleme = Validation.email(email.getText().toString());
         if (afficher(probleme)) {
@@ -54,6 +56,7 @@ public class MotDePasseOublieActivity extends EcranSporteo {
         });
     }
 
+    /** Vérifie le code et enregistre le nouveau mot de passe (haché en bcrypt). */
     private void changer() {
         String mdp = motDePasse.getText().toString();
         String probleme = Validation.email(email.getText().toString());

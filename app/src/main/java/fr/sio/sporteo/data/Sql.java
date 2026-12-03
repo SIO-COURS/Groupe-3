@@ -58,6 +58,7 @@ public final class Sql {
         return liste.isEmpty() ? null : liste.get(0);
     }
 
+    /** La première ligne du résultat (ou null), avec sa propre connexion. */
     public static <T> T premier(String sql, Lecteur<T> lecteur, Object... params) throws SQLException {
         try (Connection c = BaseDeDonnees.getConnexion()) {
             return premier(c, sql, lecteur, params);
@@ -71,6 +72,7 @@ public final class Sql {
         }
     }
 
+    /** INSERT / UPDATE / DELETE avec sa propre connexion : renvoie le nombre de lignes touchées. */
     public static int executer(String sql, Object... params) throws SQLException {
         try (Connection c = BaseDeDonnees.getConnexion()) {
             return executer(c, sql, params);

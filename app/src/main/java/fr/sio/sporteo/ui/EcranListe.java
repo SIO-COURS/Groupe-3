@@ -27,6 +27,7 @@ public abstract class EcranListe extends EcranSporteo {
     protected LinearLayout zoneHaut;
     protected MaterialButton boutonBas;
 
+    /** Installe l'écran liste commun : titre, barre de recherche, liste et bouton du bas. */
     protected void installerListe(String titre, Consumer<LigneAffichee> surClic) {
         installerEcran(R.layout.activity_liste, titre);
         recherche = findViewById(R.id.champ_recherche);
@@ -58,10 +59,12 @@ public abstract class EcranListe extends EcranSporteo {
         });
     }
 
+    /** Le texte tapé dans la barre de recherche. */
     protected String texteRecherche() {
         return recherche.getText().toString().trim();
     }
 
+    /** Affiche le grand bouton en bas de l'écran (« Nouvelle vente »…). */
     protected void afficherBoutonBas(String texte, int icone, View.OnClickListener action) {
         boutonBas.setVisibility(View.VISIBLE);
         boutonBas.setText(texte);
@@ -90,6 +93,7 @@ public abstract class EcranListe extends EcranSporteo {
         }
     }
 
+    /** En cas d'erreur, on cache d'abord la roue de chargement, puis on affiche le message. */
     @Override
     protected void afficherErreur(Exception erreur) {
         if (!isFinishing() && !isDestroyed() && liste != null) {

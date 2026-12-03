@@ -24,6 +24,7 @@ public class ClientsActivity extends EcranListe {
 
     private int numero = 0;
 
+    /** Liste des clients du magasin, avec recherche ; un clic ouvre la fiche client. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,6 +37,7 @@ public class ClientsActivity extends EcranListe {
         chercher();
     }
 
+    /** Cherche par n° client, nom, email ou téléphone, seulement parmi les clients du magasin. */
     private void chercher() {
         int ici = ++numero;
         String texte = texteRecherche();

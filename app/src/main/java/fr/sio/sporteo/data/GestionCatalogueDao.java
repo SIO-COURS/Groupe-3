@@ -28,6 +28,7 @@ public final class GestionCatalogueDao {
     private GestionCatalogueDao() {
     }
 
+    /** Une ligne SQL -> un produit complet pour la gestion (prix HT, TVA, prix d'achat, en vente ou non). */
     private static ProduitGestion produit(java.sql.ResultSet rs) throws SQLException {
         int idMarque = rs.getInt(7);
         Integer marque = rs.wasNull() ? null : idMarque;
@@ -160,6 +161,7 @@ public final class GestionCatalogueDao {
         });
     }
 
+    /** Champ facultatif : une saisie vide est enregistrée comme NULL. */
     private static String vide(String valeur) {
         return valeur == null || valeur.trim().isEmpty() ? null : valeur.trim();
     }

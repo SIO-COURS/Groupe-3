@@ -46,6 +46,7 @@ public class VenteActivity extends EcranSporteo {
     private ClientResume client;   // null = client de passage
     private int idMagasin;
 
+    /** Vente en caisse : client (ou client de passage), articles, mode de paiement, encaissement. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,6 +69,7 @@ public class VenteActivity extends EcranSporteo {
 
     // ------------------------------------------------------------------ client
 
+    /** Choisit un client du magasin par recherche ; un 2e appui revient à « client de passage ». */
     private void choisirClient() {
         if (client != null) {
             client = null;   // 2e appui : on revient à « client de passage »
@@ -83,6 +85,7 @@ public class VenteActivity extends EcranSporteo {
                 });
     }
 
+    /** Affiche le client choisi (n° et nom) ou « Client de passage ». */
     private void afficherClient() {
         ((TextView) findViewById(R.id.texte_client)).setText(client == null ? "Client de passage"
                 : "Client n° " + Format.numeroClient(client.id) + " · " + client.nomComplet());
@@ -91,6 +94,7 @@ public class VenteActivity extends EcranSporteo {
 
     // ------------------------------------------------------------------ articles
 
+    /** Cherche un produit par nom, marque ou rayon, puis fait choisir la taille et la couleur. */
     private void choisirProduit() {
         DialogueRecherche.ouvrir(this, "Ajouter un article", "Nom, marque, rayon…", texte -> {
             FiltreProduit filtre = new FiltreProduit();
@@ -117,6 +121,7 @@ public class VenteActivity extends EcranSporteo {
         });
     }
 
+    /** Demande la quantité, sans dépasser le stock du magasin. */
     private void choisirQuantite(Produit produit, LigneStock variante) {
         int dejaChoisi = 0;
         for (LignePanier a : articles) {
@@ -160,6 +165,7 @@ public class VenteActivity extends EcranSporteo {
         afficherArticles();
     }
 
+    /** Affiche les articles du ticket et le total TTC. */
     private void afficherArticles() {
         LinearLayout zone = findViewById(R.id.zone_articles);
         zone.removeAllViews();
@@ -185,6 +191,7 @@ public class VenteActivity extends EcranSporteo {
 
     // ------------------------------------------------------------------ encaissement
 
+    /** Confirmation puis vente enregistrée en une seule transaction (commande, stock, historique). */
     private void encaisser() {
         RadioGroup paiement = findViewById(R.id.choix_paiement);
         String mode = paiement.getCheckedRadioButtonId() == R.id.paiement_especes

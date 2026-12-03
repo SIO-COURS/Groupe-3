@@ -57,6 +57,7 @@ public class PanierActivity extends EcranSporteo {
     private View pied;
     private View boutonPayer;
 
+    /** Écran panier : liste des articles, choix du magasin de retrait, total et paiement. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -91,6 +92,7 @@ public class PanierActivity extends EcranSporteo {
             choixMagasin.setAdapter(adapterChoix(noms));
             choixMagasin.setSelection(prefere);
             choixMagasin.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                /** Changement de magasin de retrait : on relit la disponibilité dans ce magasin. */
                 @Override
                 public void onItemSelected(AdapterView<?> p, View v, int position, long id) {
                     recharger();
@@ -104,6 +106,7 @@ public class PanierActivity extends EcranSporteo {
         });
     }
 
+    /** Relit le panier à chaque retour sur l'écran. */
     @Override
     protected void onResume() {
         super.onResume();
@@ -112,6 +115,7 @@ public class PanierActivity extends EcranSporteo {
         }
     }
 
+    /** L'identifiant du magasin de retrait sélectionné. */
     private Integer magasinChoisi() {
         int pos = Math.max(0, choixMagasin.getSelectedItemPosition());
         return pos < magasins.size() ? magasins.get(pos).getId() : null;
@@ -135,6 +139,7 @@ public class PanierActivity extends EcranSporteo {
         });
     }
 
+    /** Calcule et affiche le total TTC ; panier vide = message et bouton masqué. */
     private void afficherTotal() {
         double somme = 0;
         for (LignePanier l : lignes) {
@@ -173,11 +178,13 @@ public class PanierActivity extends EcranSporteo {
         return null;
     }
 
+    /** Stock de cette variante dans le magasin de retrait (0 si elle n'y est pas). */
     private int enStock(LignePanier l) {
         Integer dispo = stock.get(l.idVariante);
         return dispo == null ? 0 : dispo;
     }
 
+    /** Bouton + ou - : modifie la quantité en base (refusé au-delà du stock), puis relit. */
     private void changerQuantite(LignePanier ligne, int quantite) {
         int idClient = moi().id;
         charger(() -> {
@@ -186,6 +193,7 @@ public class PanierActivity extends EcranSporteo {
         }, ok -> recharger(), this::recharger);
     }
 
+    /** Paiement simulé : confirmation, puis commande enregistrée en une transaction (stock retiré). */
     private void payer() {
         Integer magasin = magasinChoisi();
         if (magasin == null || lignes.isEmpty() || raisonBlocage() != null) {
@@ -217,6 +225,7 @@ public class PanierActivity extends EcranSporteo {
             return new Vue(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_panier, parent, false));
         }
 
+        /** Remplit la carte d'un article : photo, taille, couleur, prix, quantité, alerte rupture. */
         @Override
         public void onBindViewHolder(@NonNull Vue v, int position) {
             LignePanier l = lignes.get(position);

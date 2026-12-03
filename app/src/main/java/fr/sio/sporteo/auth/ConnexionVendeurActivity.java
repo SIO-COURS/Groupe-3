@@ -23,6 +23,7 @@ public class ConnexionVendeurActivity extends EcranSporteo {
     private TextView erreur;
     private View bouton;
 
+    /** Formulaire des employés : email, mot de passe et code vendeur. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,6 +37,7 @@ public class ConnexionVendeurActivity extends EcranSporteo {
         findViewById(R.id.bouton_retour).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
     }
 
+    /** Les trois champs sont obligatoires ; la base vérifie le mot de passe ET le code vendeur. */
     private void seConnecter() {
         String saisieEmail = email.getText().toString();
         String saisieMdp = motDePasse.getText().toString();
@@ -59,6 +61,7 @@ public class ConnexionVendeurActivity extends EcranSporteo {
         }, () -> bouton.setEnabled(true));
     }
 
+    /** Affiche le message d'erreur, ou le cache si message est null. */
     private void afficher(String message) {
         erreur.setVisibility(message == null ? View.GONE : View.VISIBLE);
         erreur.setText(message);

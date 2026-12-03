@@ -186,6 +186,7 @@ public enum Periode {
         return liste;
     }
 
+    /** Le même jour à minuit pile. */
     private static Calendar debutDuJour(Calendar maintenant) {
         Calendar c = (Calendar) maintenant.clone();
         c.set(Calendar.HOUR_OF_DAY, 0);

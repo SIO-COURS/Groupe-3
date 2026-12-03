@@ -16,10 +16,12 @@ public final class Etat {
     private Etat() {
     }
 
+    /** Affiche la roue de chargement à la place de la liste. */
     public static void chargement(Activity ecran) {
         montrer(ecran, true, 0, null);
     }
 
+    /** Affiche une icône et un message à la place de la liste vide. */
     public static void vide(Activity ecran, int icone, String texte) {
         montrer(ecran, false, icone, texte);
     }
@@ -33,10 +35,12 @@ public final class Etat {
         b.setOnClickListener(action);
     }
 
+    /** Cache la zone d'état : la liste est prête. */
     public static void cacher(Activity ecran) {
         ecran.findViewById(R.id.etat).setVisibility(View.GONE);
     }
 
+    /** Affiche la zone d'état : roue de chargement, ou icône et message. */
     private static void montrer(Activity ecran, boolean chargement, int icone, String texte) {
         ecran.findViewById(R.id.etat).setVisibility(View.VISIBLE);
         ecran.findViewById(R.id.etat_chargement).setVisibility(chargement ? View.VISIBLE : View.GONE);

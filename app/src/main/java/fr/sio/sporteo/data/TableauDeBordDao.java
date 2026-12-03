@@ -35,6 +35,10 @@ public final class TableauDeBordDao {
         return idMagasin == null ? "" : " AND c.ID_MAGASIN = ?";
     }
 
+    /**
+     * Les paramètres d'une requête : ceux donnés, puis le début et la fin de la période, puis le magasin s'il
+     * est choisi.
+     */
     private static Object[] params(Periode.Intervalle p, Integer idMagasin, Object... avant) {
         List<Object> liste = new ArrayList<>();
         for (Object o : avant) {
@@ -50,6 +54,7 @@ public final class TableauDeBordDao {
 
     // ------------------------------------------------------------------ EF-D-01 indicateurs clés
 
+    /** Les indicateurs d'une période (CA HT, marge, commandes, clients…), tous magasins ou un seul. */
     public static Indicateurs indicateurs(Periode.Intervalle p, Integer idMagasin) throws SQLException {
         try (Connection c = BaseDeDonnees.getConnexion()) {
             Indicateurs ind = new Indicateurs();
@@ -160,6 +165,7 @@ public final class TableauDeBordDao {
                 p.debut, p.fin, p.debut, p.fin);
     }
 
+    /** Ajoute une valeur à la fin d'un tableau de paramètres. */
     private static Object[] concat(Object[] debut, Object fin) {
         Object[] tout = new Object[debut.length + 1];
         System.arraycopy(debut, 0, tout, 0, debut.length);

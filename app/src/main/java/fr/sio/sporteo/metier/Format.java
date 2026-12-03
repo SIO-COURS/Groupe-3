@@ -47,14 +47,17 @@ public final class Format {
         return pourcentage == 0 ? "=" : String.format(Locale.FRANCE, "%+d %%", pourcentage);   // jamais « -0 % »
     }
 
+    /** Une date -> « 30/11/2026 ». */
     public static String date(Date t) {
         return t == null ? "-" : new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(t);
     }
 
+    /** Une date et heure -> « 30/11/2026 14:05 ». */
     public static String dateHeure(Timestamp t) {
         return t == null ? "-" : new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(t);
     }
 
+    /** Une heure -> « 14:05 ». */
     public static String heure(Timestamp t) {
         return t == null ? "-" : new SimpleDateFormat("HH:mm", Locale.FRANCE).format(t);
     }
@@ -78,6 +81,7 @@ public final class Format {
         return Character.toUpperCase(texte.charAt(0)) + texte.substring(1);
     }
 
+    /** Nombre de jours de calendrier entre deux dates (sert à « Hier », « Lundi 30 novembre »…). */
     private static int joursEntre(Calendar avant, Calendar apres) {
         Calendar a = (Calendar) avant.clone();
         Calendar b = (Calendar) apres.clone();

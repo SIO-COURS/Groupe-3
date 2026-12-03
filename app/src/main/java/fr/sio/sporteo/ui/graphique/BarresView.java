@@ -55,16 +55,19 @@ public class BarresView extends View {
         invalidate();
     }
 
+    /** Hauteur d'une ligne : plus haute quand il y a deux barres (CA et marge). */
     private float hauteurLigne() {
         return (double_ ? 46 : 34) * dp;
     }
 
+    /** La hauteur dépend du nombre de barres. */
     @Override
     protected void onMeasure(int largeur, int hauteur) {
         int h = (int) Math.max(hauteurLigne(), barres.size() * hauteurLigne());
         super.onMeasure(largeur, MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
     }
 
+    /** Dessine une barre par ligne, proportionnelle à la plus grande valeur, avec son libellé. */
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);

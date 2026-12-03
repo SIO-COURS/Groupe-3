@@ -51,6 +51,7 @@ public final class Diagnostic {
         return texte;
     }
 
+    /** Affiche une fenêtre d'information (sans rien faire si l'écran est en train de se fermer). */
     public static void afficher(Activity ecran, String titre, String texte) {
         if (ecran.isFinishing() || ecran.isDestroyed()) {
             return;

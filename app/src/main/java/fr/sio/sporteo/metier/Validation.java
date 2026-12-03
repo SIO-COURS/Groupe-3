@@ -20,6 +20,7 @@ public final class Validation {
     private Validation() {
     }
 
+    /** Email obligatoire et bien formé ; renvoie le message d'erreur à afficher, ou null si c'est bon. */
     public static String email(String email) {
         if (email == null || email.trim().isEmpty()) {
             return "Saisissez votre email";
@@ -41,10 +42,12 @@ public final class Validation {
         return lettre && chiffre ? null : "Le mot de passe doit contenir au moins une lettre et un chiffre";
     }
 
+    /** Les deux mots de passe saisis doivent être identiques. */
     public static String confirmation(String mdp, String confirmation) {
         return mdp != null && mdp.equals(confirmation) ? null : "Les deux mots de passe ne sont pas identiques";
     }
 
+    /** Le champ ne doit pas être vide ; « nomDuChamp » sert à écrire le message d'erreur. */
     public static String obligatoire(String valeur, String nomDuChamp) {
         return valeur == null || valeur.trim().isEmpty() ? nomDuChamp + " est obligatoire" : null;
     }

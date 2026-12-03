@@ -42,6 +42,7 @@ import fr.sio.sporteo.model.Utilisateur;
  */
 public abstract class EcranSporteo extends AppCompatActivity {
 
+    /** Commun à tous les écrans : enregistrement des plantages et affichage bord à bord. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -92,6 +93,7 @@ public abstract class EcranSporteo extends AppCompatActivity {
         }
     }
 
+    /** Change le titre de la barre du haut. */
     protected void changerTitre(String titre) {
         MaterialToolbar barre = findViewById(R.id.barre);
         if (barre != null) {
@@ -101,6 +103,7 @@ public abstract class EcranSporteo extends AppCompatActivity {
 
     // ------------------------------------------------------------------ droits d'accès
 
+    /** L'utilisateur connecté (null pour un visiteur). */
     protected Utilisateur moi() {
         return Session.utilisateur();
     }
@@ -239,10 +242,12 @@ public abstract class EcranSporteo extends AppCompatActivity {
         return zone;
     }
 
+    /** Petit message en bas de l'écran, qui disparaît tout seul. */
     protected void toast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
+    /** Demande confirmation (« Annuler » ou le bouton donné) avant une action. */
     protected void confirmer(String titre, String message, String bouton, Runnable action) {
         new MaterialAlertDialogBuilder(this).setTitle(titre).setMessage(message)
                 .setPositiveButton(bouton, (d, w) -> action.run())

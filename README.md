@@ -20,6 +20,8 @@ BTS SIO option SLAM · Atelier Pro · 2026-2027 · Groupe 3</p>
 8. [Tests](#8-tests)
 9. [Organisation de l'équipe](#9-organisation-de-léquipe)
 10. [Limites connues et suites possibles](#10-limites-connues-et-suites-possibles)
+11. [Lire et présenter le code](#11-lire-et-présenter-le-code-vs-code-ou-android-studio)
+12. [Récupérer la dernière version](#12-récupérer-la-dernière-version-à-faire-après-chaque-git-pull)
 
 ---
 
@@ -531,3 +533,149 @@ Après une démo, `docker compose down -v` puis `docker compose up -d` remet la 
 | Magasin le plus proche | estimé à partir du département (préfecture), d'où « < 15 km » plutôt qu'une distance exacte | géolocalisation du téléphone ou adresse complète |
 | Connexion directe à MySQL | choix du cours, adapté au réseau local | API serveur pour un usage sur Internet |
 | Version ordinateur | hors périmètre | site web de l'enseigne (encadré séparément) |
+
+---
+
+## 11. Lire et présenter le code (VS Code ou Android Studio)
+
+### 11.1 Où est le projet
+
+| Chez qui | Dossier |
+|---|---|
+| PC d'Amine | `C:\Users\Amine\AndroidStudioProjects\Sporteo` |
+| Les autres | le dossier où vous avez fait le `git clone` du dépôt |
+
+Dans ce dossier, les trois endroits à connaître :
+
+| Quoi | Où |
+|---|---|
+| **Le code Java** (écrans, requêtes SQL, règles) | `app/src/main/java/fr/sio/sporteo/` |
+| Les mises en page des écrans (XML) | `app/src/main/res/layout/` |
+| Les scripts de la base de données | `app/Script bdd/` |
+
+Chaque fichier Java commence par un commentaire qui dit à quoi il sert, et chaque méthode importante a une
+ligne d'explication juste au-dessus.
+
+### 11.2 Avec VS Code (le plus simple pour lire)
+
+1. Ouvrir VS Code, puis **Fichier › Ouvrir le dossier…** et choisir le dossier du projet (§ 11.1).
+   Ou, dans un terminal PowerShell :
+   ```powershell
+   code C:\Users\Amine\AndroidStudioProjects\Sporteo
+   ```
+2. À gauche, l'**Explorateur** montre les vrais dossiers : dérouler `app › src › main › java › fr › sio › sporteo`.
+3. Raccourcis utiles :
+
+| Raccourci | Ce qu'il fait |
+|---|---|
+| `Ctrl + P` | ouvrir un fichier par son nom (taper `CommandeDao`) |
+| `Ctrl + Shift + F` | chercher un mot dans tout le projet (ex. `enTransaction`) |
+| `Ctrl + F` | chercher dans le fichier ouvert |
+| `Ctrl + Shift + O` | aller à une méthode du fichier ouvert |
+| `Ctrl + K` puis `Ctrl + 0` | replier toutes les méthodes pour voir le plan du fichier |
+
+Facultatif : l'extension **« Extension Pack for Java »** (Microsoft) ajoute les couleurs et le `Ctrl + clic`
+pour sauter vers une méthode. VS Code sert à **lire** le code : pour lancer l'appli, on reste sur Android Studio.
+
+### 11.3 Avec Android Studio
+
+Par défaut, Android Studio montre une vue « Android » qui regroupe les fichiers à sa façon : c'est pour ça qu'on
+ne retrouve pas les dossiers.
+
+1. Ouvrir le projet : **File › Open…** et choisir le dossier du projet (§ 11.1).
+2. Afficher le panneau de gauche avec **`Alt + 1`**.
+3. En haut de ce panneau, cliquer sur la liste **« Android »** et choisir **« Project »** : on voit alors les vrais
+   dossiers, comme dans l'explorateur Windows.
+4. Dérouler `app › src › main › java › fr.sio.sporteo`.
+5. Raccourcis utiles :
+
+| Raccourci | Ce qu'il fait |
+|---|---|
+| `Ctrl + Shift + N` | ouvrir un fichier par son nom |
+| `Shift` deux fois | chercher partout (fichiers, classes, méthodes) |
+| `Ctrl + Shift + F` | chercher un mot dans tout le projet |
+| `Ctrl + clic` (ou `Ctrl + B`) | aller à la définition d'une méthode ou d'une classe |
+| `Alt + F7` | voir où une méthode est utilisée |
+| `Ctrl + F12` | plan du fichier ouvert (liste des méthodes) |
+
+### 11.4 Quel fichier ouvrir pour expliquer quoi (oral)
+
+Les chemins partent de `app/src/main/java/fr/sio/sporteo/`.
+
+| Pour expliquer… | Ouvrir | Ce qu'il faut montrer |
+|---|---|---|
+| L'organisation du code | les dossiers `auth/`, `client/`, `vendeur/`, `direction/`, `data/`, `metier/`, `model/`, `ui/` | un dossier par espace, toutes les requêtes SQL dans `data/` (§ 5) |
+| La connexion et la sécurité | `auth/Connexion.java`, `data/CompteDao.java` | `connecter`, `connecterVendeur` (code vendeur), `hacher` / `verifier` (bcrypt) |
+| L'inscription sans connexion automatique | `auth/InscriptionActivity.java` | `valider` : contrôles, confirmation, retour à la connexion |
+| Le catalogue, la recherche et les filtres | `CatalogueActivity.java`, `data/CatalogueDao.java` | `where` construit la requête selon les filtres choisis |
+| La disponibilité par magasin | `FicheProduitActivity.java`, `data/CatalogueDao.java` | `listerDispo` |
+| Le panier qui refuse une rupture | `data/PanierDao.java`, `metier/RegleStock.java` | `ajouter`, `refusPanier` |
+| Zéro survente (paiement, vente en caisse) | `data/CommandeDao.java`, `data/BaseDeDonnees.java` | `passerCommandeClient`, `creerVenteMagasin` dans `enTransaction` : tout ou rien |
+| Le stock et le réassort | `vendeur/StockActivity.java`, `data/StockDao.java` | `listerEnTension`, `ajuster` |
+| Un vendeur ne voit que son magasin | `data/ClientDao.java`, `metier/Session.java` | `rechercherClients`, `ficheClient`, `magasinActif` |
+| Le tableau de bord | `direction/TableauDeBordActivity.java`, `data/TableauDeBordDao.java`, `model/Periode.java` | `indicateurs` (CA HT, marge), `precedent` (comparaison à date) |
+| Prix HT + TVA = TTC | `app/Script bdd/sporteo_mlr1.sql`, `model/Produit.java` | la colonne calculée `PRIX_VENTE_TTC`, `getMontantTva` |
+| D'où viennent les données | `outils/produits_reels.py`, `outils/generer_donnees.py` | les vrais produits, puis deux ans de ventes simulées |
+| Les tests automatiques | `app/src/test/java/fr/sio/sporteo/` | un nom de test en français = une règle vérifiée (§ 8) |
+
+---
+
+## 12. Récupérer la dernière version (à faire après chaque `git pull`)
+
+Le dépôt Git ne contient **pas la base de données**, seulement les **scripts SQL qui la fabriquent**
+(`app/Script bdd/`). Après un `git pull` qui modifie ces scripts (nouveau catalogue, nouveaux comptes…), il faut
+donc **reconstruire sa base** pour avoir exactement les mêmes données que le reste du groupe.
+
+### 12.1 Ce qu'il faut avoir avant de commencer
+
+| À avoir | Comment vérifier |
+|---|---|
+| **Docker Desktop installé et démarré** | l'icône Docker est dans la barre des tâches et Docker Desktop affiche « Engine running » (voir § 7.2 pour l'installer) |
+| **WAMP arrêté** | WAMP et Docker utilisent tous les deux le port 3306 : jamais les deux en même temps |
+| **Le fichier `.env`** à la racine du projet | voir § 7.1 (il n'est jamais sur Git, le demander au groupe) |
+| **Le fichier `app/Script bdd/codes_vendeur.local.sql`** | il contient les codes vendeur : il n'est **pas sur Git** (RGPD), on se le passe en main propre (clé USB, message privé). Sans lui, root et les vendeurs ne peuvent pas entrer dans l'espace vendeur |
+| **Une connexion Internet** sur le PC et l'émulateur | les photos des produits sont chargées depuis les sites des marques |
+| **Android Studio** avec l'émulateur | voir § 7.4 |
+
+### 12.2 Les étapes, dans l'ordre
+
+Dans un terminal PowerShell ouvert dans le dossier du projet :
+
+1. Récupérer le code et les scripts :
+   ```powershell
+   git pull
+   ```
+2. Vérifier que `app/Script bdd/codes_vendeur.local.sql` est bien là (sinon le récupérer **avant** l'étape 3).
+3. Effacer l'ancienne base (le `-v` supprime les données de MySQL) :
+   ```powershell
+   docker compose down -v
+   ```
+4. Recréer la base : Docker importe tout seul les scripts dans l'ordre (structure, comptes, codes vendeur,
+   catalogue, deux ans de ventes) :
+   ```powershell
+   docker compose up -d
+   ```
+5. Attendre la fin de l'import (une à deux minutes), jusqu'à voir « healthy » sur la ligne `sporteo-mysql` :
+   ```powershell
+   docker compose ps
+   ```
+6. Dans Android Studio : **Sync Gradle**, puis **Run**.
+7. Se connecter avec un des comptes de test (§ 6) pour vérifier.
+
+> Attention : `docker compose down -v` **efface tout ce qui a été fait dans sa base** (comptes créés à la main,
+> commandes de test…). C'est voulu : tout le monde repart de la même base de démo.
+
+### 12.3 Si ça ne marche pas
+
+| Ce qu'on voit | La cause | Que faire |
+|---|---|---|
+| `failed to connect to the docker API` | Docker Desktop n'est pas lancé | ouvrir Docker Desktop, attendre « Engine running », recommencer l'étape 3 |
+| `port is already allocated` ou `3306` déjà utilisé | WAMP (ou un autre MySQL) tourne encore | arrêter WAMP, puis `docker compose up -d` |
+| L'appli dit que la base est injoignable | import pas terminé, ou mauvais `DB_HOTE` | attendre « healthy » (étape 5) ; avec Docker, `DB_HOTE=10.0.2.2` dans `.env` (§ 7.3) |
+| Un vendeur ou root est refusé alors que le mot de passe est bon | pas de codes vendeur en base | mettre `codes_vendeur.local.sql` dans `app/Script bdd/` et refaire les étapes 3 à 5 |
+| Les produits s'affichent avec une icône au lieu de la photo | pas d'Internet sur l'émulateur | vérifier la connexion du PC, redémarrer l'émulateur |
+| Les anciens produits sont toujours là | la base n'a pas été reconstruite | refaire les étapes 3 à 5 (le `-v` est obligatoire) |
+
+**Avec WAMP au lieu de Docker** : pas de commande `docker`. Dans phpMyAdmin, importer dans l'ordre
+`sporteo_mlr1.sql` (il efface et recrée lui-même la base `sporteo`), `comptes.sql`, `codes_vendeur.local.sql`,
+`catalogue.sql` et `historique_ventes.sql` (§ 6 et § 7.2).

@@ -139,12 +139,14 @@ public final class Visuel {
         return d;
     }
 
+    /** Un fond en dégradé aux coins arrondis. */
     private static GradientDrawable degrade(Context contexte, int[] couleurs, int rayonDp) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, couleurs);
         d.setCornerRadius(rayonDp * contexte.getResources().getDisplayMetrics().density);
         return d;
     }
 
+    /** Le texte en minuscules (chaîne vide si null), pour comparer sans se soucier des majuscules. */
     private static String minuscules(String texte) {
         return texte == null ? "" : texte.toLowerCase(Locale.FRANCE);
     }

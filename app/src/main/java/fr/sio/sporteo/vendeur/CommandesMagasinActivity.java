@@ -47,6 +47,7 @@ public class CommandesMagasinActivity extends EcranListe {
     private TextView resume;
     private MaterialButton boutonOrdre;
 
+    /** Commandes du magasin : filtres par statut, recherche, ordre chronologique et un titre par jour. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,6 +69,7 @@ public class CommandesMagasinActivity extends EcranListe {
         activerRecherche("N° de commande ou de client, nom", this::afficher);
     }
 
+    /** Relit les commandes à chaque retour (un statut a pu changer dans le détail). */
     @Override
     protected void onResume() {
         super.onResume();
@@ -87,6 +89,7 @@ public class CommandesMagasinActivity extends EcranListe {
         });
     }
 
+    /** Vrai si la commande correspond au filtre choisi (« À traiter » = en attente, payée ou préparée). */
     private boolean garder(Commande c, Filtre f) {
         switch (f) {
             case TOUTES:
@@ -99,6 +102,7 @@ public class CommandesMagasinActivity extends EcranListe {
         }
     }
 
+    /** Le texte de la puce d'un filtre. */
     private String libelle(Filtre f) {
         switch (f) {
             case A_TRAITER: return "À traiter";

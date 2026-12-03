@@ -19,6 +19,7 @@ public final class Session {
     private Session() {
     }
 
+    /** Connexion réussie : on retient l'utilisateur et, pour un employé, son magasin. */
     public static synchronized void ouvrir(Utilisateur u) {
         utilisateur = u;
         magasinActif = u.idMagasin;
@@ -31,31 +32,38 @@ public final class Session {
         magasinActif = u.role.choisitSonMagasin() ? choisi : u.idMagasin;
     }
 
+    /** Déconnexion : plus personne n'est connecté. */
     public static synchronized void fermer() {
         utilisateur = null;
         magasinActif = null;
     }
 
+    /** L'utilisateur connecté, ou null pour un visiteur. */
     public static synchronized Utilisateur utilisateur() {
         return utilisateur;
     }
 
+    /** Vrai si quelqu'un est connecté (client ou employé). */
     public static synchronized boolean estConnecte() {
         return utilisateur != null;
     }
 
+    /** Vrai si c'est un client qui est connecté. */
     public static synchronized boolean estClient() {
         return utilisateur != null && utilisateur.role == Role.CLIENT;
     }
 
+    /** Vrai si c'est un employé (vendeur, responsable ou direction). */
     public static synchronized boolean estEmploye() {
         return utilisateur != null && utilisateur.role.estEmploye();
     }
 
+    /** Le rôle de l'utilisateur connecté, ou null pour un visiteur. */
     public static synchronized Role role() {
         return utilisateur == null ? null : utilisateur.role;
     }
 
+    /** Le magasin consulté dans l'espace vendeur. */
     public static synchronized Integer magasinActif() {
         return magasinActif;
     }

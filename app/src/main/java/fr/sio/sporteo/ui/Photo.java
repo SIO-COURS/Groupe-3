@@ -47,6 +47,7 @@ public final class Photo {
     private static final Set<String> ECHECS = Collections.synchronizedSet(new HashSet<>());
     private static final LruCache<String, Bitmap> MEMOIRE =
             new LruCache<String, Bitmap>((int) (Runtime.getRuntime().maxMemory() / 1024 / 8)) {
+                /** Taille d'une image en Ko, pour que le cache mémoire ne dépasse pas sa limite. */
                 @Override
                 protected int sizeOf(String cle, Bitmap image) {
                     return image.getByteCount() / 1024;
@@ -105,6 +106,7 @@ public final class Photo {
                 .replace("w=500&h=500", "w=1000&h=1000");
     }
 
+    /** Active une seule fois le cache disque des photos (50 Mo). */
     private static synchronized void preparerCacheDisque(Context contexte) {
         if (cacheDisquePret) {
             return;
@@ -120,6 +122,7 @@ public final class Photo {
         }
     }
 
+    /** Télécharge la photo et la décode ; garde en mémoire celles qui ont réussi. */
     private static Bitmap telecharger(String url) {
         HttpURLConnection connexion = null;
         try {

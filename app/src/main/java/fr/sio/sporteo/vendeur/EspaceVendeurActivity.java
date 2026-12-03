@@ -39,6 +39,7 @@ public class EspaceVendeurActivity extends EcranSporteo {
     private TextView texteRole;
     private LinearLayout ligneTuiles;   // ligne de 2 tuiles en cours de remplissage
 
+    /** Accueil de l'espace vendeur : bonjour, alerte de stock et tuiles selon le rôle. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,6 +83,7 @@ public class EspaceVendeurActivity extends EcranSporteo {
         }
     }
 
+    /** Rafraîchit l'alerte de stock à chaque retour sur l'accueil. */
     @Override
     protected void onResume() {
         super.onResume();
@@ -136,6 +138,7 @@ public class EspaceVendeurActivity extends EcranSporteo {
             choix.setAdapter(adapterChoix(noms));
             choix.setSelection(position);
             choix.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                /** La direction change de magasin consulté : tout l'espace vendeur suit. */
                 @Override
                 public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
                     Session.choisirMagasin(magasins.get(pos).getId());

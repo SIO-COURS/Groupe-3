@@ -36,6 +36,7 @@ public class VueUniqueAdapter extends RecyclerView.Adapter<VueUniqueAdapter.Vue>
         return new Vue(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
 
+    /** Remplit l'unique élément avec la fonction donnée au constructeur. */
     @Override
     public void onBindViewHolder(@NonNull Vue vue, int position) {
         remplir.accept(vue.itemView);

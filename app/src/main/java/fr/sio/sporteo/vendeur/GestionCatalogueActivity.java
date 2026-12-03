@@ -39,6 +39,7 @@ public class GestionCatalogueActivity extends EcranListe {
     private TextView resume;
     private int numero = 0;
 
+    /** Catalogue côté vendeur : consultation pour tous, modification pour responsable et direction. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -76,6 +77,7 @@ public class GestionCatalogueActivity extends EcranListe {
         dessinerPastilles();
     }
 
+    /** Relit la liste à chaque retour (après une modification de produit). */
     @Override
     protected void onResume() {
         super.onResume();
@@ -84,6 +86,7 @@ public class GestionCatalogueActivity extends EcranListe {
         }
     }
 
+    /** Les puces de filtre : un sport, puis en vente / retirés / tous. */
     private void dessinerPastilles() {
         choixUnivers.removeAllViews();
         choixUnivers.addView(pastille("Tous les sports", idUnivers == null, () -> idUnivers = null));
@@ -97,6 +100,7 @@ public class GestionCatalogueActivity extends EcranListe {
         choixStatut.addView(pastille("Tous", actif == null, () -> actif = null));
     }
 
+    /** Crée une puce cliquable qui applique son filtre puis relance la recherche. */
     private Chip pastille(String texte, boolean cochee, Runnable choix) {
         Chip puce = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
         puce.setId(View.generateViewId());
@@ -111,6 +115,7 @@ public class GestionCatalogueActivity extends EcranListe {
         return puce;
     }
 
+    /** Relit les produits selon la recherche et les filtres choisis. */
     private void chercher() {
         int ici = ++numero;
         FiltreProduit filtre = new FiltreProduit();

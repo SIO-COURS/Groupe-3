@@ -32,6 +32,7 @@ public class FicheClientActivity extends EcranListe {
 
     public static final String EXTRA_ID_CLIENT = "ID_CLIENT";
 
+    /** Fiche d'un client du magasin : coordonnées, habitudes d'achat et historique des commandes. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

@@ -54,6 +54,7 @@ public class LigneAffichee {
         return l;
     }
 
+    /** Ajoute une icône colorée à gauche de la ligne (renvoie la ligne pour enchaîner). */
     public LigneAffichee avecIcone(int icone, int couleurIcone, int fondIcone) {
         this.icone = icone;
         this.couleurIcone = couleurIcone;

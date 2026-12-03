@@ -39,6 +39,7 @@ public final class StockDao {
     private StockDao() {
     }
 
+    /** Les magasins (id, nom), pour les listes déroulantes. */
     public static List<Rubrique> listerMagasins() throws SQLException {
         return Sql.lister("SELECT ID_MAGASIN, NOM_MAGASIN FROM MAGASIN ORDER BY NOM_MAGASIN",
                 rs -> new Rubrique(rs.getInt(1), rs.getString(2)));
@@ -50,6 +51,7 @@ public final class StockDao {
             + " FROM STOCK s JOIN VARIANT v ON v.ID_VARIANT = s.ID_VARIANT"
             + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT" + CatalogueDao.RAYONS;
 
+    /** Une ligne SQL -> une ligne de stock (quantité, seuil d'alerte, rayon, photo). */
     private static LigneStock ligne(java.sql.ResultSet rs) throws SQLException {
         return new LigneStock(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getString(4), rs.getString(5),
                 rs.getString(6), rs.getInt(7), rs.getInt(8), rs.getString(9), rs.getString(10), rs.getString(11));
@@ -144,6 +146,10 @@ public final class StockDao {
         return nouvelle == null ? 0 : nouvelle;
     }
 
+    /**
+     * Ajoute (ou retire si négatif) une quantité : QUANTITE = QUANTITE + n, pour ne pas écraser ce qu'un autre
+     * vendeur vient d'enregistrer.
+     */
     private static void ajouterRelatif(Connection c, int idMagasin, int idVariante, int quantite) throws SQLException {
         int lignes = Sql.executer(c, "UPDATE STOCK SET QUANTITE = QUANTITE + ? WHERE ID_MAGASIN = ? AND ID_VARIANT = ?",
                 quantite, idMagasin, idVariante);
@@ -191,6 +197,7 @@ public final class StockDao {
 
     // ------------------------------------------------------------------ historique et seuil
 
+    /** Les mouvements d'une ligne de stock (ventes, réassorts, inventaires), du plus récent au plus ancien. */
     public static List<MouvementStock> historique(int idMagasin, int idVariante) throws SQLException {
         return Sql.lister("SELECT ms.DATE_MOUVEMENT, ms.TYPE_MOUVEMENT, ms.QUANTITE_MOUVEMENT, ms.COMMENTAIRE,"
                         + " CONCAT(u.PRENOM_UTILISATEUR, ' ', u.NOM_UTILISATEUR)"

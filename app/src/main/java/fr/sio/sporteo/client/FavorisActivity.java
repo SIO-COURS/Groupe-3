@@ -19,6 +19,7 @@ public class FavorisActivity extends EcranListe {
 
     private ProduitAdapter produits;
 
+    /** Les envies du client, avec les mêmes cartes produit que le catalogue. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,6 +36,7 @@ public class FavorisActivity extends EcranListe {
         liste.setAdapter(produits);
     }
 
+    /** Relit les envies à chaque retour (un produit a pu être retiré depuis la fiche). */
     @Override
     protected void onResume() {
         super.onResume();

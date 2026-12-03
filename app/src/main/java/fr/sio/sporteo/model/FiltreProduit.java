@@ -48,6 +48,7 @@ public class FiltreProduit {
         return n;
     }
 
+    /** Une copie indépendante du filtre : on peut la modifier sans toucher à l'original. */
     public FiltreProduit copie() {
         FiltreProduit f = new FiltreProduit();
         f.idUnivers = idUnivers;

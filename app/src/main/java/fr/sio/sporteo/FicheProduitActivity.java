@@ -72,6 +72,7 @@ public class FicheProduitActivity extends EcranSporteo {
     private MaterialButton boutonPanier;
     private MaterialButton boutonFavori;
 
+    /** Fiche produit : photo, prix HT/TVA, tailles et couleurs, stock par magasin, avis, panier. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -106,6 +107,7 @@ public class FicheProduitActivity extends EcranSporteo {
 
     // ------------------------------------------------------------------ produit
 
+    /** Remplit la fiche avec le produit lu en base (ou un message s'il est retiré de la vente). */
     private void afficherProduit(Produit produit) {
         if (produit == null) {
             texteNom.setText("Produit introuvable ou retiré de la vente.");
@@ -140,6 +142,7 @@ public class FicheProduitActivity extends EcranSporteo {
 
     // ------------------------------------------------------------------ taille -> couleur -> stock
 
+    /** Les puces de taille ; une taille épuisée partout est barrée. */
     private void afficherVariantes(List<Variante> liste) {
         variantes.clear();
         variantes.addAll(liste);
@@ -172,6 +175,7 @@ public class FicheProduitActivity extends EcranSporteo {
         choisirTaille(tailleDepart);
     }
 
+    /** Vrai si cette taille est épuisée dans toutes ses couleurs. */
     private boolean tailleEnRupture(String taille) {
         for (Variante v : variantes) {
             if (v.getTaille().equals(taille) && !v.enRupture()) {
@@ -328,6 +332,7 @@ public class FicheProduitActivity extends EcranSporteo {
         return false;
     }
 
+    /** Ajoute la variante choisie au panier ; la base refuse si le stock ne suffit pas. */
     private void ajouterAuPanier() {
         if (varianteChoisie == null || !verifierClient("remplir ton panier")) {
             return;
@@ -344,6 +349,7 @@ public class FicheProduitActivity extends EcranSporteo {
                 .show(), () -> choisirVariante(variante));   // refusé : le stock a bougé, on réaffiche la vérité
     }
 
+    /** Cœur : ajoute ou retire le produit des envies du client. */
     private void basculerFavori() {
         if (!verifierClient("garder tes envies")) {
             return;
@@ -374,6 +380,7 @@ public class FicheProduitActivity extends EcranSporteo {
 
     // ------------------------------------------------------------------ avis
 
+    /** Note moyenne et derniers avis clients. */
     private void chargerAvis() {
         charger(() -> CatalogueDao.listerAvis(idProduit), avis -> {
             TextView resume = findViewById(R.id.texte_note);
@@ -411,6 +418,7 @@ public class FicheProduitActivity extends EcranSporteo {
         }
     }
 
+    /** Fenêtre pour noter le produit (réservé aux clients qui l'ont acheté). */
     private void donnerAvis() {
         View vue = LayoutInflater.from(this).inflate(R.layout.dialogue_avis, null);
         RatingBar etoiles = vue.findViewById(R.id.note);

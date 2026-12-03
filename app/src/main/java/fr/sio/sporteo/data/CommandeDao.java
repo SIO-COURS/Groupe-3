@@ -41,6 +41,7 @@ public final class CommandeDao {
     private CommandeDao() {
     }
 
+    /** Une ligne SQL -> une Commande ; le client est NULL pour un client de passage en caisse. */
     private static Commande commande(java.sql.ResultSet rs) throws SQLException {
         int idClient = rs.getInt(7);
         Integer client = rs.wasNull() ? null : idClient;
@@ -87,6 +88,7 @@ public final class CommandeDao {
                 CommandeDao::commande, idCommande);
     }
 
+    /** Les articles d'une commande, au prix payé ce jour-là (pas au prix actuel du produit). */
     public static List<LigneCommande> listerLignes(int idCommande) throws SQLException {
         return Sql.lister("SELECT l.ID_VARIANT, p.ID_PRODUIT, p.NOM_PRODUIT, v.TAILLE, v.COULEUR, l.QUANTITE,"
                         + " l.PRIX_UNITAIRE_TTC, un.NOM_UNIVERS, sc.NOM_SOUS_CATEGORIE, p.IMAGE_PRODUIT"

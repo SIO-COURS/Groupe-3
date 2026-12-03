@@ -21,6 +21,7 @@ import fr.sio.sporteo.vendeur.EspaceVendeurActivity;
 /** Onglet « Compte » : se connecter (visiteur), gérer son compte (client), ou rejoindre l'espace vendeur. */
 public class CompteActivity extends EcranSporteo {
 
+    /** Onglet Compte : boutons de connexion pour un visiteur, menu du compte pour un client. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,6 +44,7 @@ public class CompteActivity extends EcranSporteo {
         });
     }
 
+    /** Rafraîchi à chaque retour sur l'écran (après une connexion ou une modification du profil). */
     @Override
     protected void onResume() {
         super.onResume();
@@ -83,6 +85,7 @@ public class CompteActivity extends EcranSporteo {
         afficher(R.id.bouton_deconnexion, u != null);
     }
 
+    /** Montre ou cache un élément de l'écran. */
     private void afficher(int id, boolean visible) {
         findViewById(id).setVisibility(visible ? View.VISIBLE : View.GONE);
     }

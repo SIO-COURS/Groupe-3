@@ -32,6 +32,7 @@ public class LigneCommande {
         this.image = image;
     }
 
+    /** Prix de la ligne : quantité × prix unitaire TTC payé. */
     public double total() {
         return quantite * prixUnitaire;
     }

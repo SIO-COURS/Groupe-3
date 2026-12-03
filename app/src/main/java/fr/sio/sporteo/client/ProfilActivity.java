@@ -40,6 +40,7 @@ public class ProfilActivity extends EcranSporteo {
     private EditText codePostal;
     private EditText ville;
 
+    /** Mes informations : identité, adresse, email, magasin, mot de passe, suppression du compte. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -84,6 +85,7 @@ public class ProfilActivity extends EcranSporteo {
         findViewById(R.id.fleche_magasin).setVisibility(client ? View.VISIBLE : View.GONE);
     }
 
+    /** Remplit les champs avec les données actuelles de l'utilisateur. */
     @Override
     protected void onResume() {
         super.onResume();
@@ -96,6 +98,7 @@ public class ProfilActivity extends EcranSporteo {
         charger(CatalogueDao::listerMagasins, magasins -> afficherMagasin(u, id, magasins));
     }
 
+    /** Affiche le magasin préféré (client) ou le magasin de rattachement (employé). */
     private void afficherMagasin(Utilisateur u, Integer id, List<Magasin> magasins) {
         TextView titre = findViewById(R.id.texte_magasin);
         TextView detail = findViewById(R.id.texte_magasin_detail);
@@ -113,6 +116,7 @@ public class ProfilActivity extends EcranSporteo {
         }
     }
 
+    /** Contrôle les champs puis enregistre le profil en base. */
     private void enregistrer() {
         String probleme = premier(
                 Validation.obligatoire(prenom.getText().toString(), "Le prénom"),
@@ -167,6 +171,7 @@ public class ProfilActivity extends EcranSporteo {
                 .setNegativeButton("Annuler", null).show();
     }
 
+    /** Vérifie l'ancien mot de passe puis enregistre le nouveau (haché en bcrypt). */
     private void changerMotDePasse() {
         EditText ancien = findViewById(R.id.champ_ancien);
         EditText nouveau = findViewById(R.id.champ_nouveau);
@@ -213,6 +218,7 @@ public class ProfilActivity extends EcranSporteo {
                 .show();
     }
 
+    /** Le premier message d'erreur de la liste (null si tout est bon). */
     private static String premier(String... messages) {
         for (String m : messages) {
             if (m != null) {

@@ -42,6 +42,7 @@ public class LignePanier {
                 stockMax, image);
     }
 
+    /** Prix de la ligne : quantité × prix unitaire TTC. */
     public double total() {
         return prix * quantite;
     }

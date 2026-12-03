@@ -32,15 +32,18 @@ public final class PanierDao {
     private PanierDao() {
     }
 
+    /** Une ligne SQL -> un article du panier, avec sa photo et le stock disponible. */
     static LignePanier ligne(java.sql.ResultSet rs) throws SQLException {
         return new LignePanier(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4), rs.getString(5),
                 rs.getDouble(6), rs.getInt(7), rs.getString(8), rs.getString(9), rs.getInt(10), rs.getString(11));
     }
 
+    /** Le panier du client (ouvre sa propre connexion). */
     public static List<LignePanier> lister(int idClient) throws SQLException {
         return Sql.lister(SELECT_LIGNES, PanierDao::ligne, idClient);
     }
 
+    /** Le panier du client, dans une transaction déjà ouverte (au moment du paiement). */
     static List<LignePanier> lister(Connection c, int idClient) throws SQLException {
         return Sql.lister(c, SELECT_LIGNES, PanierDao::ligne, idClient);
     }
@@ -52,6 +55,10 @@ public final class PanierDao {
         return max == null ? 0 : max;
     }
 
+    /**
+     * Quantité déjà dans le panier pour cette variante ; FOR UPDATE bloque la ligne jusqu'à la fin de la
+     * transaction.
+     */
     private static int quantiteDansPanier(Connection c, int idClient, int idVariante) throws SQLException {
         Integer n = Sql.premier(c, "SELECT QUANTITE FROM LIGNE_PANIER WHERE ID_UTILISATEUR = ? AND ID_VARIANT = ?"
                 + " FOR UPDATE", rs -> rs.getInt(1), idClient, idVariante);

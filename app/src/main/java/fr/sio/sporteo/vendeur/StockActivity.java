@@ -60,6 +60,7 @@ public class StockActivity extends EcranListe {
     private TextView resume;
     private MaterialButton boutonTri;
 
+    /** Stock du magasin : puces d'état et de sport, recherche et tri ; un clic ouvre l'ajustement. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -83,6 +84,7 @@ public class StockActivity extends EcranListe {
         activerRecherche("Nom, référence, taille ou couleur", this::filtrer);
     }
 
+    /** Relit le stock à chaque retour : après un réassort, la vraie quantité s'affiche tout de suite. */
     @Override
     protected void onResume() {
         super.onResume();
@@ -103,6 +105,7 @@ public class StockActivity extends EcranListe {
         });
     }
 
+    /** Fenêtre de choix du tri : plus urgent d'abord, par rayon ou par nom. */
     private void choisirTri() {
         Tri[] tris = Tri.values();
         String[] libelles = new String[tris.length];
@@ -161,6 +164,7 @@ public class StockActivity extends EcranListe {
                 : "Rien en " + (etat == Etat.TENSION ? "tension" : "rupture") + " ici : bravo !");
     }
 
+    /** Trie les lignes selon le tri choisi (urgence = rupture d'abord, puis le plus bas sous le seuil). */
     private void trier(List<LigneStock> lignes) {
         Comparator<LigneStock> parNom = Comparator.comparing((LigneStock l) -> l.nomProduit)
                 .thenComparing(l -> l.couleur).thenComparing(l -> l.taille);
@@ -175,6 +179,7 @@ public class StockActivity extends EcranListe {
         }
     }
 
+    /** Les puces avec leur nombre : en tension, en rupture, tout, puis par sport. */
     private void dessinerPastilles(int tension, int rupture, Map<String, Integer> parUnivers) {
         choixEtat.removeAllViews();
         choixEtat.addView(pastille("En tension  " + tension, etat == Etat.TENSION, () -> etat = Etat.TENSION));
@@ -192,6 +197,7 @@ public class StockActivity extends EcranListe {
         }
     }
 
+    /** Crée une puce cliquable qui applique son filtre puis réaffiche la liste. */
     private Chip pastille(String texte, boolean cochee, Runnable choix) {
         Chip puce = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
         puce.setId(View.generateViewId());

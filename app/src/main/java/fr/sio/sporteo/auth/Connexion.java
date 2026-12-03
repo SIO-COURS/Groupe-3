@@ -59,6 +59,7 @@ public class Connexion extends AppCompatActivity {
     private Button boutonConnexion;
     private ProgressBar chargement;
 
+    /** Premier écran de l'appli : relie les champs et les boutons (connexion, inscription, visiteur, vendeur). */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -83,6 +84,7 @@ public class Connexion extends AppCompatActivity {
         demanderAccesReseauLocal();
     }
 
+    /** On revient sur cet écran déjà ouvert (après une inscription) : on lit le nouveau message. */
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -115,6 +117,7 @@ public class Connexion extends AppCompatActivity {
         formulaire.addView(texteMessage, 2, place);
     }
 
+    /** Après une inscription : email prérempli et bandeau vert, mais il faut saisir son mot de passe. */
     private void lireMessage(Intent intent) {
         String message = intent.getStringExtra(EXTRA_MESSAGE);
         String email = intent.getStringExtra(EXTRA_EMAIL);
@@ -150,6 +153,7 @@ public class Connexion extends AppCompatActivity {
         icone(champMotDePasse, R.drawable.ic_cadenas);
     }
 
+    /** Met une petite icône bleue au début d'un champ (enveloppe, cadenas). */
     private void icone(EditText champ, int dessin) {
         champ.setCompoundDrawablesRelativeWithIntrinsicBounds(dessin, 0, 0, 0);
         champ.setCompoundDrawablePadding((int) (12 * getResources().getDisplayMetrics().density));
@@ -185,6 +189,7 @@ public class Connexion extends AppCompatActivity {
         }
     }
 
+    /** Vérifie la saisie, interroge la base en arrière-plan, puis ouvre le catalogue client. */
     private void seConnecter() {
         String email = champEmail.getText().toString();
         String motDePasse = champMotDePasse.getText().toString();
@@ -242,11 +247,13 @@ public class Connexion extends AppCompatActivity {
         contexte.startActivity(intent);
     }
 
+    /** Affiche le message d'erreur en rouge sous le formulaire. */
     private void afficherErreur(String message) {
         texteErreur.setText(message);
         texteErreur.setVisibility(View.VISIBLE);
     }
 
+    /** Montre la roue de chargement et bloque le bouton pendant la requête. */
     private void afficherChargement(boolean enCours) {
         chargement.setVisibility(enCours ? View.VISIBLE : View.GONE);
         boutonConnexion.setEnabled(!enCours);

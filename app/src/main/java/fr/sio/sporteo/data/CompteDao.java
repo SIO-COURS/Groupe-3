@@ -39,6 +39,7 @@ public final class CompteDao {
     private CompteDao() {
     }
 
+    /** Une ligne SQL -> l'utilisateur connecté ; magasin (employé) et magasin préféré (client) peuvent être NULL. */
     private static Utilisateur lire(ResultSet rs) throws SQLException {
         int idMagasin = rs.getInt(10);
         Integer magasin = rs.wasNull() ? null : idMagasin;
@@ -54,10 +55,12 @@ public final class CompteDao {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** Mot de passe -> empreinte bcrypt : le mot de passe n'est jamais enregistré en clair. */
     public static String hacher(String motDePasse) {
         return BCrypt.withDefaults().hashToString(COUT_BCRYPT, motDePasse.toCharArray());
     }
 
+    /** Compare le mot de passe saisi avec l'empreinte bcrypt enregistrée en base. */
     public static boolean verifier(String motDePasse, String empreinte) {
         return empreinte != null && BCrypt.verifyer().verify(motDePasse.toCharArray(), empreinte).verified;
     }
@@ -108,6 +111,7 @@ public final class CompteDao {
         return Sql.premier(SELECT_UTILISATEUR + "WHERE u.ID_UTILISATEUR = ?", CompteDao::lire, idUtilisateur);
     }
 
+    /** Vrai si un compte utilise déjà cet email (inscription, changement d'email). */
     public static boolean emailExiste(String email) throws SQLException {
         return Sql.premier("SELECT 1 FROM UTILISATEUR WHERE EMAIL_UTILISATEUR = ?", rs -> true,
                 normaliserEmail(email)) != null;
@@ -248,6 +252,7 @@ public final class CompteDao {
                 + " AND ID_ROLE = (SELECT ID_ROLE FROM ROLE WHERE LIBELLE_ROLE = 'CLIENT')", idUtilisateur) == 1;
     }
 
+    /** L'empreinte bcrypt actuelle, pour vérifier l'ancien mot de passe avant d'en changer. */
     private static String empreinte(int idUtilisateur) throws SQLException {
         return Sql.premier("SELECT MDP_UTILISATEUR FROM UTILISATEUR WHERE ID_UTILISATEUR = ?",
                 rs -> rs.getString(1), idUtilisateur);

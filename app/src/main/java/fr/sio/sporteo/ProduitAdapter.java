@@ -42,6 +42,7 @@ public class ProduitAdapter extends RecyclerView.Adapter<ProduitAdapter.Carte> {
         this.surClic = surClic;
     }
 
+    /** Remplace les produits affichés et redessine la liste. */
     public void remplacer(List<Produit> nouveaux) {
         produits.clear();
         produits.addAll(nouveaux);
@@ -58,6 +59,7 @@ public class ProduitAdapter extends RecyclerView.Adapter<ProduitAdapter.Carte> {
         return new Carte(vue);
     }
 
+    /** Remplit une carte produit : photo, marque, nom, note, prix, pastille rupture ou public. */
     @Override
     public void onBindViewHolder(@NonNull Carte carte, int position) {
         Produit produit = produits.get(position);

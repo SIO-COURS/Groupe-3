@@ -42,6 +42,7 @@ public class AjustementStockActivity extends EcranSporteo {
     private EditText valeur;
     private EditText commentaire;
 
+    /** Ajuster une ligne de stock : réassort, inventaire ou correction, avec son historique. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -69,6 +70,7 @@ public class AjustementStockActivity extends EcranSporteo {
         recharger();
     }
 
+    /** Le type de mouvement coché : réassort, inventaire ou correction. */
     private StockDao.TypeAjustement type() {
         int id = choixType.getCheckedRadioButtonId();
         if (id == R.id.type_inventaire) {
@@ -93,6 +95,7 @@ public class AjustementStockActivity extends EcranSporteo {
         }
     }
 
+    /** Relit la ligne de stock et son historique en base. */
     private void recharger() {
         charger(() -> new Object[]{StockDao.getLigne(idMagasin, idVariante), StockDao.historique(idMagasin, idVariante)},
                 r -> {
@@ -115,6 +118,7 @@ public class AjustementStockActivity extends EcranSporteo {
                 });
     }
 
+    /** Affiche les derniers mouvements (qui, quand, combien). */
     private void afficherHistorique(List<MouvementStock> mouvements) {
         LinearLayout zone = findViewById(R.id.zone_historique);
         zone.removeAllViews();
@@ -135,6 +139,7 @@ public class AjustementStockActivity extends EcranSporteo {
         }
     }
 
+    /** Ajoute une ligne d'historique à l'écran. */
     private void ajouterLigne(LinearLayout zone, LigneAffichee l) {
         View vue = LayoutInflater.from(this).inflate(R.layout.item_ligne, zone, false);
         ListeAdapter.remplir(vue, l);
@@ -142,6 +147,7 @@ public class AjustementStockActivity extends EcranSporteo {
         zone.addView(vue);
     }
 
+    /** Contrôle la saisie puis enregistre le mouvement en une transaction (stock + historique). */
     private void valider() {
         int nombre;
         try {

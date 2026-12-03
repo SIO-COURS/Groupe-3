@@ -51,6 +51,7 @@ public final class CatalogueDao {
     private CatalogueDao() {
     }
 
+    /** Une ligne de SELECT_PRODUIT -> un objet Produit (les colonnes sont lues dans l'ordre du SELECT). */
     static Produit produit(java.sql.ResultSet rs) throws SQLException {
         return new Produit(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getDouble(4), rs.getDouble(5),
                 rs.getDouble(6), rs.getString(7), rs.getString(8), rs.getString(9), rs.getString(10),
@@ -59,6 +60,7 @@ public final class CatalogueDao {
 
     // ---------------------------------------------------------------- navigation dans les rayons
 
+    /** Les 7 univers (sports) avec leur nombre de produits en vente et leur photo, pour l'accueil. */
     public static List<Rubrique> listerUnivers() throws SQLException {
         return Sql.lister("SELECT un.ID_UNIVERS, un.NOM_UNIVERS, COUNT(p.ID_PRODUIT), un.IMAGE_UNIVERS FROM UNIVERS un"
                 + " LEFT JOIN CATEGORIE ca ON ca.ID_UNIVERS = un.ID_UNIVERS"
@@ -105,6 +107,7 @@ public final class CatalogueDao {
                 CatalogueDao::rayon, params.toArray());
     }
 
+    /** Toutes les marques par ordre alphabétique (liste déroulante de l'édition d'un produit). */
     public static List<Rubrique> listerMarques() throws SQLException {
         return Sql.lister("SELECT ID_MARQUE, NOM_MARQUE FROM MARQUE ORDER BY NOM_MARQUE", CatalogueDao::rubrique);
     }
@@ -117,6 +120,7 @@ public final class CatalogueDao {
         return tailles;
     }
 
+    /** Toutes les couleurs des produits en vente, par ordre alphabétique. */
     public static List<String> listerCouleurs() throws SQLException {
         return Sql.lister("SELECT DISTINCT v.COULEUR FROM VARIANT v JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT"
                 + " WHERE p.ACTIF_PRODUIT = 1 ORDER BY v.COULEUR", rs -> rs.getString(1));
@@ -161,6 +165,10 @@ public final class CatalogueDao {
         private final Pattern nombre = Pattern.compile("^(\\d+)");
         private final List<String> lettres = Arrays.asList("XS", "S", "M", "L", "XL", "XXL");
 
+        /**
+         * Les tailles avec un nombre se comparent par ce nombre (38 < 40), puis XS < S < M < L…, puis l'ordre
+         * alphabétique.
+         */
         @Override
         public int compare(String a, String b) {
             Matcher ma = nombre.matcher(a);
@@ -268,6 +276,7 @@ public final class CatalogueDao {
         return Sql.lister(sql, CatalogueDao::produit, params.toArray());
     }
 
+    /** Traduit le tri choisi par le client (prix, notes, nouveautés, pertinence) en clause ORDER BY. */
     private static String ordre(FiltreProduit.Tri tri) {
         switch (tri == null ? FiltreProduit.Tri.PERTINENCE : tri) {
             case PRIX_CROISSANT:
@@ -349,6 +358,7 @@ public final class CatalogueDao {
                 }, idProduit);
     }
 
+    /** Une ligne SQL (id, nom) -> une Rubrique : marque, magasin… */
     private static Rubrique rubrique(java.sql.ResultSet rs) throws SQLException {
         return new Rubrique(rs.getInt(1), rs.getString(2));
     }

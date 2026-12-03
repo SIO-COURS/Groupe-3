@@ -24,6 +24,7 @@ import fr.sio.sporteo.ui.LigneAffichee;
  */
 public class MonMagasinActivity extends EcranListe {
 
+    /** Liste des magasins avec leur distance ; un clic en fait « mon magasin ». */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -34,6 +35,7 @@ public class MonMagasinActivity extends EcranListe {
         recharger();
     }
 
+    /** Relit les magasins : le mien d'abord, puis du plus proche au plus loin. */
     private void recharger() {
         chargement();
         charger(CatalogueDao::listerMagasins, magasins -> {
@@ -71,6 +73,7 @@ public class MonMagasinActivity extends EcranListe {
         });
     }
 
+    /** Enregistre le magasin préféré en base puis met à jour la session. */
     private void choisir(Magasin m) {
         int id = moi().id;
         charger(() -> {

@@ -41,6 +41,7 @@ public class CourbeView extends View {
         texte.setTypeface(Palette.police(context, false));   // Poppins, comme le reste de l'appli
     }
 
+    /** Nouveaux points à dessiner (CA par heure, jour ou mois), puis on redessine. */
     public void afficher(List<Point> nouveaux) {
         points.clear();
         points.addAll(nouveaux);
@@ -48,11 +49,13 @@ public class CourbeView extends View {
         invalidate();
     }
 
+    /** La courbe fait 220 dp de haut. */
     @Override
     protected void onMeasure(int largeur, int hauteur) {
         super.onMeasure(largeur, MeasureSpec.makeMeasureSpec((int) (220 * dp), MeasureSpec.EXACTLY));
     }
 
+    /** Dessine la grille, l'aire bleue sous la courbe, la courbe et les dates en bas. */
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
