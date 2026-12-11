@@ -286,22 +286,24 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
-                    <LinearLayout
-                        android:id="@+id/zone_avis"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-
+                    <!-- Visible seulement si le client a acheté ce produit ; placé avant la liste des avis
+                         pour ne pas avoir à tous les faire défiler -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/bouton_avis"
                         style="@style/Sporteo.Bouton.Secondaire"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="10dp"
                         android:text="Donner mon avis"
                         android:visibility="gone"
                         app:icon="@drawable/ic_etoile"
                         app:iconGravity="textStart" />
+
+                    <LinearLayout
+                        android:id="@+id/zone_avis"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
 
                     <!-- Crédit de la photo officielle : « © Marque · photo officielle · site d origine » -->
                     <TextView
@@ -315,6 +317,15 @@
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
+        <!-- Bande blanche sous l'heure et la batterie : le texte qui défile ne passe pas dessous.
+             Sa hauteur est celle de la barre d'état (ui/EcranSporteo). -->
+        <View
+            android:id="@+id/voile_statut"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:background="@color/white"
+            android:elevation="2dp" />
 
         <!-- Boutons posés sur l'illustration -->
         <FrameLayout

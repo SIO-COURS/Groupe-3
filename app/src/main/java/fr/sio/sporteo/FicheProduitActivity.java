@@ -128,7 +128,7 @@ public class FicheProduitActivity extends EcranSporteo {
         ((TextView) findViewById(R.id.texte_prix)).setText(Format.prix(produit.getPrix()));
         ((TextView) findViewById(R.id.texte_prix_grand)).setText(Format.prix(produit.getPrix()));
         ((TextView) findViewById(R.id.texte_prix_detail)).setText("TTC, soit " + Format.prixHt(produit.getPrixHt())
-                + "\n+ " + Format.prix(produit.getMontantTva()) + " de TVA (" + Format.taux(produit.getTauxTva()) + ")");
+                + "\n+ " + Format.prix(produit.getMontantTva()) + " de TVA à " + Format.taux(produit.getTauxTva()));
         TextView credit = findViewById(R.id.texte_credit);
         credit.setText(produit.getCredit() == null ? "" : "Photo : " + produit.getCredit());
         credit.setVisibility(produit.getCredit() == null ? View.GONE : View.VISIBLE);

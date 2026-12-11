@@ -77,13 +77,18 @@ public final class TableauDeBordDao {
                     + " AND c2.STATUT IN ('PAYEE','PREPAREE','TERMINEE') AND c2.DATE_COMMANDE < ?)",
                     rs -> rs.getInt(1), concat(params(p, idMagasin), p.debut));
             ind.clientsFideles = fideles == null ? 0 : fideles;
+            // Nouveaux clients : inscrits sur la période ; pour un magasin, ceux qui l'ont choisi.
             Integer nouveaux = Sql.premier(c, "SELECT COUNT(*) FROM CLIENT cl JOIN UTILISATEUR u"
-                            + " ON u.ID_UTILISATEUR = cl.ID_UTILISATEUR WHERE u.DATE_INSCRIPTION >= ? AND u.DATE_INSCRIPTION < ?",
-                    rs -> rs.getInt(1), p.debut, p.fin);
+                            + " ON u.ID_UTILISATEUR = cl.ID_UTILISATEUR WHERE u.DATE_INSCRIPTION >= ? AND u.DATE_INSCRIPTION < ?"
+                            + (idMagasin == null ? "" : " AND cl.ID_MAGASIN_PREFERE = ?"),
+                    rs -> rs.getInt(1), idMagasin == null ? new Object[]{p.debut, p.fin}
+                            : new Object[]{p.debut, p.fin, idMagasin});
             ind.nouveauxClients = nouveaux == null ? 0 : nouveaux;
-            // Taux de rupture : photo du stock aujourd'hui (il ne dépend pas de la période).
-            int[] rupture = Sql.premier(c, "SELECT SUM(CASE WHEN QUANTITE = 0 THEN 1 ELSE 0 END), COUNT(*) FROM STOCK"
-                            + (idMagasin == null ? "" : " WHERE ID_MAGASIN = ?"),
+            // Taux de rupture : photo du stock aujourd'hui (il ne dépend pas de la période),
+            // sur les seuls produits en vente, comme l'écran Stock.
+            int[] rupture = Sql.premier(c, "SELECT SUM(CASE WHEN s.QUANTITE = 0 THEN 1 ELSE 0 END), COUNT(*) FROM STOCK s"
+                            + " JOIN VARIANT v ON v.ID_VARIANT = s.ID_VARIANT JOIN PRODUIT pr ON pr.ID_PRODUIT = v.ID_PRODUIT"
+                            + " WHERE pr.ACTIF_PRODUIT = 1" + (idMagasin == null ? "" : " AND s.ID_MAGASIN = ?"),
                     rs -> new int[]{rs.getInt(1), rs.getInt(2)}, idMagasin == null ? new Object[0] : new Object[]{idMagasin});
             ind.tauxRupture = rupture == null ? 0 : RegleStock.tauxRupture(rupture[0], rupture[1]);
             return ind;

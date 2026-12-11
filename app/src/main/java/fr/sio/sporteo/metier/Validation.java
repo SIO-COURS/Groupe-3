@@ -12,7 +12,7 @@ public final class Validation {
     private static final Pattern CODE_POSTAL = Pattern.compile("^\\d{5}$");
     /** Numéro français : 10 chiffres commençant par 0, ou +33 suivi de 9 chiffres. */
     private static final Pattern TELEPHONE = Pattern.compile("^(0[1-9]\\d{8}|\\+33[1-9]\\d{8})$");
-    private static final Pattern DATE = Pattern.compile("^(\\d{2})/(\\d{2})/(\\d{4})$");
+    private static final Pattern DATE = Pattern.compile("^(\\d{2})/?(\\d{2})/?(\\d{4})$");   // « / » facultatifs
 
     /** Longueur minimale d'un mot de passe pour un nouveau compte (ENF-03). */
     public static final int LONGUEUR_MIN_MOT_DE_PASSE = 8;
@@ -70,7 +70,10 @@ public final class Validation {
                 : "Le téléphone doit faire 10 chiffres. Exemple : 06 12 34 56 78";
     }
 
-    /** Date de naissance « jj/mm/aaaa » : renvoie la date, ou null si vide ou invalide. */
+    /**
+     * Date de naissance « jj/mm/aaaa » (ou « jjmmaaaa ») : renvoie la date, ou null si vide, invalide
+     * ou dans le futur.
+     */
     public static java.sql.Date dateNaissance(String saisie) {
         java.util.regex.Matcher m = DATE.matcher(saisie == null ? "" : saisie.trim());
         if (!m.matches()) {
@@ -86,7 +89,8 @@ public final class Validation {
         try {
             long t = c.getTimeInMillis();
             int anneeCourante = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
-            return annee >= 1900 && annee <= anneeCourante ? new java.sql.Date(t) : null;
+            boolean passee = t <= System.currentTimeMillis();   // pas de naissance après aujourd'hui
+            return annee >= 1900 && annee <= anneeCourante && passee ? new java.sql.Date(t) : null;
         } catch (IllegalArgumentException e) {
             return null;   // 31/02/2000, 15/13/1990…
         }

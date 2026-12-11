@@ -84,7 +84,7 @@ public class PanierActivity extends EcranSporteo {
             for (int i = 0; i < liste2.size(); i++) {
                 Rubrique m = liste2.get(i);
                 boolean leMien = moi().idMagasinPrefere != null && m.getId() == moi().idMagasinPrefere;
-                noms.add(m.getNom() + (leMien ? " (mon magasin)" : ""));
+                noms.add(m.getNom() + (leMien ? " · mon magasin" : ""));
                 if (leMien) {
                     prefere = i;   // on propose d'abord le magasin préféré du client
                 }

@@ -62,6 +62,24 @@ public class ValidationTest {
     }
 
     @Test
+    public void uneDateDeNaissanceAvecOuSansBarres() {
+        assertEquals("2000-02-01", String.valueOf(Validation.dateNaissance("01/02/2000")));
+        assertEquals("2000-02-01", String.valueOf(Validation.dateNaissance("01022000")));
+        assertNull(Validation.dateNaissance("31/02/2000"));   // 31 février
+        assertNull(Validation.dateNaissance("01/02/1850"));
+        assertNull(Validation.verifierDateNaissance(""));     // facultative
+    }
+
+    @Test
+    public void uneDateDeNaissanceNePeutPasEtreDansLeFutur() {
+        java.util.Calendar demain = java.util.Calendar.getInstance();
+        demain.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        String texte = String.format(java.util.Locale.FRANCE, "%02d/%02d/%04d", demain.get(java.util.Calendar.DAY_OF_MONTH),
+                demain.get(java.util.Calendar.MONTH) + 1, demain.get(java.util.Calendar.YEAR));
+        assertNull(Validation.dateNaissance(texte));
+    }
+
+    @Test
     public void uneQuantiteDoitEtreUnEntierPositif() {
         assertEquals(Integer.valueOf(3), Validation.entierPositif(" 3 "));
         assertNull(Validation.entierPositif("0"));

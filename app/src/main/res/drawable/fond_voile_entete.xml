@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bande navy sous l'heure et la batterie, au-dessus d'un en-tête navy qui défile (ui/EcranSporteo).
+     Même dégradé que le haut de fond_entete : navy à gauche, un peu plus clair à droite. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="@color/sporteo_navy"
+        android:endColor="#FF123861" />
+</shape>

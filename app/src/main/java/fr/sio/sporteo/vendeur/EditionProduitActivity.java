@@ -87,7 +87,7 @@ public class EditionProduitActivity extends EcranSporteo {
 
         List<String> taux = new ArrayList<>();
         for (double t : TAUX_TVA) {
-            taux.add(Format.taux(t) + (t == 20 ? " (taux normal)" : ""));
+            taux.add(Format.taux(t) + (t == 20 ? " · taux normal" : ""));
         }
         choixTva.setAdapter(adapterChoix(taux));
         choixPublic.setAdapter(adapterChoix(PUBLICS));
@@ -172,8 +172,8 @@ public class EditionProduitActivity extends EcranSporteo {
         String texte = "Prix TTC payé par le client : " + Format.prix(ttc) + "\ndont TVA " + Format.taux(tauxChoisi())
                 + " : " + Format.prix(ttc - Math.round(ht * 100) / 100.0);
         if (achat != null && ht > 0) {
-            texte += "\nMarge par article : " + Format.prixHt(ht - achat) + " ("
-                    + String.format(Locale.FRANCE, "%.0f %%", 100 * (ht - achat) / ht) + " du prix HT)";
+            texte += "\nMarge par article : " + Format.prixHt(ht - achat) + ", soit "
+                    + String.format(Locale.FRANCE, "%.0f %%", 100 * (ht - achat) / ht) + " du prix HT";
         }
         calcul.setText(texte);
     }

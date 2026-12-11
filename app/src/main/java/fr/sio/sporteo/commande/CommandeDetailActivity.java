@@ -100,13 +100,21 @@ public class CommandeDetailActivity extends EcranSporteo {
                     : "N° " + Format.numeroClient(c.idClient) + " · " + c.nomClient);
         }
 
+        // Côté vendeur, pas de montant (retour de la review), sauf pour une commande à encaisser :
+        // le vendeur doit alors savoir combien demander au client.
+        boolean montants = !vendeur || c.statut == StatutCommande.EN_ATTENTE;
         LinearLayout zone = findViewById(R.id.zone_lignes);
         zone.removeAllViews();
+        int nbArticles = 0;
         for (LigneCommande l : lignes) {
+            nbArticles += l.quantite;
             View vue = LayoutInflater.from(this).inflate(R.layout.item_ligne, zone, false);
-            ListeAdapter.remplir(vue, new LigneAffichee(l.nomProduit, l.taille + " · " + l.couleur + "\n"
-                    + l.quantite + " × " + Format.prix(l.prixUnitaire), Format.prix(l.total()), l)
-                    .avecPhoto(l.image, l.univers, l.categorie));
+            String detail = l.taille + " · " + l.couleur
+                    + (montants ? "\n" + l.quantite + " × " + Format.prix(l.prixUnitaire) : "");
+            LigneAffichee ligne = new LigneAffichee(l.nomProduit, detail,
+                    montants ? Format.prix(l.total()) : "× " + l.quantite, l);
+            ligne.droiteNeutre = !montants;   // une quantité, pas un prix : pas en orange
+            ListeAdapter.remplir(vue, ligne.avecPhoto(l.image, l.univers, l.categorie));
             vue.setOnClickListener(v -> {
                 Intent intent = new Intent(this, FicheProduitActivity.class);
                 intent.putExtra(FicheProduitActivity.EXTRA_ID_PRODUIT, l.idProduit);
@@ -114,9 +122,17 @@ public class CommandeDetailActivity extends EcranSporteo {
             });
             zone.addView(vue);
         }
-        ((TextView) findViewById(R.id.texte_total)).setText(Format.prix(c.total));
-        ((TextView) findViewById(R.id.texte_detail_tva)).setText("dont " + Format.prixHt(c.totalHt) + " + "
-                + Format.prix(c.tva()) + " de TVA");
+        TextView total = findViewById(R.id.texte_total);
+        TextView detailTva = findViewById(R.id.texte_detail_tva);
+        if (montants) {
+            total.setText(Format.prix(c.total));
+            detailTva.setText("dont " + Format.prixHt(c.totalHt) + " + " + Format.prix(c.tva()) + " de TVA");
+        } else {
+            ((TextView) findViewById(R.id.texte_intitule_total)).setText("Articles");
+            total.setText(String.valueOf(nbArticles));
+            total.setTextColor(ContextCompat.getColor(this, R.color.sporteo_navy));   // un nombre, pas un prix
+            detailTva.setVisibility(View.GONE);
+        }
 
         LinearLayout actions = findViewById(R.id.zone_actions);
         actions.removeAllViews();

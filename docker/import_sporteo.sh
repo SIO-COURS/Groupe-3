@@ -12,5 +12,5 @@ importer comptes.sql               # 2. root + 1 vendeur et 1 client par magasin
 if [ -f /sql-sporteo/codes_vendeur.local.sql ]; then
   importer codes_vendeur.local.sql
 fi
-importer catalogue.sql             # 3. 349 produits avec photo, variantes, stock des 2 magasins, avis
-importer historique_ventes.sql     # 4. un an de ventes, mouvements de stock, envies, paniers
+importer catalogue.sql             # 3. 354 vrais produits avec photo officielle, variantes, stock des 2 magasins, avis
+importer historique_ventes.sql     # 4. deux ans de ventes, mouvements de stock, envies, paniers

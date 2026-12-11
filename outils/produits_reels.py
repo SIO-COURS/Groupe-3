@@ -250,7 +250,7 @@ PRODUITS = {
         ('Triban', 'Vélo de route cyclotourisme Triban RC120 disque', '549,99', 4.4, 752,
          'dk:p2021839/k$9ef77d1c20368b5fd1bd0e44805b47a6', 'Mixte', 'Gris'),
         ('Van Rysel', 'Vélo de route endurance Van Rysel EDR AF Microshift Sword', '899,99', 4.6, 179,
-         'dk:p2920298/k$251dcbf08196bab41628242025dc206b', 'Mixte', 'Gris'),
+         'dk:p2920296/k$11410aef0c6d311d40c18896919853a8', 'Mixte', 'Bleu'),
         ('Van Rysel', 'Vélo de route Van Rysel EDR AF2 Shimano Tiagra', '1299,99', 4.8, 31,
          'dk:p3148402/k$a58f5388c16fa795e8969ad4bc55bed7', 'Mixte', 'Gris'),
         ('Van Rysel', 'Vélo de route carbone Van Rysel EDR CF Shimano Tiagra', '1599,99', 4.8, 49,

@@ -101,7 +101,9 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!-- « Total TTC » ; côté vendeur « Articles » (pas de montant, retour de la review) -->
             <TextView
+                android:id="@+id/texte_intitule_total"
                 style="@style/Sporteo.Texte.Nom"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

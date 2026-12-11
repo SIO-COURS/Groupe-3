@@ -128,8 +128,7 @@ public class AjustementStockActivity extends EcranSporteo {
         }
         for (MouvementStock m : mouvements) {
             boolean entree = m.quantite > 0;
-            String type = m.type.charAt(0) + m.type.substring(1).toLowerCase();
-            LigneAffichee l = new LigneAffichee(type, Format.dateHeure(m.date) + "\n"
+            LigneAffichee l = new LigneAffichee(m.libelle(), Format.dateHeure(m.date) + "\n"
                     + (m.employe == null ? "Automatique" : m.employe) + (m.commentaire == null ? "" : "\n" + m.commentaire),
                     (entree ? "+" : "") + m.quantite, m);
             l.droiteNeutre = entree;

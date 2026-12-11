@@ -33,7 +33,9 @@ BDD = os.path.join(ICI, '..', 'app', 'Script bdd')
 
 TVA = Decimal('20.00')
 JOURS = 730                                  # deux ans : « cette année » contre « l'an dernier à date »
-AUJOURDHUI = datetime.date.today()
+# Jour de référence de la simulation (saisons, jours de la semaine). Fixe : le script redonne toujours
+# les mêmes fichiers. Les dates écrites en base restent relatives au jour de l'import (CURDATE()).
+AUJOURDHUI = datetime.date(2026, 12, 3)
 MAGASINS = (1, 2)
 VENDEUR = {1: 2, 2: 3}                       # le vendeur de chaque magasin (comptes.sql)
 CLIENTS = {4: {'magasin': 1, 'inscrit': 300, 'rythme': 11, 'pseudo': 'Léa D.'},
@@ -328,7 +330,6 @@ for (m, idv), q in sorted(stock_depart.items()):
                        "Inventaire d'ouverture"))
 
 for jours in range(JOURS, -1, -1):
-    jour = AUJOURDHUI - datetime.timedelta(days=jours)
     # 1. Livraisons du matin
     for cle, quand_livre in list(livraisons.items()):
         if quand_livre == jours:
@@ -341,8 +342,8 @@ for jours in range(JOURS, -1, -1):
             del livraisons[cle]
     # 2. Ventes en caisse
     for m in MAGASINS:
-        facteur = {5: 1.8, 6: 1.2 if m == 1 else 0, 0: 0.8}.get(jour.weekday(), 1.0)
-        facteur *= 0.9 + 0.1 * (JOURS - jours) / 365   # croissance : 0,9 il y a deux ans, 1,1 aujourd'hui
+        # Pas d'effet « jour de la semaine » ici : le jour réel n'est connu qu'à l'import (voir FERMETURES).
+        facteur = 0.9 + 0.1 * (JOURS - jours) / 365   # croissance : 0,9 il y a deux ans, 1,1 aujourd'hui
         for _ in range(poisson(TICKETS_PAR_JOUR[m] * facteur)):
             minutes = random.randint(10 * 60, 19 * 60 + 15)
             client = next((c for c, info in CLIENTS.items() if info['magasin'] == m and jours <= info['inscrit']
@@ -352,7 +353,7 @@ for jours in range(JOURS, -1, -1):
             nb = random.choices([1, 2, 3], [60, 28, 12])[0]
             vendre(jours, minutes, m, client, VENDEUR[m], statut, paiement, nb, 'Commande n°{n}')
         # Commandes à préparer pour un retrait (2 derniers jours) : le vendeur a du travail en arrivant
-        if jours <= 2 and not (m == 2 and jour.weekday() == 6):
+        if jours <= 2:
             vendre(jours, random.randint(9 * 60, 12 * 60), m, None, VENDEUR[m],
                    'PAYEE' if jours == 0 else 'PREPAREE', 'CB', 2, 'Commande n°{n}')
     # 3. Commandes en ligne des deux clients
@@ -405,9 +406,13 @@ BONS = ['Excellent rapport qualité-prix.', 'Je recommande, conforme à la descr
 MOYENS = ['Correct pour le prix, sans plus.', 'Bon produit mais la couleur est un peu différente de la photo.',
           'Fait le travail, finitions moyennes.']
 MAUVAIS = ['Déçu, s\'use trop vite.', 'Pas à la hauteur de mes attentes.', 'Retourné, ne me convenait pas.']
+# Phrases propres à une famille de produits. Les deux familles de chaussures ont le même nombre de phrases :
+# le tirage au sort reste identique, seuls les mots changent.
 PAR_FAMILLE = {
-    'chaussure': ['Bon amorti, aucune ampoule après 20 km.', 'Taille normalement, très confortables.',
-                  'Accroche impeccable sur sol mouillé.', 'Taille un peu petit, prendre une pointure au-dessus.'],
+    'chaussure_course': ['Bon amorti, aucune ampoule après 20 km.', 'Taille normalement, très confortables.',
+                         'Accroche impeccable sur sol mouillé.', 'Taille un peu petit, prendre une pointure au-dessus.'],
+    'chaussure_terrain': ['Bon maintien de la cheville sur les appuis.', 'Taille normalement, très confortables.',
+                          'Accroche impeccable sur le terrain.', 'Taille un peu petit, prendre une pointure au-dessus.'],
     'textile': ['Sèche très vite, idéal pour l\'été.', 'Coupe agréable, tissu doux.',
                 'Taille un peu grand, prendre une taille en dessous.'],
     'velo': ['Vélo fluide, réglages faciles.', 'Montage simple, roule très bien.', 'Freinage efficace, je suis ravi.'],
@@ -416,8 +421,11 @@ PAR_FAMILLE = {
 
 
 def famille(p):
+    """La famille du produit, pour choisir des commentaires qui lui vont (None : commentaires généraux)."""
+    if p.sc['base'] in ('Chaussures de football', 'Chaussures de basket', 'Chaussures de tennis'):
+        return 'chaussure_terrain'
     if 'Chaussures' in p.sc['base'] or 'Sandales' in p.sc['base']:
-        return 'chaussure'
+        return 'chaussure_course'
     if p.sc['tailles'] in ('vetements', 'enfant'):
         return 'textile'
     if p.sc['tailles'] in ('cadre', 'cadre_enfant'):
@@ -505,14 +513,16 @@ catalogue += '\n' + inserts('PRODUIT', ['ID_PRODUIT', 'ID_SOUS_CATEGORIE', 'ID_M
 toutes_variantes = variantes + retire.variantes
 catalogue += '\n' + inserts('VARIANT', ['ID_VARIANT', 'ID_PRODUIT', 'TAILLE', 'COULEUR'],
                             [(v['id'], v['produit'].id, v['taille'], v['couleur']) for v in toutes_variantes])
-catalogue += '\n' + inserts('STOCK', ['ID_MAGASIN', 'ID_VARIANT', 'QUANTITE', 'SEUIL_ALERTE'],
-                            [(m, idv, q, seuil[m, idv]) for (m, idv), q in sorted(stock.items())])
+lignes_stock = [(m, idv, q, seuil[m, idv]) for (m, idv), q in sorted(stock.items())]
+# Le produit retiré garde une ligne de stock à 0 dans chaque magasin : remis en vente, il peut être réassorti.
+lignes_stock += [(m, v['id'], 0, 2) for v in retire.variantes for m in MAGASINS]
+catalogue += '\n' + inserts('STOCK', ['ID_MAGASIN', 'ID_VARIANT', 'QUANTITE', 'SEUIL_ALERTE'], lignes_stock)
 catalogue += '\n' + inserts('AVIS', ['ID_PRODUIT', 'ID_UTILISATEUR', 'PSEUDO_AVIS', 'NOTE_AVIS', 'COMMENTAIRE_AVIS',
                                      'DATE_AVIS'], avis)
 
 annulees = {c[0] for c in commandes if c[5] in ('ANNULEE', 'EN_ATTENTE')}
 ca_ht = sum(l[2] * l[3] for l in lignes_commande if l[0] not in annulees)
-historique = ENTETE.format(titre='Script 4/4 : un an de ventes', lignes='\n'.join([
+historique = ENTETE.format(titre='Script 4/4 : deux ans de ventes', lignes='\n'.join([
     '--  À exécuter APRÈS catalogue.sql.',
     f'--  {len(commandes)} commandes ({len(lignes_commande)} lignes), {len(mouvements)} mouvements de stock.',
     '--  Ventes en caisse des 2 vendeurs, commandes en ligne des 2 clients, réassorts, annulations.',
@@ -528,6 +538,19 @@ historique += '\n' + inserts('AVIS', ['ID_PRODUIT', 'ID_UTILISATEUR', 'PSEUDO_AV
                                       'DATE_AVIS'], avis_clients)
 historique += '\n' + inserts('FAVORI', ['ID_UTILISATEUR', 'ID_PRODUIT', 'DATE_AJOUT'], favoris)
 historique += '\n' + inserts('LIGNE_PANIER', ['ID_UTILISATEUR', 'ID_VARIANT', 'QUANTITE'], paniers)
+
+# Les dates sont relatives au jour de l'import : le jour de la semaine n'est connu qu'à ce moment-là.
+# Lyon est fermé le dimanche : ce qui s'y passe en magasin un dimanche (ventes en caisse, livraisons,
+# gestes des vendeurs) est avancé au samedi. Les quantités ne changent pas : le stock reste égal
+# à la somme des mouvements. Les commandes en ligne, elles, peuvent tomber un dimanche.
+FERMETURES = '''
+-- Lyon est fermé le dimanche (horaires du magasin) : l'activité en magasin du dimanche passe au samedi.
+UPDATE COMMANDE SET DATE_COMMANDE = DATE_COMMANDE - INTERVAL 1 DAY
+ WHERE ID_MAGASIN = 2 AND ID_VENDEUR IS NOT NULL AND DAYOFWEEK(DATE_COMMANDE) = 1;
+UPDATE MOUVEMENT_STOCK SET DATE_MOUVEMENT = DATE_MOUVEMENT - INTERVAL 1 DAY
+ WHERE ID_MAGASIN = 2 AND ID_EMPLOYE IS NOT NULL AND DAYOFWEEK(DATE_MOUVEMENT) = 1;
+'''
+historique += FERMETURES
 
 for nom, contenu in (('catalogue.sql', catalogue), ('historique_ventes.sql', historique)):
     with open(os.path.join(BDD, nom), 'w', encoding='utf-8', newline='\n') as f:

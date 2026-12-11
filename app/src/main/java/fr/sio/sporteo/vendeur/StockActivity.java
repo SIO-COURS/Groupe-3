@@ -157,8 +157,8 @@ public class StockActivity extends EcranListe {
         for (LigneStock l : gardees) {
             aCommander += l.enTension() ? l.aCommander() : 0;
         }
-        resume.setText(gardees.size() + " ligne" + (gardees.size() > 1 ? "s" : "")
-                + (aCommander > 0 ? " · " + aCommander + " articles à commander" : ""));
+        resume.setText(gardees.size() + " article" + (gardees.size() > 1 ? "s" : "")
+                + (aCommander > 0 ? " · " + aCommander + " pièce" + (aCommander > 1 ? "s" : "") + " à commander" : ""));
         boutonTri.setText(tri.libelle);
         afficherLignes(lignes, R.drawable.ic_stock, etat == Etat.TOUT ? "Aucun article ne correspond."
                 : "Rien en " + (etat == Etat.TENSION ? "tension" : "rupture") + " ici : bravo !");

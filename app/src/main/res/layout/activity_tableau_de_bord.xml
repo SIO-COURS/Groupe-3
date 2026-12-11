@@ -292,7 +292,7 @@
                 style="@style/Sporteo.Texte.Secondaire"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Montants hors taxes (la TVA n'appartient pas à l'entreprise). CA = ventes payées, préparées ou remises. Évolution comparée à la période précédente."
+                android:text="Montants hors taxes : la TVA n'appartient pas à l'entreprise. CA = ventes payées, préparées ou remises. Évolution comparée à la période précédente."
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>

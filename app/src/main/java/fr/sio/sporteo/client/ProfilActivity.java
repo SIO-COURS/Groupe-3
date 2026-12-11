@@ -24,6 +24,7 @@ import fr.sio.sporteo.model.Utilisateur;
 import fr.sio.sporteo.ui.EcranSporteo;
 import fr.sio.sporteo.ui.LigneAffichee;
 import fr.sio.sporteo.ui.ListeAdapter;
+import fr.sio.sporteo.ui.SaisieDate;
 
 /**
  * Profil complet (EF-C-14), pour un client comme pour un employé : identité, téléphone, date de naissance,
@@ -52,6 +53,7 @@ public class ProfilActivity extends EcranSporteo {
         nom = findViewById(R.id.champ_nom);
         telephone = findViewById(R.id.champ_telephone);
         naissance = findViewById(R.id.champ_naissance);
+        SaisieDate.installer(naissance);   // les « / » s'ajoutent tout seuls
         adresse = findViewById(R.id.champ_adresse);
         codePostal = findViewById(R.id.champ_code_postal);
         ville = findViewById(R.id.champ_ville);

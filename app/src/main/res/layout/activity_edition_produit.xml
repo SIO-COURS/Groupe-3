@@ -165,7 +165,7 @@
                         style="@style/Sporteo.ChampTexte"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Adresse de la photo (https://…)"
+                        android:hint="Adresse https de la photo"
                         app:helperText="Adresse https de la photo officielle du produit, sur le site de la marque">
 
                         <com.google.android.material.textfield.TextInputEditText

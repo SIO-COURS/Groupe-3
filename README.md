@@ -78,7 +78,7 @@ création de compte confirmée puis retour à la connexion, choix du magasin.</i
    « dont X € HT + Y € de TVA ».
 9. **Création de compte en 3 temps** (sécurité) : le formulaire (téléphone, adresse, date de naissance,
    **magasin préféré** proposé selon le code postal), une **fenêtre de confirmation** qui récapitule, puis
-   **retour à l'écran de connexion** avec un message « Ton compte est créé (n° client 000007) » et l'email
+   **retour à l'écran de connexion** avec un message « Ton compte est créé, n° client 000007 » et l'email
    prérempli. **Pas de connexion automatique** : il faut saisir son mot de passe.
 10. **Mon compte** : numéro client, mes commandes, mes envies, **mon magasin** (distance de chaque magasin),
     **mes informations** complètes (nom, téléphone, date de naissance, adresse, email, mot de passe),
@@ -110,7 +110,7 @@ numéro, catalogue HT / TVA, pilotage.</i></p>
 
 | Écran | Ce qu'on y fait |
 |---|---|
-| Accueil | tuiles selon le rôle + **alerte automatique** « X produits en tension » |
+| Accueil | tuiles selon le rôle + **alerte automatique** « X articles en tension » (un article = une taille et une couleur) |
 | Stock du magasin | pensé pour ~100 lignes en tension : **puces En tension / En rupture / Tout avec leur nombre**, puces par sport, recherche (nom, référence, taille, couleur), tri **plus urgent d'abord**, par rayon (avec intertitres) ou par nom, photo, rayon et **quantité conseillée à commander** sur chaque ligne |
 | Ajuster le stock | **réassort** (+n), **inventaire** (quantité comptée), **correction** (±n avec commentaire), historique |
 | Nouvelle vente | client cherché par **n° client**, nom, email ou téléphone (ou client de passage), articles avec le stock du magasin, encaissement **CB ou espèces** |
@@ -144,7 +144,7 @@ numéro, catalogue HT / TVA, pilotage.</i></p>
 | Commandes triées chronologiquement, par date | ordre au choix, intertitres « Aujourd'hui », « Hier », « Lundi 30 novembre » |
 | Le vendeur ne voit que les achats des clients de son magasin | requêtes filtrées par magasin, fiche d'un client d'un autre magasin refusée |
 | Identifier les clients par leur id | numéro client sur 6 chiffres partout (« Client n° 000004 »), recherche par numéro |
-| Ne pas afficher le prix de chaque commande client | côté vendeur, nombre d'articles à la place du montant |
+| Ne pas afficher le prix de chaque commande client | côté vendeur, nombre d'articles à la place du montant, dans la liste comme dans le détail ; seule une commande à encaisser affiche son total |
 | Numéro de téléphone des clients | champ obligatoire à l'inscription, modifiable, affiché sur la fiche |
 | Filtrer le catalogue dans l'espace vendeur | écran Catalogue ouvert à tous les employés, filtres sport / statut / recherche |
 | Sous-catégories (cyclisme > casque) | nouvelle table `SOUS_CATEGORIE` : univers › catégorie › sous-catégorie |
@@ -339,10 +339,12 @@ Ce qui a changé dans la structure :
   magasin et **code vendeur** de l'employé (`EMPLOYE.ID_MAGASIN`, `EMPLOYE.CODE_VENDEUR`).
 
 **Données cohérentes** : `outils/generer_donnees.py` simule deux ans de ventes jour après jour (caisse et en ligne,
-plus de monde le samedi, environ 10 % de croissance par an). Chaque vente retire du stock, un réassort arrive
+saisons, environ 10 % de croissance par an). Chaque vente retire du stock, un réassort arrive
 5 à 20 jours après le passage sous le seuil, certains articles sont en fin de série. Résultat : la somme des
-mouvements redonne le stock affiché, et chaque magasin a **une centaine de lignes en tension**. Le script
-donne toujours le même résultat (graine fixe) :
+mouvements redonne le stock affiché, et chaque magasin a **une centaine de lignes en tension**. Les dates
+sont relatives au jour de l'import (« il y a 3 jours ») : le pilotage a toujours des chiffres pour aujourd'hui.
+Lyon étant fermé le dimanche, l'import avance au samedi ce qui tomberait un dimanche dans ce magasin.
+Le script donne toujours le même résultat (graine fixe) :
 
 ```powershell
 python outils/generer_donnees.py
@@ -460,7 +462,7 @@ Tunnel (WAMP seulement, à refaire à chaque redémarrage de l'émulateur) :
 
 ## 8. Tests
 
-### 8.1 Tests automatiques (94 tests)
+### 8.1 Tests automatiques (99 tests)
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
@@ -471,17 +473,17 @@ Ils sont écrits pour être compris sans être développeur : chaque test porte 
 
 | Fichier | Ce qu'il vérifie |
 |---|---|
-| `metier/ValidationTest` | emails, mots de passe, codes postaux, prix, quantités |
+| `metier/ValidationTest` | emails, mots de passe, codes postaux, prix, quantités, date de naissance avec ou sans « / », jamais dans le futur |
 | `metier/FormatEtStockTest` | affichage des prix et évolutions (jamais « −0 % »), inventaire, tension / rupture, règle du panier |
 | `metier/ProximiteEtFormatTest` | magasin le plus proche selon le code postal, distance Paris–Lyon, n° client sur 6 chiffres, téléphone, date de naissance, commandes rangées par jour, prix HT et taux de TVA |
-| `model/ReglesMetierTest` | droits de chaque rôle, étapes d'une commande, périodes du tableau de bord et **comparaison à date** |
+| `model/ReglesMetierTest` | droits de chaque rôle, étapes d'une commande, périodes du tableau de bord et **comparaison à date**, libellés des mouvements de stock |
 | `data/CatalogueDemoTest` | 7 univers avec photo, sous-catégories de *Cyclisme › Casques*, tout le catalogue a des photos, recherche dans les rayons, produit retiré invisible, Nike Pegasus 42 en 42 Noir (Paris 8 / Lyon 4), Asics Gel-Nimbus 28 en 42 Bleu en rupture, filtres prix / public / marque / note / taille / couleur, tri par prix, **TTC = HT + TVA** |
 | `data/StockDemoTest` | un vendeur ne voit que le stock de son magasin, **une centaine de lignes en tension par magasin**, somme des mouvements = stock, réassort, inventaire, « Stock insuffisant » |
 | `data/ClientVendeurTest` | le vendeur de Paris ne voit que les clients et les achats de Paris, recherche par n° client, fiche d'un client de Lyon refusée, ordre chronologique, choix du magasin préféré |
 | `data/CommandeTest` | commande en ligne, vente en magasin, **zéro survente**, tout ou rien, annulation qui remet en stock, étapes de statut |
 | `data/PanierTest` | **rupture refusée dans le panier**, limite du stock, bouton + limité, tailles épuisées |
 | `data/CompteTest` | les 5 comptes, connexion root/root, **code vendeur** (bon, faux, client refusé), chaque vendeur rattaché à son magasin, chaque client a un magasin préféré et un téléphone, bcrypt, inscription **sans connexion automatique**, codes de mot de passe oublié valable / expiré |
-| `data/TableauDeBordTest` | cohérence des chiffres : CA **hors taxes**, panier moyen, somme des univers = CA, somme des magasins = CA, courbe, taux de rupture, ventes aujourd'hui et cette semaine |
+| `data/TableauDeBordTest` | cohérence des chiffres : CA **hors taxes**, panier moyen, somme des univers = CA, somme des magasins = CA, courbe, taux de rupture sur les produits en vente, nouveaux clients par magasin, Lyon sans vente en caisse le dimanche, ventes aujourd'hui et cette semaine |
 
 Les tests qui parlent à la base sont **ignorés** (et non en échec) si la base n'est pas lancée, et ceux qui
 modifient des données le font dans une transaction **annulée à la fin** : la base de démo n'est jamais abîmée.
@@ -497,7 +499,7 @@ modifient des données le font dans une transaction **annulée à la fin** : la 
 | Nike Pegasus 42, 42, Noir | prix 139,99 € TTC, soit 116,66 € HT + 23,33 € de TVA ; « Sporteo Paris Centre : 8 en stock · Sporteo Lyon Part-Dieu : 4 en stock » |
 | Asics Gel-Nimbus 28, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
 | Pegasus 42 en 42 Noir, ajouter 9 fois | le 9e ajout est refusé : 8 au maximum (stock de Paris) |
-| Créer un compte | fenêtre de confirmation, puis retour à la connexion avec « Ton compte est créé (n° client …) », **sans être connecté** |
+| Créer un compte | fenêtre de confirmation, puis retour à la connexion avec « Ton compte est créé, n° client … », **sans être connecté** |
 | Vendeur de Paris sur « Se connecter » | refusé : passer par « Se connecter en tant que vendeur » |
 | Vendeur de Paris, un code faux puis son code | refusé, puis accès à l'espace vendeur de **Paris uniquement** |
 | Vendeur de Paris : Stock | une centaine de lignes en tension, plus urgentes d'abord, quantité à commander |

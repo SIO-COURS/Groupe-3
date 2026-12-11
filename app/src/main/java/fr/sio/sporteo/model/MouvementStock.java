@@ -17,4 +17,16 @@ public class MouvementStock {
         this.commentaire = commentaire;
         this.employe = employe;
     }
+
+    /** Le type tel qu'on l'affiche : « Réassort », « Inventaire », « Correction », « Vente », « Annulation ». */
+    public String libelle() {
+        switch (type) {
+            case "REASSORT":
+                return "Réassort";
+            case "AJUSTEMENT":
+                return "Correction";   // à l'écran, le vendeur choisit « Correction : casse, vol, erreur »
+            default:
+                return type.charAt(0) + type.substring(1).toLowerCase();
+        }
+    }
 }

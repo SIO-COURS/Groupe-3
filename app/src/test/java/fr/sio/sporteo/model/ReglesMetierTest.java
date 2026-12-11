@@ -119,6 +119,15 @@ public class ReglesMetierTest {
     }
 
     @Test
+    public void lesMouvementsDeStockOntUnLibelleFrancais() {
+        // Le type vient de la base en majuscules sans accent : l'écran affiche le mot du vendeur.
+        assertEquals("Réassort", new MouvementStock(null, "REASSORT", 2, null, null).libelle());
+        assertEquals("Correction", new MouvementStock(null, "AJUSTEMENT", -1, null, null).libelle());
+        assertEquals("Inventaire", new MouvementStock(null, "INVENTAIRE", 3, null, null).libelle());
+        assertEquals("Vente", new MouvementStock(null, "VENTE", -1, null, null).libelle());
+    }
+
+    @Test
     public void laCourbeSArreteAujourdHui() {
         // Le 18 novembre à 15h : pas de point pour le futur (sinon la courbe tomberait à 0).
         assertEquals("janvier à novembre", 11, Periode.ANNEE.tranches(le18Novembre()).size());

@@ -179,8 +179,8 @@ public class EspaceVendeurActivity extends EcranSporteo {
             }
             View carte = findViewById(R.id.carte_alerte);
             carte.setVisibility(tension.isEmpty() ? View.GONE : View.VISIBLE);
-            ((TextView) findViewById(R.id.texte_alerte)).setText(tension.size() + " produit"
-                    + (tension.size() > 1 ? "s" : "") + " en tension");
+            ((TextView) findViewById(R.id.texte_alerte)).setText(tension.size() + " article"
+                    + (tension.size() > 1 ? "s" : "") + " en tension");   // un article = une taille et une couleur
             ((TextView) findViewById(R.id.texte_alerte_detail)).setText((ruptures == 0 ? "Aucune rupture"
                     : "Dont " + ruptures + " en rupture") + ". Touche ici pour prévoir le réassort.");
         });

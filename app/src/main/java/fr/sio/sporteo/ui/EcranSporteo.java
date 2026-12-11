@@ -3,9 +3,12 @@ package fr.sio.sporteo.ui;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -60,7 +63,9 @@ public abstract class EcranSporteo extends AppCompatActivity {
      * Affiche la mise en page, règle la barre de titre et le bouton retour.
      * La place des barres du système (heure, batterie, navigation) est laissée :
      *  - en haut : par la vue « entete » (navy, icônes blanches) ou « haut » si elle existe, sinon par l'écran ;
-     *  - en bas : par la vue « pied » si elle existe, sinon par l'écran.
+     *  - en bas : par la vue « pied » si elle existe, sinon par l'écran ;
+     *  - une bande opaque couvre la barre d'état : la vue « voile_statut » de la mise en page (fiche produit),
+     *    ou une bande navy ajoutée ici quand l'écran a un en-tête navy.
      */
     protected void installerEcran(int layout, String titre) {
         setContentView(layout);
@@ -68,11 +73,26 @@ public abstract class EcranSporteo extends AppCompatActivity {
         View entete = findViewById(R.id.entete);
         View enHaut = entete != null ? entete : findViewById(R.id.haut);
         View pied = findViewById(R.id.pied);
+        View voile = findViewById(R.id.voile_statut);
+        if (voile == null && entete != null) {
+            // En-tête navy qui défile : bande navy fixe sous l'heure, les icônes blanches restent lisibles
+            // et le texte de l'en-tête ne passe pas dessous.
+            voile = new View(this);
+            voile.setBackgroundResource(R.drawable.fond_voile_entete);
+            ((ViewGroup) findViewById(android.R.id.content)).addView(voile,
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP));
+        }
+        View bandeau = voile;
         int margeHaut = enHaut == null ? 0 : enHaut.getPaddingTop();
         int margeBas = pied == null ? 0 : pied.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(racine, (v, insets) -> {
             Insets barres = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(barres.left, enHaut == null ? barres.top : 0, barres.right, pied == null ? barres.bottom : 0);
+            if (bandeau != null && bandeau.getLayoutParams().height != barres.top) {
+                // Bande opaque sous la barre d'état : rien ne défile sous l'heure.
+                bandeau.getLayoutParams().height = barres.top;
+                bandeau.requestLayout();
+            }
             if (enHaut != null) {
                 enHaut.setPadding(enHaut.getPaddingLeft(), margeHaut + barres.top, enHaut.getPaddingRight(),
                         enHaut.getPaddingBottom());

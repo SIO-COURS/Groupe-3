@@ -78,12 +78,33 @@ public class TableauDeBordTest extends BaseDeTest {
     }
 
     @Test
+    public void lyonNeVendRienEnMagasinLeDimanche() throws Exception {
+        // Le magasin de Lyon est fermé le dimanche : aucune vente en caisse ce jour-là dans l'historique,
+        // quel que soit le jour où la base a été importée.
+        assertEquals(0, compter("SELECT COUNT(*) FROM COMMANDE WHERE ID_MAGASIN = ? AND ID_VENDEUR IS NOT NULL"
+                + " AND DAYOFWEEK(DATE_COMMANDE) = 1 AND DATE_COMMANDE < CURDATE()", LYON));
+    }
+
+    @Test
+    public void lesNouveauxClientsSontComptesParMagasin() throws Exception {
+        // Chaque client a un magasin préféré : Paris + Lyon redonne le total de l'enseigne.
+        Periode.Intervalle annee = Periode.ANNEE.intervalle(maintenant());
+        int total = TableauDeBordDao.indicateurs(annee, null).nouveauxClients;
+        int paris = TableauDeBordDao.indicateurs(annee, PARIS).nouveauxClients;
+        int lyon = TableauDeBordDao.indicateurs(annee, LYON).nouveauxClients;
+        assertEquals(total, paris + lyon);
+    }
+
+    @Test
     public void leTauxDeRuptureCorrespondAuStock() throws Exception {
-        // Taux de rupture = lignes de stock à 0 / toutes les lignes, recalculé ici directement en SQL.
+        // Taux de rupture = lignes de stock à 0 / toutes les lignes, des seuls produits en vente
+        // (un produit retiré ne compte pas), recalculé ici directement en SQL.
         Periode.Intervalle mois = Periode.MOIS.intervalle(maintenant());
-        double paris = 100.0 * compter("SELECT COUNT(*) FROM STOCK WHERE ID_MAGASIN = ? AND QUANTITE = 0", PARIS)
-                / compter("SELECT COUNT(*) FROM STOCK WHERE ID_MAGASIN = ?", PARIS);
-        double tous = 100.0 * compter("SELECT COUNT(*) FROM STOCK WHERE QUANTITE = 0") / compter("SELECT COUNT(*) FROM STOCK");
+        String enVente = "SELECT COUNT(*) FROM STOCK s JOIN VARIANT v ON v.ID_VARIANT = s.ID_VARIANT"
+                + " JOIN PRODUIT p ON p.ID_PRODUIT = v.ID_PRODUIT WHERE p.ACTIF_PRODUIT = 1";
+        double paris = 100.0 * compter(enVente + " AND s.ID_MAGASIN = ? AND s.QUANTITE = 0", PARIS)
+                / compter(enVente + " AND s.ID_MAGASIN = ?", PARIS);
+        double tous = 100.0 * compter(enVente + " AND s.QUANTITE = 0") / compter(enVente);
         assertEquals(paris, TableauDeBordDao.indicateurs(mois, PARIS).tauxRupture, CENTIME);
         assertEquals(tous, TableauDeBordDao.indicateurs(mois, null).tauxRupture, CENTIME);
     }

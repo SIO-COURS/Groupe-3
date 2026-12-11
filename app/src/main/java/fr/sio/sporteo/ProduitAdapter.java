@@ -79,7 +79,7 @@ public class ProduitAdapter extends RecyclerView.Adapter<ProduitAdapter.Carte> {
 
         boolean note = produit.getNbAvis() > 0;
         carte.zoneNote.setVisibility(note ? View.VISIBLE : View.INVISIBLE);
-        carte.note.setText(String.format(Locale.FRANCE, "%.1f (%d)", produit.getNote(), produit.getNbAvis()));
+        carte.note.setText(String.format(Locale.FRANCE, "%.1f · %d avis", produit.getNote(), produit.getNbAvis()));
 
         boolean bientot = !rupture && produit.getStockTotal() <= BIENTOT_EPUISE;
         carte.badge.setVisibility(rupture || bientot ? View.VISIBLE : View.GONE);

@@ -23,6 +23,7 @@ import fr.sio.sporteo.metier.Proximite;
 import fr.sio.sporteo.metier.Validation;
 import fr.sio.sporteo.model.Magasin;
 import fr.sio.sporteo.ui.EcranSporteo;
+import fr.sio.sporteo.ui.SaisieDate;
 
 /**
  * Création d'un compte client (EF-C-01, EF-T-03), en 3 temps pour plus de sécurité :
@@ -67,6 +68,7 @@ public class InscriptionActivity extends EcranSporteo {
         codePostal = findViewById(R.id.champ_code_postal);
         ville = findViewById(R.id.champ_ville);
         naissance = findViewById(R.id.champ_naissance);
+        SaisieDate.installer(naissance);   // les « / » s'ajoutent tout seuls
         choixMagasin = findViewById(R.id.choix_magasin);
         magasinProche = findViewById(R.id.texte_magasin_proche);
         rgpd = findViewById(R.id.case_rgpd);
@@ -110,8 +112,8 @@ public class InscriptionActivity extends EcranSporteo {
             return;
         }
         magasinProche.setVisibility(View.VISIBLE);
-        magasinProche.setText("Le plus proche de chez toi : " + proche.nom + " ("
-                + Proximite.texteDistance(Proximite.distanceKm(texte(codePostal), proche)) + ")");
+        magasinProche.setText("Le plus proche de chez toi : " + proche.nom + " · "
+                + Proximite.texteDistance(Proximite.distanceKm(texte(codePostal), proche)));
         if (magasinAutomatique) {
             choixMagasin.setSelection(magasins.indexOf(proche));
         }
@@ -160,8 +162,8 @@ public class InscriptionActivity extends EcranSporteo {
                 Validation.dateNaissance(texte(naissance)), magasin.id, true), id -> {
             Intent intent = new Intent(this, Connexion.class)
                     .putExtra(Connexion.EXTRA_EMAIL, CompteDao.normaliserEmail(adresseEmail))
-                    .putExtra(Connexion.EXTRA_MESSAGE, "Ton compte est créé (n° client " + Format.numeroClient(id)
-                            + "). Connecte-toi avec ton email et ton mot de passe.")
+                    .putExtra(Connexion.EXTRA_MESSAGE, "Ton compte est créé, n° client " + Format.numeroClient(id)
+                            + ". Connecte-toi avec ton email et ton mot de passe.")
                     .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
