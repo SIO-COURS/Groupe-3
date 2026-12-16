@@ -50,9 +50,10 @@ charges, charte graphique, logo, maquettes des indicateurs.
 
 ## 2. Ce que fait l'application
 
-<p align="center"><img src="docs/images/captures_client.jpg" alt="Écrans client : accueil, catégories, sous-catégories, filtres, fiche produit, inscription, retour à la connexion, mon magasin" width="760"><br>
-<i>Espace client : accueil, catégories en photos, sous-catégories, filtres, fiche produit (prix TTC, HT et TVA),
-création de compte confirmée puis retour à la connexion, choix du magasin.</i></p>
+<p align="center"><img src="docs/images/captures_client.jpg" alt="Écrans client : accueil, catégories, feuille de filtres, résultat filtré, fiche produit, inscription, retour à la connexion, mon magasin" width="760"><br>
+<i>Espace client : accueil, catégories en photos, feuille « Filtrer », casques filtrés par taille et couleurs, fiche
+produit (prix TTC, HT et TVA), création de compte confirmée puis retour à la connexion, choix du magasin.<br>
+Les données personnelles sont masquées sur toutes les captures.</i></p>
 
 ### Parcours client
 
@@ -65,9 +66,11 @@ création de compte confirmée puis retour à la connexion, choix du magasin.</i
    Wilson, Babolat, The North Face…), chacun avec **sa photo officielle** sur fond blanc.
 4. **Recherche** sur plusieurs mots à la fois (« casque vtt », « running femme ») dans le nom, la marque, le public
    et les rayons, avec la liste des rayons trouvés.
-5. **Filtres précis** (bouton à droite de la recherche, avec le nombre de filtres actifs) : **prix mini et maxi**
-   (curseur), public (homme, femme, enfant, mixte), marque, taille, couleur, note minimum, « en stock »,
-   « dispo dans mon magasin ». Seules les valeurs qui existent dans le rayon sont proposées.
+5. **Filtres sur toutes les catégories** (bouton à droite de la recherche, présent partout, accueil compris) :
+   **sport → catégorie → sous-catégorie**, **prix mini et maxi** (curseur), public, marque, taille, couleur, note
+   minimum, « en stock », « en stock dans mon magasin ». On peut cocher **plusieurs marques, tailles et couleurs**.
+   Seules les valeurs qui existent dans le rayon sont proposées, et le bouton annonce en direct le nombre de
+   produits (« Voir 24 produits »). Chaque filtre actif s'affiche en pastille au-dessus de la liste : un geste l'enlève.
    **Tri** : pertinence, prix croissant, prix décroissant, mieux notés, nouveautés.
 6. **Fiche produit** : grande photo officielle (créditée à la marque), rayon complet et référence, **prix TTC
    détaillé en HT + TVA**, choix taille puis couleur (seules les combinaisons qui existent),
@@ -106,7 +109,7 @@ le magasin consulté.
 
 <p align="center"><img src="docs/images/captures_vendeur.jpg" alt="Écrans vendeur : accueil, stock, commandes, fiche client, catalogue, pilotage" width="760"><br>
 <i>Espace vendeur : accueil avec l'alerte de stock, stock en tension, commandes rangées par jour, fiche client par
-numéro, catalogue HT / TVA, pilotage.</i></p>
+numéro (données personnelles masquées), catalogue HT / TVA, pilotage.</i></p>
 
 | Écran | Ce qu'on y fait |
 |---|---|
@@ -115,7 +118,7 @@ numéro, catalogue HT / TVA, pilotage.</i></p>
 | Ajuster le stock | **réassort** (+n), **inventaire** (quantité comptée), **correction** (±n avec commentaire), historique |
 | Nouvelle vente | client cherché par **n° client**, nom, email ou téléphone (ou client de passage), articles avec le stock du magasin, encaissement **CB ou espèces** |
 | Commandes | commandes **de son magasin**, puce « À traiter », filtre par statut, recherche par n° de commande ou de client, **ordre chronologique** (plus récentes ou plus anciennes d'abord) avec un **intertitre par jour** ; **pas de montant affiché**, seulement le nombre d'articles |
-| Clients | clients **de son magasin**, identifiés par leur **numéro client** (000004), téléphone ; fiche sans montants : coordonnées, magasin préféré, nombre de commandes ici, envies, historique |
+| Clients | clients **de son magasin**, identifiés par leur **numéro client** à 6 chiffres, téléphone ; fiche sans montants : coordonnées, magasin préféré, nombre de commandes ici, envies, historique |
 | Catalogue | *tous les employés* : consultation filtrée par sport, statut (en vente, retirés) et recherche, prix **HT + TVA = TTC** ; *responsable et direction* : créer / modifier un produit (prix de vente HT, taux de TVA, prix d'achat, marge calculée en direct, public, **adresse web de la photo**), retirer de la vente, ajouter des tailles/couleurs |
 | Mon compte | ses informations, son mot de passe |
 | Tableau de bord | *responsable (son magasin) et direction (tous ou un au choix)* |
@@ -139,11 +142,11 @@ numéro, catalogue HT / TVA, pilotage.</i></p>
 | Retour | Ce qui a été fait |
 |---|---|
 | Un vendeur n'a accès qu'à son magasin | stock, commandes, clients, fiche client et disponibilités limités au magasin du vendeur |
-| Filtrer et rechercher les articles par catégorie | puces par sport et par sous-catégorie, recherche multi-mots dans les rayons |
+| Filtrer et rechercher les articles par catégorie | feuille « Filtrer » présente partout (sport → catégorie → sous-catégorie, plusieurs marques, tailles et couleurs), puces par sport et par sous-catégorie, recherche multi-mots dans les rayons |
 | Écran « en tension » pratique pour ~100 articles | compteurs, puces par sport, tri par urgence, quantité à commander |
 | Commandes triées chronologiquement, par date | ordre au choix, intertitres « Aujourd'hui », « Hier », « Lundi 30 novembre » |
 | Le vendeur ne voit que les achats des clients de son magasin | requêtes filtrées par magasin, fiche d'un client d'un autre magasin refusée |
-| Identifier les clients par leur id | numéro client sur 6 chiffres partout (« Client n° 000004 »), recherche par numéro |
+| Identifier les clients par leur id | numéro client sur 6 chiffres partout, recherche par numéro |
 | Ne pas afficher le prix de chaque commande client | côté vendeur, nombre d'articles à la place du montant, dans la liste comme dans le détail ; seule une commande à encaisser affiche son total |
 | Numéro de téléphone des clients | champ obligatoire à l'inscription, modifiable, affiché sur la fiche |
 | Filtrer le catalogue dans l'espace vendeur | écran Catalogue ouvert à tous les employés, filtres sport / statut / recherche |
@@ -267,7 +270,7 @@ la police dans `res/font/poppins.xml` et `values/typographie.xml`.
  │ Écrans (Activity + XML)       │                │ MySQL 8.4               │
  │   ↓ appellent                 │   JDBC         │ (Docker ou WAMP)        │
  │ Accès aux données (…Dao)      │ ─────────────► │ base « sporteo »        │
- │   ↓ utilisent                 │  port 3306     │ compte « sporteo_app »  │
+ │   ↓ utilisent                 │  port 3306     │ compte à droits limités │
  │ Règles métier (metier/, model)│                └─────────────────────────┘
  └───────────────────────────────┘
 ```
@@ -288,7 +291,8 @@ app/src/main/java/fr/sio/sporteo/
 ├── metier/      Session, contrôles de saisie, formats (prix HT/TTC, dates, n° client, téléphone),
 │                règles de stock, Proximite (magasin le plus proche d'un code postal)
 ├── model/       Objets métier : Produit, Commande, StatutCommande, Role, Periode, FiltreProduit, Magasin…
-├── ui/          Écran de base, listes réutilisables, photos, illustrations, graphiques (courbe, anneau, barres)
+├── ui/          Écran de base, listes réutilisables, feuille « Filtrer », photos, illustrations,
+│                graphiques (courbe, anneau, barres)
 ├── CatalogueActivity.java, FicheProduitActivity.java   (Mission 2)
 app/src/main/res/          mises en page, couleurs, styles, logos
 app/Script bdd/            scripts SQL (voir § 6)
@@ -321,7 +325,7 @@ voir `docker/import_sporteo.sh`) :
 
 | Ordre | Fichier | Contenu |
 |---|---|---|
-| 1 | `sporteo_mlr1.sql` | structure complète (18 tables) + référentiel : rôles, les 2 magasins (adresse, téléphone, horaires, position) ; crée le compte MySQL `sporteo_app` |
+| 1 | `sporteo_mlr1.sql` | structure complète (18 tables) + référentiel : rôles, les 2 magasins (adresse, téléphone, horaires, position) ; crée le compte MySQL de l'appli, à droits limités |
 | 2 | `comptes.sql` | les **5 comptes de test** (voir ci-dessous), mots de passe hachés bcrypt |
 | 2 bis | `codes_vendeur.local.sql` | **codes vendeur des comptes de test. Fichier non versionné** (`.gitignore`) : il reste sur le PC et se transmet au groupe en main propre |
 | 3 | `catalogue.sql` | *généré* : 7 univers, 25 catégories, 68 sous-catégories, 69 marques, 354 vrais produits avec leur photo officielle, 1 015 variantes, le stock des 2 magasins, les avis |
@@ -364,29 +368,37 @@ sur ce HT arrondi : « 133,33 € HT + 26,66 € de TVA ».
 
 ### Comptes de test
 
-5 comptes : l'administrateur, un vendeur et un client par ville.
+5 comptes de démonstration : la direction, un vendeur et un client par ville.
 
-| Identifiant | Mot de passe | Rôle | Magasin |
-|---|---|---|---|
-| `root` | `root` | direction (admin, tous les droits) | tous, au choix |
-| `vendeur.paris@sporteo.test` | `Vendeur2026` | vendeur (Julien Moreau) | Paris Centre |
-| `vendeur.lyon@sporteo.test` | `Vendeur2026` | vendeur (Camille Roux) | Lyon Part-Dieu |
-| `client.paris@example.com` | `Client2026` | client n° 000004 (Léa Dubois) | magasin préféré : Paris |
-| `client.lyon@example.com` | `Client2026` | client n° 000005 (Hugo Lambert) | magasin préféré : Lyon |
+| Compte | Rôle | Magasin |
+|---|---|---|
+| Direction | administrateur, tous les droits | tous, au choix |
+| Vendeur de Paris | vendeur | Paris Centre |
+| Vendeur de Lyon | vendeur | Lyon Part-Dieu |
+| Client de Paris | client | magasin préféré : Paris |
+| Client de Lyon | client | magasin préféré : Lyon |
 
-Client : bouton **« Se connecter »**. Les autres : bouton **« Se connecter en tant que vendeur »**, avec en plus
-leur **code vendeur**. Les codes ne sont pas écrits ici : ils sont dans `app/Script bdd/codes_vendeur.local.sql`,
-fichier gardé sur le PC et ignoré par Git. Base déjà créée : on peut le relancer seul.
+**Les identifiants, mots de passe et codes vendeur ne sont pas écrits ici** (sécurité et RGPD) : ils se demandent au
+groupe et se transmettent en main propre. Sur le PC, ils restent dans des fichiers ignorés par Git :
+
+| Fichier (jamais sur Git) | Ce qu'il contient |
+|---|---|
+| `.env` | l'accès à la base de données (§ 7.1) |
+| `app/Script bdd/codes_vendeur.local.sql` | les codes vendeur, importés dans la base par Docker |
+| `admin.txt` | l'aide-mémoire des comptes de test |
+
+Client : bouton **« Se connecter »**. Vendeurs et direction : bouton **« Se connecter en tant que vendeur »**, avec en
+plus leur **code vendeur**. Base déjà créée : on peut importer les codes seuls.
 
 ```powershell
 docker exec sporteo-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < /sql-sporteo/codes_vendeur.local.sql'
 ```
 
-Pour donner un code à un employé, dans phpMyAdmin : `UPDATE EMPLOYE SET CODE_VENDEUR = 'XX1234' WHERE ID_UTILISATEUR = …;`
+Pour donner un code à un employé : remplir `EMPLOYE.CODE_VENDEUR` sur sa ligne, dans phpMyAdmin.
 
 Mot de passe oublié : le code à 6 chiffres s'affiche à l'écran (envoi d'email simulé).
 
-> Ces comptes et mots de passe sont des comptes de développement : à changer avant toute démonstration publique.
+> Ce sont des comptes de développement, avec des personnes inventées : à changer avant toute mise en ligne.
 
 ---
 
@@ -401,16 +413,16 @@ Créer un fichier **`.env`** à la racine du projet (à côté de `docker-compos
 DB_HOTE=10.0.2.2
 DB_PORT=3306
 DB_BASE=sporteo
-DB_UTILISATEUR=sporteo_app
-DB_MOT_DE_PASSE=mot_de_passe_du_compte_sporteo_app
+DB_UTILISATEUR=a_demander_au_groupe
+DB_MOT_DE_PASSE=a_demander_au_groupe
 
 # Docker uniquement
-MYSQL_ROOT_PASSWORD=un_mot_de_passe_root_local
+MYSQL_ROOT_PASSWORD=a_choisir_toi_meme
 PMA_PORT=8081
 ```
 
 Gradle lit ce fichier et place les valeurs dans `BuildConfig`. Après une modification : **Sync Gradle**, puis Run.
-Le mot de passe de `sporteo_app` est celui du script `sporteo_mlr1.sql` (demander au groupe).
+Le compte MySQL de l'appli et son mot de passe se demandent au groupe : ils ne sont pas écrits ici.
 
 ### 7.2 La base : Docker (recommandé) ou WAMP
 
@@ -429,7 +441,7 @@ docker compose ps          # attendre « healthy »
 docker compose down -v     # tout effacer pour repartir de la base de démo
 ```
 
-phpMyAdmin : http://localhost:8081 (utilisateur `root`, mot de passe `MYSQL_ROOT_PASSWORD` du `.env`).
+phpMyAdmin : http://localhost:8081 (compte administrateur de MySQL, mot de passe `MYSQL_ROOT_PASSWORD` du `.env`).
 
 **WAMP** (MySQL 8.4) : ajouter `mysql_native_password=ON` dans `my.ini` (section `[mysqld]`), redémarrer MySQL,
 importer dans phpMyAdmin `sporteo_mlr1.sql`, `comptes.sql`, `codes_vendeur.local.sql`, `catalogue.sql` puis
@@ -462,7 +474,7 @@ Tunnel (WAMP seulement, à refaire à chaque redémarrage de l'émulateur) :
 
 ## 8. Tests
 
-### 8.1 Tests automatiques (99 tests)
+### 8.1 Tests automatiques (106 tests)
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
@@ -474,15 +486,15 @@ Ils sont écrits pour être compris sans être développeur : chaque test porte 
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | `metier/ValidationTest` | emails, mots de passe, codes postaux, prix, quantités, date de naissance avec ou sans « / », jamais dans le futur |
-| `metier/FormatEtStockTest` | affichage des prix et évolutions (jamais « −0 % »), inventaire, tension / rupture, règle du panier |
+| `metier/FormatEtStockTest` | affichage des prix et évolutions (jamais « −0 % »), inventaire, tension / rupture, règle du panier, familles de tailles et réglette de prix des filtres |
 | `metier/ProximiteEtFormatTest` | magasin le plus proche selon le code postal, distance Paris–Lyon, n° client sur 6 chiffres, téléphone, date de naissance, commandes rangées par jour, prix HT et taux de TVA |
 | `model/ReglesMetierTest` | droits de chaque rôle, étapes d'une commande, périodes du tableau de bord et **comparaison à date**, libellés des mouvements de stock |
-| `data/CatalogueDemoTest` | 7 univers avec photo, sous-catégories de *Cyclisme › Casques*, tout le catalogue a des photos, recherche dans les rayons, produit retiré invisible, Nike Pegasus 42 en 42 Noir (Paris 8 / Lyon 4), Asics Gel-Nimbus 28 en 42 Bleu en rupture, filtres prix / public / marque / note / taille / couleur, tri par prix, **TTC = HT + TVA** |
+| `data/CatalogueDemoTest` | 7 univers avec photo, sous-catégories de *Cyclisme › Casques*, tout le catalogue a des photos, recherche dans les rayons, produit retiré invisible, Nike Pegasus 42 en 42 Noir (Paris 8 / Lyon 4), Asics Gel-Nimbus 28 en 42 Bleu en rupture, filtres prix / public / marque / note / taille / couleur, **filtres sur tout le catalogue et dans chaque rayon**, plusieurs marques et tailles à la fois, nombre annoncé = nombre affiché, tri par prix, **TTC = HT + TVA** |
 | `data/StockDemoTest` | un vendeur ne voit que le stock de son magasin, **une centaine de lignes en tension par magasin**, somme des mouvements = stock, réassort, inventaire, « Stock insuffisant » |
 | `data/ClientVendeurTest` | le vendeur de Paris ne voit que les clients et les achats de Paris, recherche par n° client, fiche d'un client de Lyon refusée, ordre chronologique, choix du magasin préféré |
 | `data/CommandeTest` | commande en ligne, vente en magasin, **zéro survente**, tout ou rien, annulation qui remet en stock, étapes de statut |
 | `data/PanierTest` | **rupture refusée dans le panier**, limite du stock, bouton + limité, tailles épuisées |
-| `data/CompteTest` | les 5 comptes, connexion root/root, **code vendeur** (bon, faux, client refusé), chaque vendeur rattaché à son magasin, chaque client a un magasin préféré et un téléphone, bcrypt, inscription **sans connexion automatique**, codes de mot de passe oublié valable / expiré |
+| `data/CompteTest` | les 5 comptes, connexion de la direction, **code vendeur** (bon, faux, client refusé), chaque vendeur rattaché à son magasin, chaque client a un magasin préféré et un téléphone, bcrypt, inscription **sans connexion automatique**, codes de mot de passe oublié valable / expiré |
 | `data/TableauDeBordTest` | cohérence des chiffres : CA **hors taxes**, panier moyen, somme des univers = CA, somme des magasins = CA, courbe, taux de rupture sur les produits en vente, nouveaux clients par magasin, Lyon sans vente en caisse le dimanche, ventes aujourd'hui et cette semaine |
 
 Les tests qui parlent à la base sont **ignorés** (et non en échec) si la base n'est pas lancée, et ceux qui
@@ -495,6 +507,7 @@ modifient des données le font dans une transaction **annulée à la fin** : la 
 | « Continuer sans compte » | accueil avec les 7 sports en photo, les mieux notés, les nouveautés |
 | Cyclisme › Casques | casques Giro avec leur photo officielle, puces « Casques route », « Casques VTT », « Casques urbains et enfant » ; filtres et tri par prix |
 | Recherche « casque vtt » | seulement les casques de VTT |
+| Bouton « Filtrer » : Cyclisme, Casques, taille M, couleurs Noir et Bleu | le bouton annonce « Voir 4 produits », la liste en affiche 4, avec les pastilles « Taille M », « Noir » et « Bleu » à enlever d'un geste |
 | « Veste coupe-vent de running 2024 » | introuvable (produit retiré de la vente) |
 | Nike Pegasus 42, 42, Noir | prix 139,99 € TTC, soit 116,66 € HT + 23,33 € de TVA ; « Sporteo Paris Centre : 8 en stock · Sporteo Lyon Part-Dieu : 4 en stock » |
 | Asics Gel-Nimbus 28, 42, Bleu | taille barrée, encadré « Rupture de stock », rupture dans les deux magasins, bouton bloqué |
@@ -505,10 +518,10 @@ modifient des données le font dans une transaction **annulée à la fin** : la 
 | Vendeur de Paris : Stock | une centaine de lignes en tension, plus urgentes d'abord, quantité à commander |
 | Vendeur de Paris : réassort +5 sur Gel-Nimbus 28 en 42 Bleu | la rupture disparaît, la fiche produit affiche 5 à Paris |
 | Retirer plus que le stock | « Stock insuffisant », stock inchangé |
-| Vendeur de Paris : Clients, chercher « 000004 » puis « 000005 » | Léa Dubois, puis aucun résultat : le client n° 000005 est rattaché à Lyon |
+| Vendeur de Paris : Clients, chercher le n° du client de Paris puis celui du client de Lyon | le premier s'affiche, le second est introuvable : il est rattaché à Lyon |
 | Vendeur de Paris : Commandes | rangées par jour, sans montant, puce « À traiter » |
 | Client de Paris : panier → payer | magasin de Paris proposé d'office, commande « Payée », visible par le vendeur de Paris seulement |
-| root : Tableau de bord | indicateurs HT et graphiques remplis pour chaque période, évolutions « à date » |
+| Direction : Tableau de bord | indicateurs HT et graphiques remplis pour chaque période, évolutions « à date » |
 
 Après une démo, `docker compose down -v` puis `docker compose up -d` remet la base dans son état initial.
 
@@ -521,7 +534,7 @@ Après une démo, `docker compose down -v` puis `docker compose up -d` remet la 
 - **Missions** : Mission 1 connexion et comptes, Mission 2 catalogue client, Mission 3 stock vendeur, puis panier,
   commandes, vente en magasin et tableaux de bord.
 - **Git** : `git pull` avant de commencer, commits courts et en français, `git push` en fin de séance.
-  Ne jamais committer `.env`.
+  Ne jamais committer `.env`, `codes_vendeur.local.sql` ni `admin.txt` : ils sont dans `.gitignore`.
 
 ---
 
@@ -542,12 +555,8 @@ Après une démo, `docker compose down -v` puis `docker compose up -d` remet la 
 
 ### 11.1 Où est le projet
 
-| Chez qui | Dossier |
-|---|---|
-| PC d'Amine | `C:\Users\Amine\AndroidStudioProjects\Sporteo` |
-| Les autres | le dossier où vous avez fait le `git clone` du dépôt |
-
-Dans ce dossier, les trois endroits à connaître :
+Dans le dossier où vous avez fait le `git clone` du dépôt, le plus souvent `AndroidStudioProjects\Sporteo`.
+Les trois endroits à connaître :
 
 | Quoi | Où |
 |---|---|
@@ -561,9 +570,9 @@ ligne d'explication juste au-dessus.
 ### 11.2 Avec VS Code (le plus simple pour lire)
 
 1. Ouvrir VS Code, puis **Fichier › Ouvrir le dossier…** et choisir le dossier du projet (§ 11.1).
-   Ou, dans un terminal PowerShell :
+   Ou, dans un terminal PowerShell ouvert dans ce dossier :
    ```powershell
-   code C:\Users\Amine\AndroidStudioProjects\Sporteo
+   code .
    ```
 2. À gauche, l'**Explorateur** montre les vrais dossiers : dérouler `app › src › main › java › fr › sio › sporteo`.
 3. Raccourcis utiles :
@@ -609,7 +618,7 @@ Les chemins partent de `app/src/main/java/fr/sio/sporteo/`.
 | L'organisation du code | les dossiers `auth/`, `client/`, `vendeur/`, `direction/`, `data/`, `metier/`, `model/`, `ui/` | un dossier par espace, toutes les requêtes SQL dans `data/` (§ 5) |
 | La connexion et la sécurité | `auth/Connexion.java`, `data/CompteDao.java` | `connecter`, `connecterVendeur` (code vendeur), `hacher` / `verifier` (bcrypt) |
 | L'inscription sans connexion automatique | `auth/InscriptionActivity.java` | `valider` : contrôles, confirmation, retour à la connexion |
-| Le catalogue, la recherche et les filtres | `CatalogueActivity.java`, `data/CatalogueDao.java` | `where` construit la requête selon les filtres choisis |
+| Le catalogue, la recherche et les filtres | `CatalogueActivity.java`, `ui/FeuilleFiltres.java`, `data/CatalogueDao.java` | `where` construit la requête selon les filtres choisis |
 | La disponibilité par magasin | `FicheProduitActivity.java`, `data/CatalogueDao.java` | `listerDispo` |
 | Le panier qui refuse une rupture | `data/PanierDao.java`, `metier/RegleStock.java` | `ajouter`, `refusPanier` |
 | Zéro survente (paiement, vente en caisse) | `data/CommandeDao.java`, `data/BaseDeDonnees.java` | `passerCommandeClient`, `creerVenteMagasin` dans `enTransaction` : tout ou rien |
@@ -635,7 +644,7 @@ donc **reconstruire sa base** pour avoir exactement les mêmes données que le r
 | **Docker Desktop installé et démarré** | l'icône Docker est dans la barre des tâches et Docker Desktop affiche « Engine running » (voir § 7.2 pour l'installer) |
 | **WAMP arrêté** | WAMP et Docker utilisent tous les deux le port 3306 : jamais les deux en même temps |
 | **Le fichier `.env`** à la racine du projet | voir § 7.1 (il n'est jamais sur Git, le demander au groupe) |
-| **Le fichier `app/Script bdd/codes_vendeur.local.sql`** | il contient les codes vendeur : il n'est **pas sur Git** (RGPD), on se le passe en main propre (clé USB, message privé). Sans lui, root et les vendeurs ne peuvent pas entrer dans l'espace vendeur |
+| **Le fichier `app/Script bdd/codes_vendeur.local.sql`** | il contient les codes vendeur : il n'est **pas sur Git** (RGPD), on se le passe en main propre (clé USB, message privé). Sans lui, la direction et les vendeurs ne peuvent pas entrer dans l'espace vendeur |
 | **Une connexion Internet** sur le PC et l'émulateur | les photos des produits sont chargées depuis les sites des marques |
 | **Android Studio** avec l'émulateur | voir § 7.4 |
 
@@ -662,7 +671,7 @@ Dans un terminal PowerShell ouvert dans le dossier du projet :
    docker compose ps
    ```
 6. Dans Android Studio : **Sync Gradle**, puis **Run**.
-7. Se connecter avec un des comptes de test (§ 6) pour vérifier.
+7. Se connecter avec un des comptes de test (§ 6, identifiants à demander au groupe) pour vérifier.
 
 > Attention : `docker compose down -v` **efface tout ce qui a été fait dans sa base** (comptes créés à la main,
 > commandes de test…). C'est voulu : tout le monde repart de la même base de démo.
@@ -674,7 +683,7 @@ Dans un terminal PowerShell ouvert dans le dossier du projet :
 | `failed to connect to the docker API` | Docker Desktop n'est pas lancé | ouvrir Docker Desktop, attendre « Engine running », recommencer l'étape 3 |
 | `port is already allocated` ou `3306` déjà utilisé | WAMP (ou un autre MySQL) tourne encore | arrêter WAMP, puis `docker compose up -d` |
 | L'appli dit que la base est injoignable | import pas terminé, ou mauvais `DB_HOTE` | attendre « healthy » (étape 5) ; avec Docker, `DB_HOTE=10.0.2.2` dans `.env` (§ 7.3) |
-| Un vendeur ou root est refusé alors que le mot de passe est bon | pas de codes vendeur en base | mettre `codes_vendeur.local.sql` dans `app/Script bdd/` et refaire les étapes 3 à 5 |
+| Un vendeur ou la direction est refusé alors que le mot de passe est bon | pas de codes vendeur en base | mettre `codes_vendeur.local.sql` dans `app/Script bdd/` et refaire les étapes 3 à 5 |
 | Les produits s'affichent avec une icône au lieu de la photo | pas d'Internet sur l'émulateur | vérifier la connexion du PC, redémarrer l'émulateur |
 | Les anciens produits sont toujours là | la base n'a pas été reconstruite | refaire les étapes 3 à 5 (le `-v` est obligatoire) |
 
