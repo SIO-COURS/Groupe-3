@@ -70,8 +70,7 @@
             <FrameLayout
                 android:id="@+id/zone_filtres"
                 android:layout_width="58dp"
-                android:layout_height="56dp"
-                android:visibility="gone">
+                android:layout_height="56dp">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/bouton_filtres"
@@ -200,6 +199,25 @@
                 app:selectionRequired="true"
                 app:singleLine="true"
                 app:singleSelection="true" />
+        </HorizontalScrollView>
+
+        <!-- Les filtres actifs : on en retire un d'un geste, sans rouvrir la feuille -->
+        <HorizontalScrollView
+            android:id="@+id/zone_actifs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/pastilles_actifs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:singleLine="true" />
         </HorizontalScrollView>
     </LinearLayout>
 

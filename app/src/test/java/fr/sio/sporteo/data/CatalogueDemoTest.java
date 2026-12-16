@@ -129,12 +129,13 @@ public class CatalogueDemoTest extends BaseDeTest {
         FiltreProduit filtre = new FiltreProduit();
         filtre.idSousCategorie = rayonDe(NIMBUS);
         filtre.texte = "Gel-Nimbus 28";
-        filtre.taille = "42";
-        filtre.couleur = "Bleu";
+        filtre.tailles.add("42");
+        filtre.couleurs.add("Bleu");
         assertEquals("le 42 Bleu existe", 1, CatalogueDao.listerProduits(filtre).size());
         filtre.disponibleSeulement = true;
         assertTrue("mais il n'est disponible nulle part", CatalogueDao.listerProduits(filtre).isEmpty());
-        filtre.taille = "41";
+        filtre.tailles.clear();
+        filtre.tailles.add("41");
         assertEquals("le 41 Bleu, lui, est disponible", 1, CatalogueDao.listerProduits(filtre).size());
         filtre.idMagasinDispo = LYON;
         assertTrue("mais pas dans le magasin de Lyon", CatalogueDao.listerProduits(filtre).isEmpty());
@@ -147,7 +148,7 @@ public class CatalogueDemoTest extends BaseDeTest {
         FiltreProduit filtre = new FiltreProduit();
         filtre.prixMin = 20.0;
         filtre.prixMax = 50.0;
-        filtre.publicCible = "Femme";
+        filtre.publics.add("Femme");
         filtre.noteMin = 3;
         List<Produit> produits = CatalogueDao.listerProduits(filtre);
         assertFalse(produits.isEmpty());
@@ -158,7 +159,7 @@ public class CatalogueDemoTest extends BaseDeTest {
         }
         FiltreProduit nike = new FiltreProduit();
         nike.texte = "running route";
-        nike.idMarque = compter("SELECT ID_MARQUE FROM MARQUE WHERE NOM_MARQUE = 'Nike'");
+        nike.marques.add(marque("Nike"));
         assertTrue(noms(CatalogueDao.listerProduits(nike)).contains("Chaussures de running route homme Nike Pegasus 42"));
         for (Produit p : CatalogueDao.listerProduits(nike)) {
             assertEquals("Nike", p.getMarque());
@@ -201,5 +202,118 @@ public class CatalogueDemoTest extends BaseDeTest {
         assertEquals(23.33, pegasus.getMontantTva(), 0.001);
         assertEquals("aucun prix TTC faux dans toute la base", 0, compter("SELECT COUNT(*) FROM PRODUIT"
                 + " WHERE PRIX_VENTE_TTC <> ROUND(PRIX_VENTE_HT * (1 + TAUX_TVA / 100), 2)"));
+    }
+
+    // ---------------------------------------------------------------- filtres sur toutes les catégories (EF-C-04)
+
+    @Test
+    public void onPeutChoisirPlusieursMarquesTaillesEtCouleurs() throws Exception {
+        FiltreProduit filtre = new FiltreProduit();
+        filtre.marques.add(marque("Nike"));
+        int nike = CatalogueDao.compterProduits(filtre);
+        filtre.marques.clear();
+        filtre.marques.add(marque("Asics"));
+        int asics = CatalogueDao.compterProduits(filtre);
+        filtre.marques.add(marque("Nike"));
+        assertTrue(nike > 0 && asics > 0);
+        assertEquals("Nike OU Asics = la somme des deux", nike + asics, CatalogueDao.compterProduits(filtre));
+        filtre.tailles.add("41");
+        filtre.tailles.add("42");
+        filtre.couleurs.add("Noir");
+        filtre.couleurs.add("Bleu");
+        List<Produit> produits = CatalogueDao.listerProduits(filtre);
+        assertFalse(produits.isEmpty());
+        for (Produit p : produits) {
+            assertTrue(p.getNom(), p.getMarque().equals("Nike") || p.getMarque().equals("Asics"));
+            assertTrue(p.getNom() + " : pas de 41/42 en noir/bleu", compter("SELECT COUNT(*) FROM VARIANT"
+                    + " WHERE ID_PRODUIT = ? AND TAILLE IN ('41', '42') AND COULEUR IN ('Noir', 'Bleu')", p.getId()) > 0);
+        }
+    }
+
+    @Test
+    public void lesFiltresMarchentSurToutLeCatalogueEtDansChaqueRayon() throws Exception {
+        int total = compter("SELECT COUNT(*) FROM PRODUIT WHERE ACTIF_PRODUIT = 1");
+        assertEquals("sans filtre : tout le catalogue", total, CatalogueDao.compterProduits(new FiltreProduit()));
+        int parSport = 0;
+        int parCategorie = 0;
+        int parSousCategorie = 0;
+        for (Rubrique univers : CatalogueDao.listerUnivers()) {
+            FiltreProduit f = new FiltreProduit();
+            f.idUnivers = univers.getId();
+            assertEquals(univers.getNom(), univers.getNbProduits(), CatalogueDao.compterProduits(f));
+            parSport += univers.getNbProduits();
+            for (Rubrique categorie : CatalogueDao.listerCategories(univers.getId())) {
+                f.idCategorie = categorie.getId();
+                f.idSousCategorie = null;
+                assertEquals(categorie.getNom(), categorie.getNbProduits(), CatalogueDao.compterProduits(f));
+                parCategorie += categorie.getNbProduits();
+                for (Rubrique sous : CatalogueDao.listerSousCategories(categorie.getId())) {
+                    f.idSousCategorie = sous.getId();
+                    assertEquals(sous.getNom(), sous.getNbProduits(), CatalogueDao.compterProduits(f));
+                    parSousCategorie += sous.getNbProduits();
+                }
+            }
+        }
+        assertEquals("la somme des sports", total, parSport);
+        assertEquals("la somme des catégories", total, parCategorie);
+        assertEquals("la somme des sous-catégories", total, parSousCategorie);
+    }
+
+    @Test
+    public void chaqueValeurProposeeParLesFiltresDonneAuMoinsUnProduit() throws Exception {
+        Facettes f = CatalogueDao.facettes(new FiltreProduit());
+        for (Rubrique m : f.marques) {
+            FiltreProduit filtre = new FiltreProduit();
+            filtre.marques.add(m);
+            assertEquals(m.getNom(), m.getNbProduits(), CatalogueDao.compterProduits(filtre));
+        }
+        for (String taille : f.tailles) {
+            FiltreProduit filtre = new FiltreProduit();
+            filtre.tailles.add(taille);
+            assertTrue("taille " + taille, CatalogueDao.compterProduits(filtre) > 0);
+        }
+        for (String couleur : f.couleurs) {
+            FiltreProduit filtre = new FiltreProduit();
+            filtre.couleurs.add(couleur);
+            assertTrue("couleur " + couleur, CatalogueDao.compterProduits(filtre) > 0);
+        }
+    }
+
+    @Test
+    public void leNombreAnnonceEstCeluiDeLaListe() throws Exception {
+        FiltreProduit filtre = new FiltreProduit();
+        filtre.idUnivers = trouver(CatalogueDao.listerUnivers(), "Running").getId();
+        filtre.publics.add("Homme");
+        filtre.publics.add("Femme");
+        filtre.prixMax = 120.0;
+        filtre.noteMin = 4;
+        filtre.idMagasinDispo = PARIS;
+        int n = CatalogueDao.compterProduits(filtre);
+        assertTrue(n > 0);
+        assertEquals(n, CatalogueDao.listerProduits(filtre).size());
+    }
+
+    @Test
+    public void changerDeRayonDecocheCeQuiNYExistePas() throws Exception {
+        Rubrique cyclisme = trouver(CatalogueDao.listerUnivers(), "Cyclisme");
+        FiltreProduit choix = new FiltreProduit();
+        choix.idUnivers = cyclisme.getId();
+        choix.idCategorie = trouver(CatalogueDao.listerCategories(cyclisme.getId()), "Casques").getId();
+        choix.marques.add(marque("Giro"));
+        choix.marques.add(marque("Nike"));
+        choix.tailles.add("M");
+        choix.tailles.add("42");
+        Facettes f = CatalogueDao.feuilleFiltres(choix);
+        assertEquals("Nike ne fait pas de casque", 1, choix.marques.size());
+        assertEquals("Giro", choix.marques.get(0).getNom());
+        assertEquals("[M]", choix.tailles.toString());
+        assertEquals(7, f.univers.size());
+        assertEquals(3, f.sousCategories.size());
+        assertEquals("le bouton annonce la bonne liste", CatalogueDao.listerProduits(choix).size(), f.total);
+    }
+
+    /** La marque qui porte ce nom, comme la feuille « Filtrer » la propose. */
+    private static Rubrique marque(String nom) throws Exception {
+        return trouver(CatalogueDao.facettes(new FiltreProduit()).marques, nom);
     }
 }

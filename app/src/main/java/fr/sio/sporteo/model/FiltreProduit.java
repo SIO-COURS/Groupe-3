@@ -1,8 +1,12 @@
 package fr.sio.sporteo.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Critères de la liste de produits (EF-C-03, EF-C-04). Un champ à null (ou false) = critère ignoré.
- * Pour ajouter un filtre : ajouter un champ ici, puis une ligne dans CatalogueDao.listerProduits.
+ * Critères de la liste de produits (EF-C-03, EF-C-04). Un champ à null, à false ou une liste vide = critère ignoré.
+ * Dans une liste, une seule valeur suffit : « Nike ou Asics », « 41 ou 42 ».
+ * Pour ajouter un filtre : ajouter un champ ici, puis une ligne dans CatalogueDao.where.
  */
 public class FiltreProduit {
 
@@ -24,29 +28,16 @@ public class FiltreProduit {
     public Integer idSousCategorie;
 
     public String texte;                 // cherché dans le nom, la marque et les rayons
-    public Integer idMarque;
+    public final List<Rubrique> marques = new ArrayList<>();
     public Double prixMin;               // prix TTC
     public Double prixMax;
-    public String taille;                // ex. « 42 » : au moins une variante dans cette taille
-    public String couleur;               // ex. « Noir »
-    public String publicCible;           // Homme, Femme, Enfant (Mixte est toujours inclus)
+    public final List<String> tailles = new ArrayList<>();    // ex. « 41 », « 42 »
+    public final List<String> couleurs = new ArrayList<>();   // ex. « Noir »
+    public final List<String> publics = new ArrayList<>();    // Homme, Femme, Enfant, Mixte
     public Integer noteMin;              // 4 = « 4 étoiles et plus »
     public boolean disponibleSeulement;  // la variante voulue est en stock dans au moins un magasin
     public Integer idMagasinDispo;       // … ou dans CE magasin (le magasin préféré du client)
     public Tri tri = Tri.PERTINENCE;
-
-    /** Nombre de filtres choisis dans la feuille « Filtrer » (pour la pastille du bouton ; le tri n'en est pas un). */
-    public int nombreActifs() {
-        int n = 0;
-        n += idMarque != null ? 1 : 0;
-        n += prixMin != null || prixMax != null ? 1 : 0;
-        n += taille != null ? 1 : 0;
-        n += couleur != null ? 1 : 0;
-        n += publicCible != null ? 1 : 0;
-        n += noteMin != null ? 1 : 0;
-        n += disponibleSeulement || idMagasinDispo != null ? 1 : 0;
-        return n;
-    }
 
     /** Une copie indépendante du filtre : on peut la modifier sans toucher à l'original. */
     public FiltreProduit copie() {
@@ -55,12 +46,12 @@ public class FiltreProduit {
         f.idCategorie = idCategorie;
         f.idSousCategorie = idSousCategorie;
         f.texte = texte;
-        f.idMarque = idMarque;
+        f.marques.addAll(marques);
         f.prixMin = prixMin;
         f.prixMax = prixMax;
-        f.taille = taille;
-        f.couleur = couleur;
-        f.publicCible = publicCible;
+        f.tailles.addAll(tailles);
+        f.couleurs.addAll(couleurs);
+        f.publics.addAll(publics);
         f.noteMin = noteMin;
         f.disponibleSeulement = disponibleSeulement;
         f.idMagasinDispo = idMagasinDispo;

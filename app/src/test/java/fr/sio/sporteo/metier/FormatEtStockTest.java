@@ -75,4 +75,28 @@ public class FormatEtStockTest {
         assertEquals(10.0, RegleStock.tauxRupture(1, 10), 0.001);
         assertEquals(0.0, RegleStock.tauxRupture(0, 0), 0.001);   // pas de stock : pas de division par zéro
     }
+
+    @Test
+    public void lesTaillesSontRangeesParFamilleDansLesFiltres() {
+        assertEquals("De XS à XXL", Format.familleDeTaille("XXL"));
+        assertEquals("Pointures", Format.familleDeTaille("42"));
+        assertEquals("Pointures", Format.familleDeTaille("39-42"));
+        assertEquals("Pointures", Format.familleDeTaille("40/41"));
+        assertEquals("Enfant", Format.familleDeTaille("8 ans"));
+        assertEquals("Matériel", Format.familleDeTaille("T5"));
+        assertEquals("Matériel", Format.familleDeTaille("20 pouces"));
+        assertNull("« Unique » n'est pas un choix", Format.familleDeTaille("Unique"));
+    }
+
+    @Test
+    public void laRegletteDePrixVaDuMoinsCherAuPlusCherSansReculer() {
+        for (double[] rayon : new double[][]{{2.5, 2599.99}, {74.99, 349.99}, {10, 12}, {15, 15}, {0, 0}}) {
+            assertEquals(Math.floor(rayon[0]), Format.prixReglette(0, rayon[0], rayon[1]), 0);
+            assertEquals(Math.ceil(rayon[1]), Format.prixReglette(100, rayon[0], rayon[1]), 0);
+            for (int g = 1; g <= 100; g++) {
+                assertTrue(Format.prixReglette(g, rayon[0], rayon[1]) >= Format.prixReglette(g - 1, rayon[0], rayon[1]));
+            }
+        }
+        assertTrue("la moitié de la réglette reste sous 500 €", Format.prixReglette(50, 2.5, 2599.99) < 500);
+    }
 }

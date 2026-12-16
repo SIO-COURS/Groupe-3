@@ -6,12 +6,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -28,15 +25,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.groupe3sporteo.R;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.slider.RangeSlider;
-import com.google.android.material.slider.TickVisibilityMode;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -54,13 +46,13 @@ import fr.sio.sporteo.data.CatalogueDao;
 import fr.sio.sporteo.data.PanierDao;
 import fr.sio.sporteo.data.Requete;
 import fr.sio.sporteo.metier.Session;
-import fr.sio.sporteo.model.Facettes;
 import fr.sio.sporteo.model.FiltreProduit;
 import fr.sio.sporteo.model.Magasin;
 import fr.sio.sporteo.model.Produit;
 import fr.sio.sporteo.model.Rubrique;
 import fr.sio.sporteo.ui.EcranSporteo;
 import fr.sio.sporteo.ui.Etat;
+import fr.sio.sporteo.ui.FeuilleFiltres;
 import fr.sio.sporteo.ui.VueUniqueAdapter;
 
 /**
@@ -69,7 +61,10 @@ import fr.sio.sporteo.ui.VueUniqueAdapter;
  * Trois niveaux, comme dans un grand magasin de sport :
  *   accueil (les sports) -> un sport (ses catégories en photos) -> une catégorie (ses produits),
  * avec, au-dessus des produits, les sous-catégories en pastilles (« Casques route », « Casques VTT »…),
- * le tri et la feuille de filtres précis (prix, public, marque, taille, couleur, note, stock).
+ * le tri et les filtres actifs, qu'on retire d'un geste.
+ *
+ * Le bouton « Filtrer » est là à tous les niveaux, même sur l'accueil : la feuille (ui/FeuilleFiltres) permet de
+ * choisir le sport, la catégorie et la sous-catégorie en plus du prix, de la marque, de la taille…
  *
  * La recherche cherche dans tout le catalogue : nom, marque et rayons (« casque vtt », « nike running »).
  * Les rayons où elle a trouvé des produits s'affichent en pastilles pour affiner d'un geste.
@@ -83,13 +78,13 @@ public class CatalogueActivity extends AppCompatActivity {
     private Niveau niveau = Niveau.UNIVERS;
     private Rubrique universCourant;
     private Rubrique categorieCourante;
-    /** Pastille de sous-catégorie cochée (null = « Tout »). */
-    private Integer sousCategorie;
-    /** Ce qui a été choisi dans la feuille « Filtrer » et le tri. */
+    /** Le rayon des produits affichés. En recherche il est vide au départ, la feuille peut le préciser. */
+    private Rubrique universFiltre;
+    private Rubrique categorieFiltre;
+    /** Le rayon (identifiants), les critères de la feuille « Filtrer » et le tri. */
     private FiltreProduit choix = new FiltreProduit();
-    /** Le rayon (ou la recherche) dont les filtres sont chargés : en changer remet les filtres à zéro. */
+    /** Le rayon (ou la recherche) auquel ces filtres s'appliquent : en changer les remet à zéro. */
     private String rayonDesFiltres = "";
-    private Facettes facettes = new Facettes();
     private final List<Magasin> magasins = new ArrayList<>();
 
     /** Sert à ignorer la réponse d'une requête devenue obsolète (l'utilisateur a déjà changé d'écran). */
@@ -119,19 +114,11 @@ public class CatalogueActivity extends AppCompatActivity {
     private ChipGroup pastillesUnivers;
     private BottomNavigationView navigationBas;
 
-    // Feuille de filtres
-    private BottomSheetDialog feuilleFiltres;
-    private View zoneFiltres;
+    // Filtres
+    private FeuilleFiltres feuilleFiltres;
     private TextView nombreFiltres;
-    private RangeSlider choixPrix;
-    private TextView textePrixChoisi;
-    private ChipGroup choixPublic;
-    private Spinner choixMarque;
-    private Spinner choixTaille;
-    private Spinner choixCouleur;
-    private ChipGroup choixNote;
-    private MaterialSwitch caseDispo;
-    private MaterialSwitch caseMonMagasin;
+    private View zoneActifs;
+    private ChipGroup pastillesActifs;
 
     /** Écran principal du client : recherche, puces des sports, accueil, rayons, produits et onglets du bas. */
     @Override
@@ -284,14 +271,13 @@ public class CatalogueActivity extends AppCompatActivity {
         } else {
             chargerAccueil();
         }
-        zoneFiltres.setVisibility(produits ? View.VISIBLE : View.GONE);
         boutonTri.setVisibility(produits ? View.VISIBLE : View.GONE);
         zoneTitre.setVisibility(produits || niveau == Niveau.CATEGORIES ? View.VISIBLE : View.GONE);
         if (!produits) {
             zoneRayons.setVisibility(View.GONE);
         }
         cocherPastilleCourante();
-        majNombreFiltres();
+        afficherFiltresActifs(produits);
     }
 
     /**
@@ -413,7 +399,7 @@ public class CatalogueActivity extends AppCompatActivity {
     /** Clic sur une catégorie : on affiche ses produits, tous rayons confondus. */
     private void ouvrirCategorie(Rubrique categorie) {
         categorieCourante = categorie;
-        sousCategorie = null;
+        choix.idSousCategorie = null;
         niveau = Niveau.PRODUITS;
         afficher();
     }
@@ -447,7 +433,8 @@ public class CatalogueActivity extends AppCompatActivity {
         if (!texteRecherche().isEmpty()) {
             champRecherche.setText(""); // le TextWatcher rappelle afficher()
         } else if (niveau == Niveau.PRODUITS) {
-            niveau = Niveau.CATEGORIES;
+            // Produits filtrés depuis l'accueil, tous sports confondus : il n'y a pas de sport où remonter
+            niveau = universCourant == null ? Niveau.UNIVERS : Niveau.CATEGORIES;
             afficher();
         } else if (niveau == Niveau.CATEGORIES) {
             niveau = Niveau.UNIVERS;
@@ -506,57 +493,54 @@ public class CatalogueActivity extends AppCompatActivity {
     private void chargerProduits() {
         String texte = texteRecherche();
         boolean recherche = !texte.isEmpty();
-        if (!recherche && categorieCourante == null) {
-            niveau = Niveau.CATEGORIES;
-            afficher();
-            return;
-        }
         // Nouveau rayon ou nouvelle recherche : les filtres de l'ancien n'ont plus de sens
-        String rayon = recherche ? "recherche:" + texte.toLowerCase(Locale.FRANCE) : "categorie:" + categorieCourante.getId();
+        String rayon = recherche ? "recherche:" + texte.toLowerCase(Locale.FRANCE) : cleRayon();
         if (!rayon.equals(rayonDesFiltres)) {
             rayonDesFiltres = rayon;
-            FiltreProduit.Tri tri = choix.tri;
-            choix = new FiltreProduit();
-            choix.tri = tri;
-            sousCategorie = null;
-            chargerFacettes();
+            choix = nouveauChoix();
+            choisirRayon(recherche ? null : universCourant, recherche ? null : categorieCourante);
         }
-        titre.setText(recherche ? "« " + texte + " »" : categorieCourante.getNom());
+        titre.setText(recherche ? "« " + texte + " »" : categorieCourante != null ? categorieCourante.getNom()
+                : universCourant != null ? universCourant.getNom() : "Tous les sports");
 
         FiltreProduit filtre = choix.copie();
         filtre.texte = recherche ? texte : null;
-        filtre.idCategorie = recherche ? null : categorieCourante.getId();
-        filtre.idSousCategorie = sousCategorie;
+        // Dans une catégorie : toutes ses sous-catégories. Sinon : les rayons où il y a des produits trouvés.
         Integer idCategorie = filtre.idCategorie;
+        boolean plusieursRayons = recherche || idCategorie == null;
 
         charger(() -> new Object[]{CatalogueDao.listerProduits(filtre),
-                recherche ? CatalogueDao.listerRayonsTrouves(filtre) : CatalogueDao.listerSousCategories(idCategorie)}, r -> {
+                plusieursRayons ? CatalogueDao.listerRayonsTrouves(filtre) : CatalogueDao.listerSousCategories(idCategorie)}, r -> {
             @SuppressWarnings("unchecked") List<Produit> produits = (List<Produit>) r[0];
             @SuppressWarnings("unchecked") List<Rubrique> rayons = (List<Rubrique>) r[1];
             int n = produits.size();
             sousTitre.setText(n + (n > 1 ? " produits" : " produit"));
-            afficherRayons(rayons, recherche);
+            afficherRayons(rayons, plusieursRayons);
             adapterProduits.remplacer(produits);
             montrer(adapterProduits);
             liste.scrollToPosition(0);
             if (produits.isEmpty()) {
-                Etat.vide(this, R.drawable.ic_chercher, choix.nombreActifs() > 0
-                        ? "Aucun produit avec ces filtres." : "Aucun produit trouvé.");
+                if (pastillesActifs.getChildCount() > 0) {
+                    Etat.vide(this, R.drawable.ic_chercher, "Aucun produit avec ces filtres.",
+                            "Effacer les filtres", v -> effacerFiltres());
+                } else {
+                    Etat.vide(this, R.drawable.ic_chercher, "Aucun produit trouvé.");
+                }
             }
         });
     }
 
     /** Pastilles « Tout » + une par sous-catégorie (ou par rayon trouvé), avec leur nombre de produits. */
-    private void afficherRayons(List<Rubrique> rayons, boolean recherche) {
+    private void afficherRayons(List<Rubrique> rayons, boolean plusieursRayons) {
         pastillesRayons.removeAllViews();
-        boolean utile = rayons.size() > 1 || sousCategorie != null;
+        boolean utile = rayons.size() > 1 || choix.idSousCategorie != null;
         zoneRayons.setVisibility(utile ? View.VISIBLE : View.GONE);
         if (!utile) {
             return;
         }
-        pastillesRayons.addView(pastilleRayon(recherche ? "Tous les rayons" : "Tout", null));
+        pastillesRayons.addView(pastilleRayon(plusieursRayons ? "Tous les rayons" : "Tout", null));
         for (Rubrique r : rayons) {
-            if (r.getNbProduits() > 0 || (sousCategorie != null && sousCategorie == r.getId())) {
+            if (r.getNbProduits() > 0 || (choix.idSousCategorie != null && choix.idSousCategorie == r.getId())) {
                 pastillesRayons.addView(pastilleRayon(r.getNom() + "  " + r.getNbProduits(), r.getId()));
             }
         }
@@ -568,9 +552,9 @@ public class CatalogueActivity extends AppCompatActivity {
         pastille.setId(View.generateViewId());
         pastille.setText(texte);
         pastille.setCheckable(true);
-        pastille.setChecked(id == null ? sousCategorie == null : id.equals(sousCategorie));
+        pastille.setChecked(id == null ? choix.idSousCategorie == null : id.equals(choix.idSousCategorie));
         pastille.setOnClickListener(v -> {
-            sousCategorie = id;
+            choix.idSousCategorie = id;
             afficher();
         });
         return pastille;
@@ -624,168 +608,139 @@ public class CatalogueActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ filtres
 
-    /** Prépare la feuille « Filtrer » : prix, marque, taille, couleur, public, note, stock. */
+    /** Le bouton « Filtrer » ouvre la feuille sur ce qui est affiché : tout le catalogue, un sport, un rayon… */
     private void installerFiltres() {
-        zoneFiltres = findViewById(R.id.zone_filtres);
         nombreFiltres = findViewById(R.id.nombre_filtres);
-        feuilleFiltres = new BottomSheetDialog(this);
-        View vue = LayoutInflater.from(this).inflate(R.layout.dialogue_filtres, null);
-        feuilleFiltres.setContentView(vue);
-        feuilleFiltres.getBehavior().setSkipCollapsed(true);
-        choixPrix = vue.findViewById(R.id.choix_prix);
-        textePrixChoisi = vue.findViewById(R.id.texte_prix_choisi);
-        choixPublic = vue.findViewById(R.id.choix_public);
-        choixMarque = vue.findViewById(R.id.choix_marque);
-        choixTaille = vue.findViewById(R.id.choix_taille);
-        choixCouleur = vue.findViewById(R.id.choix_couleur);
-        choixNote = vue.findViewById(R.id.choix_note);
-        caseDispo = vue.findViewById(R.id.case_dispo);
-        caseMonMagasin = vue.findViewById(R.id.case_mon_magasin);
-        choixPrix.setTickVisibilityMode(TickVisibilityMode.TICK_VISIBILITY_HIDDEN);   // pas de petits points tous les euros
-        choixPrix.addOnChangeListener((slider, valeur, parUtilisateur) -> majTextePrix());
-        for (int note : new int[]{4, 3}) {
-            Chip puce = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
-            puce.setText(note + " ★ et plus");
-            puce.setTag(note);
-            puce.setCheckable(true);
-            choixNote.addView(puce);
-        }
+        zoneActifs = findViewById(R.id.zone_actifs);
+        pastillesActifs = findViewById(R.id.pastilles_actifs);
+        feuilleFiltres = new FeuilleFiltres(this, this::appliquerFiltres);
         findViewById(R.id.bouton_filtres).setOnClickListener(v -> {
-            remplirFeuille();
-            feuilleFiltres.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
-            feuilleFiltres.show();
-        });
-        vue.findViewById(R.id.bouton_filtrer).setOnClickListener(v -> {
-            lireFeuille();
-            feuilleFiltres.dismiss();
-            afficher();
-        });
-        vue.findViewById(R.id.bouton_effacer).setOnClickListener(v -> {
-            FiltreProduit.Tri tri = choix.tri;
-            choix = new FiltreProduit();
-            choix.tri = tri;
-            remplirFeuille();
-        });
-    }
-
-    /** Les marques, tailles, couleurs, publics et prix qui existent dans ce rayon (ou cette recherche). */
-    private void chargerFacettes() {
-        String texte = texteRecherche();
-        FiltreProduit rayon = new FiltreProduit();
-        if (texte.isEmpty()) {
-            rayon.idCategorie = categorieCourante == null ? null : categorieCourante.getId();
-        } else {
-            rayon.texte = texte;
-        }
-        String demande = rayonDesFiltres;
-        Requete.lancer(this, () -> CatalogueDao.facettes(rayon), f -> {
-            if (demande.equals(rayonDesFiltres)) {
-                facettes = f;
+            String texte = texteRecherche();
+            Magasin mien = magasin(Session.monMagasin());
+            if (!texte.isEmpty() || niveau == Niveau.PRODUITS) {
+                FiltreProduit enCours = choix.copie();
+                enCours.texte = texte.isEmpty() ? null : texte;
+                feuilleFiltres.ouvrir(enCours, universFiltre, categorieFiltre, mien);
+            } else {
+                // Accueil ou sport : on part de zéro, avec le sport déjà coché si on est dedans
+                FiltreProduit neuf = nouveauChoix();
+                Rubrique univers = niveau == Niveau.CATEGORIES ? universCourant : null;
+                neuf.idUnivers = univers == null ? null : (Integer) univers.getId();
+                feuilleFiltres.ouvrir(neuf, univers, null, mien);
             }
-        }, erreur -> { });
+        });
     }
 
-    /** Met dans la feuille les valeurs de ce rayon et ce qui est déjà choisi. */
-    private void remplirFeuille() {
-        Facettes f = facettes;
-        float min = (float) Math.floor(f.prixMin);
-        float max = (float) Math.max(Math.ceil(f.prixMax), min + 1);
-        choixPrix.setValues(min, max);   // d'abord des valeurs valables pour les deux bornes
-        choixPrix.setValueFrom(min);
-        choixPrix.setValueTo(max);
-        float de = choix.prixMin == null ? min : (float) Math.max(min, Math.min(max, Math.floor(choix.prixMin)));
-        float a = choix.prixMax == null ? max : (float) Math.max(de, Math.min(max, Math.ceil(choix.prixMax)));
-        choixPrix.setValues(de, a);
-        majTextePrix();
-
-        choixPublic.removeAllViews();
-        for (String p : f.publics) {
-            Chip puce = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
-            puce.setId(View.generateViewId());
-            puce.setText(p);
-            puce.setTag(p);
-            puce.setCheckable(true);
-            puce.setChecked(p.equals(choix.publicCible));
-            choixPublic.addView(puce);
+    /** « Voir N produits » : la liste s'affiche dans le rayon choisi, avec ces filtres. */
+    private void appliquerFiltres(FiltreProduit nouveau, Rubrique univers, Rubrique categorie) {
+        choix = nouveau;
+        universFiltre = univers;
+        categorieFiltre = categorie;
+        if (texteRecherche().isEmpty()) {
+            universCourant = univers;
+            categorieCourante = categorie;
+            niveau = Niveau.PRODUITS;
+            rayonDesFiltres = cleRayon();   // ces filtres sont bien ceux de ce rayon : on les garde
         }
-        boolean plusieursPublics = f.publics.size() > 1;
-        choixPublic.setVisibility(plusieursPublics ? View.VISIBLE : View.GONE);
-        ((View) choixPublic.getParent()).findViewById(R.id.titre_public)
-                .setVisibility(plusieursPublics ? View.VISIBLE : View.GONE);
+        afficher();
+    }
 
-        List<String> marques = new ArrayList<>();
-        int positionMarque = 0;
-        for (int i = 0; i < f.marques.size(); i++) {
-            marques.add(f.marques.get(i).getNom());
-            if (choix.idMarque != null && f.marques.get(i).getId() == choix.idMarque) {
-                positionMarque = i + 1;
+    /** Des filtres vides, en gardant le tri choisi. */
+    private FiltreProduit nouveauChoix() {
+        FiltreProduit neuf = new FiltreProduit();
+        neuf.tri = choix.tri;
+        return neuf;
+    }
+
+    /** Note le rayon des produits affichés (null = pas de limite). */
+    private void choisirRayon(Rubrique univers, Rubrique categorie) {
+        universFiltre = univers;
+        categorieFiltre = categorie;
+        choix.idUnivers = univers == null ? null : (Integer) univers.getId();
+        choix.idCategorie = categorie == null ? null : (Integer) categorie.getId();
+        choix.idSousCategorie = null;
+    }
+
+    /** Ce qui identifie le rayon ouvert, ex. « rayon:3:12 ». */
+    private String cleRayon() {
+        return "rayon:" + (universCourant == null ? "" : universCourant.getId())
+                + ":" + (categorieCourante == null ? "" : categorieCourante.getId());
+    }
+
+    /** Enlève tous les filtres mais reste dans le même rayon (ou la même recherche). */
+    private void effacerFiltres() {
+        boolean recherche = !texteRecherche().isEmpty();
+        choix = nouveauChoix();
+        choisirRayon(recherche ? null : universCourant, recherche ? null : categorieCourante);
+        afficher();
+    }
+
+    /** Une pastille « Nike ✕ » par filtre actif, et leur nombre sur le bouton « Filtrer ». */
+    private void afficherFiltresActifs(boolean produits) {
+        pastillesActifs.removeAllViews();
+        if (produits) {
+            if (!texteRecherche().isEmpty() && universFiltre != null) {
+                // En recherche le titre ne dit pas le rayon choisi dans la feuille : on le montre ici
+                ajouterActif(categorieFiltre != null ? categorieFiltre.getNom() : universFiltre.getNom(),
+                        () -> choisirRayon(null, null));
+            }
+            if (choix.prixMin != null || choix.prixMax != null) {
+                ajouterActif(choix.prixMin == null ? String.format(Locale.FRANCE, "Jusqu'à %.0f €", choix.prixMax)
+                        : choix.prixMax == null ? String.format(Locale.FRANCE, "Dès %.0f €", choix.prixMin)
+                        : String.format(Locale.FRANCE, "%.0f € à %.0f €", choix.prixMin, choix.prixMax), () -> {
+                    choix.prixMin = null;
+                    choix.prixMax = null;
+                });
+            }
+            for (String p : choix.publics) {
+                ajouterActif(p, () -> choix.publics.remove(p));
+            }
+            for (Rubrique marque : choix.marques) {
+                ajouterActif(marque.getNom(), () -> choix.marques.remove(marque));
+            }
+            for (String taille : choix.tailles) {
+                ajouterActif("Taille " + taille, () -> choix.tailles.remove(taille));
+            }
+            for (String couleur : choix.couleurs) {
+                ajouterActif(couleur, () -> choix.couleurs.remove(couleur));
+            }
+            if (choix.noteMin != null) {
+                ajouterActif(choix.noteMin + " ★ et plus", () -> choix.noteMin = null);
+            }
+            if (choix.disponibleSeulement) {
+                ajouterActif("En stock", () -> choix.disponibleSeulement = false);
+            }
+            if (choix.idMagasinDispo != null) {
+                Magasin m = magasin(choix.idMagasinDispo);
+                ajouterActif("En stock à " + (m == null ? "mon magasin" : m.nom), () -> choix.idMagasinDispo = null);
             }
         }
-        remplir(choixMarque, "Toutes les marques", marques, positionMarque);
-        remplir(choixTaille, "Toutes", f.tailles, f.tailles.indexOf(choix.taille) + 1);
-        remplir(choixCouleur, "Toutes", f.couleurs, f.couleurs.indexOf(choix.couleur) + 1);
-
-        for (int i = 0; i < choixNote.getChildCount(); i++) {
-            Chip puce = (Chip) choixNote.getChildAt(i);
-            puce.setChecked(puce.getTag().equals(choix.noteMin));
-        }
-        caseDispo.setChecked(choix.disponibleSeulement);
-        Magasin mien = magasin(Session.monMagasin());
-        caseMonMagasin.setVisibility(mien == null ? View.GONE : View.VISIBLE);
-        if (mien != null) {
-            caseMonMagasin.setText("En stock à " + mien.nom);
-        }
-        caseMonMagasin.setChecked(choix.idMagasinDispo != null);
-    }
-
-    /** Lit la feuille dans « choix ». Un prix laissé au bout de la réglette ne filtre pas. */
-    private void lireFeuille() {
-        List<Float> prix = choixPrix.getValues();
-        choix.prixMin = prix.get(0) > choixPrix.getValueFrom() ? (double) prix.get(0) : null;
-        choix.prixMax = prix.get(1) < choixPrix.getValueTo() ? (double) prix.get(1) : null;
-        Chip publicCoche = choixPublic.findViewById(choixPublic.getCheckedChipId());
-        choix.publicCible = publicCoche == null ? null : (String) publicCoche.getTag();
-        int positionMarque = choixMarque.getSelectedItemPosition();
-        choix.idMarque = positionMarque > 0 && positionMarque <= facettes.marques.size()
-                ? facettes.marques.get(positionMarque - 1).getId() : null;
-        choix.taille = choixDans(choixTaille);
-        choix.couleur = choixDans(choixCouleur);
-        Chip noteCochee = choixNote.findViewById(choixNote.getCheckedChipId());
-        choix.noteMin = noteCochee == null ? null : (Integer) noteCochee.getTag();
-        choix.disponibleSeulement = caseDispo.isChecked();
-        choix.idMagasinDispo = caseMonMagasin.getVisibility() == View.VISIBLE && caseMonMagasin.isChecked()
-                ? Session.monMagasin() : null;
-    }
-
-    /** Affiche la fourchette de prix choisie avec le curseur (« de 30 € à 120 € »). */
-    private void majTextePrix() {
-        List<Float> v = choixPrix.getValues();
-        textePrixChoisi.setText(String.format(Locale.FRANCE, "de %.0f € à %.0f €", v.get(0), v.get(v.size() - 1)));
-    }
-
-    /** Pastille orange sur le bouton : combien de filtres sont actifs. */
-    private void majNombreFiltres() {
-        int n = choix.nombreActifs();
+        int n = pastillesActifs.getChildCount();
+        zoneActifs.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
         nombreFiltres.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
         nombreFiltres.setText(String.valueOf(n));
         ((MaterialButton) boutonTri).setText(choix.tri == FiltreProduit.Tri.PERTINENCE ? "Trier" : choix.tri.libelle);
     }
 
-    /** Remplit une liste déroulante de filtre : « Toutes » puis les valeurs disponibles. */
-    private void remplir(Spinner spinner, String tous, List<String> valeurs, int position) {
-        List<String> noms = new ArrayList<>();
-        noms.add(tous);
-        noms.addAll(valeurs);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.choix_ligne, noms);
-        adapter.setDropDownViewResource(R.layout.choix_menu);
-        spinner.setAdapter(adapter);
-        spinner.setSelection(Math.max(0, position));
-    }
-
-    /** Valeur choisie dans un menu déroulant, ou null pour la 1re ligne (« Toutes… »). */
-    private static String choixDans(Spinner spinner) {
-        int position = spinner.getSelectedItemPosition();
-        return position > 0 ? (String) spinner.getSelectedItem() : null;
+    /** Une pastille de filtre actif ; la toucher enlève ce filtre et relance la liste. */
+    private void ajouterActif(String texte, Runnable retirer) {
+        Chip pastille = new Chip(this, null, com.google.android.material.R.attr.chipStyle);
+        pastille.setText(texte);
+        pastille.setCheckable(false);
+        pastille.setChipBackgroundColorResource(R.color.sporteo_bleu_pale);
+        pastille.setChipStrokeWidth(0);
+        pastille.setTextColor(ContextCompat.getColor(this, R.color.sporteo_bleu));
+        pastille.setCloseIconResource(R.drawable.ic_fermer);
+        pastille.setCloseIconTintResource(R.color.sporteo_bleu);
+        pastille.setCloseIconVisible(true);
+        pastille.setCloseIconContentDescription("Retirer le filtre " + texte);
+        View.OnClickListener action = v -> {
+            retirer.run();
+            afficher();
+        };
+        pastille.setOnClickListener(action);
+        pastille.setOnCloseIconClickListener(action);
+        pastillesActifs.addView(pastille);
     }
 
     // ------------------------------------------------------------------ erreurs et lecture des champs

@@ -128,4 +128,44 @@ public final class Format {
     public static String publicCible(String p) {
         return p == null || "Mixte".equals(p) ? "" : p;
     }
+
+    /** Les familles de tailles, dans l'ordre où la feuille « Filtrer » les montre. */
+    public static final String[] FAMILLES_DE_TAILLES = {"De XS à XXL", "Pointures", "Enfant", "Matériel"};
+
+    /**
+     * La famille d'une taille, pour ranger les filtres : « 42 » et « 39-42 » sont des pointures, « 8 ans » est pour
+     * un enfant, « T5 » ou « 2 places » du matériel. Renvoie null pour « Unique » : il n'y a rien à choisir.
+     */
+    public static String familleDeTaille(String taille) {
+        if (taille == null || taille.equalsIgnoreCase("Unique")) {
+            return null;
+        }
+        if (taille.matches("XS|S|M|L|XL|XXL")) {
+            return FAMILLES_DE_TAILLES[0];
+        }
+        if (taille.matches("[0-9]{2}([-/][0-9]{2})?")) {
+            return FAMILLES_DE_TAILLES[1];
+        }
+        return taille.endsWith(" ans") ? FAMILLES_DE_TAILLES[2] : FAMILLES_DE_TAILLES[3];
+    }
+
+    /**
+     * Le prix d'une graduation (0 à 100) de la réglette des filtres. Quand l'écart est grand (un bidon à 3 €, un vélo
+     * à 2 600 €), la courbe est serrée en bas, là où sont la plupart des produits. Les prix sont arrondis à un
+     * chiffre simple : 1 €, puis 5, 10 et 50 € quand le prix monte.
+     */
+    public static double prixReglette(int graduation, double prixMin, double prixMax) {
+        double min = Math.floor(prixMin);
+        double max = Math.ceil(prixMax);
+        if (graduation <= 0) {
+            return min;
+        }
+        if (graduation >= 100) {
+            return max;
+        }
+        double part = graduation / 100.0;
+        double prix = min + (max - min) * (max - min > 300 ? Math.pow(part, 2.5) : part);
+        int pas = prix < 50 ? 1 : prix < 200 ? 5 : prix < 500 ? 10 : 50;
+        return Math.max(min, Math.min(max, Math.round(prix / pas) * pas));
+    }
 }

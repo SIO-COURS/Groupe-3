@@ -225,6 +225,12 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <!-- Un critère de la feuille « Filtrer » : son titre, puis ses puces -->
+    <style name="Sporteo.SectionFiltre">
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
     <!-- ============================== Cartes et pastilles ============================== -->
 
     <!-- Carte d'une ligne de liste : coins arrondis et ombre navy très douce -->

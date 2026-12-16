@@ -58,10 +58,7 @@ public final class GestionCatalogueDao {
             sql.append(" AND sc.ID_SOUS_CATEGORIE = ?");
             params.add(f.idSousCategorie);
         }
-        if (f.idMarque != null) {
-            sql.append(" AND p.ID_MARQUE = ?");
-            params.add(f.idMarque);
-        }
+        CatalogueDao.parmiLesMarques(sql, params, f);
         if (actif != null) {
             sql.append(" AND p.ACTIF_PRODUIT = ?");
             params.add(actif ? 1 : 0);

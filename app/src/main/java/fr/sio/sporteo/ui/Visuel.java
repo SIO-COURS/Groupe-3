@@ -139,6 +139,18 @@ public final class Visuel {
         return d;
     }
 
+    /** Le rond d'une couleur pour les filtres ; « Multicolore » est un arc-en-ciel. */
+    public static GradientDrawable pastilleCouleur(Context contexte, String nom) {
+        Integer teinte = couleurArticle(nom);
+        GradientDrawable d = rond(contexte, teinte == null ? Color.WHITE : teinte);
+        if (teinte == null) {
+            d.setGradientType(GradientDrawable.SWEEP_GRADIENT);
+            d.setColors(new int[]{Color.parseColor("#D7352B"), Color.parseColor("#F5C518"), Color.parseColor("#2E9E5B"),
+                    Color.parseColor("#2F6FD6"), Color.parseColor("#7C4DBC"), Color.parseColor("#D7352B")});
+        }
+        return d;
+    }
+
     /** Un fond en dégradé aux coins arrondis. */
     private static GradientDrawable degrade(Context contexte, int[] couleurs, int rayonDp) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, couleurs);
