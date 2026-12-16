@@ -15,32 +15,36 @@ Une seule base, deux espaces : le client et le vendeur voient le même stock en 
 
 Java 11 · Android (API 24 à 37) · Material 3 · MySQL 8.4 · JDBC · Docker · JUnit
 
-## Installation
+## Marche à suivre
 
-Prérequis : Docker Desktop, Android Studio 2026.2 ou plus récent, port 3306 libre.
+Il faut Docker Desktop, Android Studio 2026.2 ou plus récent, et le port 3306 libre (WAMP arrêté).
 
-1. Cloner le dépôt, puis créer un fichier `.env` à la racine :
+1. Cloner le projet :
 
-   ```properties
-   DB_HOTE=10.0.2.2
-   DB_PORT=3306
-   DB_BASE=sporteo
-   DB_UTILISATEUR=a_demander_au_groupe
-   DB_MOT_DE_PASSE=a_demander_au_groupe
-   MYSQL_ROOT_PASSWORD=a_choisir
-   PMA_PORT=8081
+   ```powershell
+   git clone https://github.com/SIO-COURS/Groupe-3.git
+   cd Groupe-3
    ```
 
-2. Placer `codes_vendeur.local.sql` (à demander au groupe) dans `app/Script bdd/`.
-3. Lancer la base, importée toute seule en une minute environ :
+2. Ajouter les deux fichiers privés fournis par le groupe, avec les identifiants de connexion :
+
+   | Fichier | Où le mettre |
+   |---|---|
+   | `.env` | à la racine du projet |
+   | `codes_vendeur.local.sql` | dans `app/Script bdd/` |
+
+3. Lancer la base, puis attendre une minute qu'elle se remplisse :
 
    ```powershell
    docker compose up -d
    ```
 
-4. Ouvrir le projet dans Android Studio, attendre le Sync, puis **Run** sur un émulateur.
+4. Ouvrir le dossier dans Android Studio, attendre la fin du Sync, puis **Run** sur un émulateur.
 
-Remettre la base à zéro : `docker compose down -v`, puis `docker compose up -d`.
+5. Se connecter : **« Se connecter »** pour un client, **« Se connecter en tant que vendeur »** pour un vendeur ou la
+   direction. On peut aussi visiter sans compte.
+
+En cas de problème, repartir d'une base neuve : `docker compose down -v`, puis `docker compose up -d`.
 
 ## Tests
 
