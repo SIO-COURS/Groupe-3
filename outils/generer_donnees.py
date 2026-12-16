@@ -157,7 +157,7 @@ def description(sc, nom_marque, points):
     return f"{sc['base']} signé {nom_marque}. Points forts : {liste}. Testé et approuvé par nos vendeurs en magasin."
 
 
-# Les 2 premiers produits (Chaussures route) servent aux tests automatiques et aux démos du README :
+# Les 2 premiers produits (Chaussures route) servent aux tests automatiques et aux démos de la documentation :
 #   n° 1 Nike Pegasus 42 : 40 à 44 en Noir, 43 et 44 en Blanc ; n° 2 Asics Gel-Nimbus 28 : 40 à 43 en Bleu.
 FIXES = {1, 2}
 

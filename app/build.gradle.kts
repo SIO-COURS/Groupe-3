@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// Identifiants de la base lus dans le fichier .env à la racine du projet (jamais commité, voir README § 7.1).
+// Identifiants de la base lus dans le fichier .env à la racine du projet (jamais commité, voir README).
 // Sans .env (clone tout neuf), le projet compile quand même avec les valeurs par défaut ci-dessous,
 // mais la connexion à la base échouera tant que le .env n'est pas créé.
 val env = Properties().apply {
